@@ -5,6 +5,7 @@ import { usePeople, useSessionRecord, useSessions } from '../lib/hooks';
 import type { Person } from '../lib/api';
 import { ShareButton } from './line';
 import { PARIS_DEMO_HREF } from './ParisDemo';
+import { READING_DEMO_HREF } from './ReadingDemo';
 import './said.css';
 
 // What has been said, kept. A room is a conversation and then it is nothing;
@@ -83,6 +84,11 @@ export function SaidIndex({ publicDemo = false }: { publicDemo?: boolean }) {
           <span className="said-day">{zh ? '示例' : 'Sample'}</span>
           <span className="said-line">{zh ? '巴黎，打烊以后' : 'Paris, after closing'}</span>
           <span className="said-who">{zh ? '加缪、萨特' : 'Camus, Sartre'}</span>
+        </Link></li>
+        <li><Link to={READING_DEMO_HREF} className="said-row">
+          <span className="said-day">{zh ? '同读' : 'Reading'}</span>
+          <span className="said-line">{zh ? '最后，写下「行动」' : 'And finally, the deed'}</span>
+          <span className="said-who">{zh ? '萨特、加缪' : 'Sartre, Camus'}</span>
         </Link></li>
       </ol>
     </main>

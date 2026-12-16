@@ -70,6 +70,7 @@ function PlaceLine() {
     // the room itself, so naming them again up here would only repeat it.
     parts = [t.room2.num, t.room2.title];
     if (segs[1] === 'draw') parts.push(t.drawTable);
+    if (segs[1] === 'reading-demo') parts.push(lang === 'zh' ? '同读短场' : 'Reading table');
     if (segs[1] === 'pick') parts.push(t.pickSeats);
   } else if (segs[0] === 'writers') {
     parts = [t.study];

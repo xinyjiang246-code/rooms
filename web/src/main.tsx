@@ -30,6 +30,7 @@ import { PersonPage } from './pages/people';
 import { PeopleShelf } from './pages/shelf';
 import { SaidIndex, SaidSession } from './pages/said';
 import { PARIS_DEMO_HREF, ParisDemo } from './pages/ParisDemo';
+import { ReadingDemo } from './pages/ReadingDemo';
 import { useHealth } from './lib/hooks';
 import type { ReactElement } from 'react';
 
@@ -72,6 +73,7 @@ function App() {
               <Route path="people/:personId" element={<PersonPage />} />
               <Route path="cast" element={<Navigate to="/one/pick" replace />} />
               <Route path="table" element={liveRoom(<TableRoom />)} />
+              <Route path="table/reading-demo" element={<ReadingDemo />} />
               <Route path="table/draw" element={liveRoom(<DrawRoom mode="table" />)} />
               <Route path="table/pick" element={liveRoom(<PickWall mode="table" />)} />
               <Route path="cities" element={liveRoom(<CityList />)} />

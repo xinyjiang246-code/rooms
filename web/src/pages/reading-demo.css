@@ -1,0 +1,26 @@
+.close-reading { max-width: 49rem; }
+.deed-words {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none;
+  padding: 0; margin: 1.15rem 0; border-block: 1px solid var(--line);
+}
+.deed-words li { padding: .6rem .45rem; text-align: center; }
+.deed-words li + li { border-inline-start: 1px solid var(--line); }
+.deed-words span { display: block; font: 600 1.1rem var(--font-serif, Georgia, serif); }
+.deed-words small { font-size: .8rem; }
+.deed-original { margin: 0; padding: clamp(.9rem, 4vw, 1.5rem); border: 1px solid var(--line); background: #f9f0df; color: #312415; }
+.deed-original figcaption { font-size: .8rem; color: #733d35; }
+.deed-original blockquote { margin: .65rem 0; font: 1.38rem/1.55 Georgia, serif; }
+.deed-original mark { background: none; color: inherit; }
+.deed-original mark[data-active="true"] { background: #ead09d; border-radius: 2px; text-decoration: underline; text-underline-offset: .14em; }
+.deed-original p { margin: .42rem 0 0; }
+.deed-original small { margin-inline-start: .3rem; }
+.deed-original a { text-decoration: underline; }
+.deed-disclaimer { margin: 1.1rem 0 .65rem; }
+.deed-readers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.deed-readers article { padding: .75rem; border: 1px solid var(--line); }
+.deed-readers button { width: 100%; min-height: 2.8rem; display: flex; gap: .35rem .65rem; flex-wrap: wrap; align-items: center; padding: .25rem .45rem; text-align: start; }
+.deed-readers button[aria-pressed="true"] { background: #ead09d; color: #312415; }
+.deed-readers button span { font-size: .83rem; }
+.deed-readers p { margin: .6rem .15rem .25rem; line-height: 1.68; }
+.deed-question { margin-block-start: 1.25rem; font-style: italic; }
+@media (max-width: 34rem) { .deed-readers { grid-template-columns: minmax(0, 1fr); } }

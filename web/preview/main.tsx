@@ -4,6 +4,7 @@ import { LangProvider, useLang } from '../src/lib/i18n';
 import type { Person } from '../src/lib/api';
 import { parseEdition } from '../src/lib/lines';
 import { ParisDemo, parisEdition } from '../src/pages/ParisDemo';
+import { ReadingDemo } from '../src/pages/ReadingDemo';
 import { Reader, ShareButton } from '../src/pages/line';
 import { jacketStyle } from '../src/pages/Jacket';
 
@@ -34,12 +35,12 @@ function PublicPreview() {
     name: 'Rooms · 对话间', preview: '公开试玩', said: '说过的话', demo: '先看示例对谈 · 巴黎',
     lead: '和历史里的人坐一桌，一人一句地聊下去。',
     note: '这是一个只读预览。你可以读一小段对谈，再把喜欢的句子做成书页。',
-    back: '回到巴黎示例', pick: '从中摘选', wrong: '这张书页找不到了。',
+    reading: '同读短场 · 《浮士德》', back: '回到巴黎示例', pick: '从中摘选', wrong: '这张书页找不到了。',
   } : {
     name: 'Rooms', preview: 'Public preview', said: 'What was said', demo: 'Start with a sample · Paris',
     lead: 'Sit at a table with people from history, one line at a time.',
     note: 'This is a read-only preview. Read a short exchange, then turn a line you like into a printed page.',
-    back: 'Back to the Paris sample', pick: 'Select passages', wrong: 'This page could not be found.',
+    reading: 'Reading table · Faust', back: 'Back to the Paris sample', pick: 'Select passages', wrong: 'This page could not be found.',
   };
   return <div className="shell">
     <header className="bar">
@@ -52,6 +53,8 @@ function PublicPreview() {
     </header>
     {view === 'paris' ? (
       <ParisDemo live={false} paperPath={(href) => '/?view=paper' + new URL(href, 'https://rooms.example').hash} />
+    ) : view === 'reading' ? (
+      <ReadingDemo />
     ) : view === 'paper' ? (
       edition ? <main className="line-page" style={jacketStyle('camus')}>
         <Reader key={hash} data={edition} person={people[0]} people={people} downloadsOnly />
@@ -66,6 +69,7 @@ function PublicPreview() {
           <p className="paris-demo-note">{view === 'said' ? words.note : words.lead}</p></header>
         <nav className="paris-demo-actions">
           <Link to="/?view=paris">{words.demo} →</Link>
+          <Link to="/?view=reading">{words.reading} →</Link>
           {view !== 'said' && <Link to="/?view=said">{words.said}</Link>}
         </nav>
       </main>
