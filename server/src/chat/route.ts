@@ -9,6 +9,7 @@ import {
 } from './prompt.ts';
 import { hasExcerpts } from '../books.ts';
 import { readForTurn } from './reading.ts';
+import { directedTableSeat, keepTableHandoff, openTableOrder, tableExchangeGuidance, tableTranscript } from './table-exchange.ts';
 import { isPassageQuestion, portraitTableExcerpt, portraitTableBoundary, portraitSourceLens, portraitTurnDirection, takePortraitTurns } from './portrait-turn.ts';
 import {
   appendUserOnce, appendTurn, ensureSession, judge, judgeRound, noteHeard, promptMemory, type CheckResult,
@@ -272,7 +273,7 @@ chat.post('/cities/:id/turns', limit, async (c) => {
   const body = await c.req.json<CityBody>().catch(() => null);
   if (!body || typeof body !== 'object') return c.json({ layer: 'request', error: 'body must be a JSON object' }, 400);
 
-  const { guestIds, purpose = '', scenePrompt = '', mode, addressedTo } = body;
+  const { guestIds, purpose = '', scenePrompt = '', mode, addressedTo: requestedTo } = body;
   if (mode !== undefined && mode !== 'speak' && mode !== 'listen') {
     return c.json({ layer: 'request', error: 'unknown scene interaction' }, 400);
   }
@@ -281,7 +282,7 @@ chat.post('/cities/:id/turns', limit, async (c) => {
     return c.json({ layer: 'request', error: 'select one to six distinct guests' }, 400);
   }
   const tableRound = c.req.param('id') === 'table' && mode === undefined;
-  if (addressedTo !== undefined && ((!tableRound && mode !== 'speak') || typeof addressedTo !== 'string' || !guestIds.includes(addressedTo))) {
+  if (requestedTo !== undefined && ((!tableRound && mode !== 'speak') || typeof requestedTo !== 'string' || !guestIds.includes(requestedTo))) {
     return c.json({ layer: 'request', error: 'addressedTo must identify a seated guest in speak mode' }, 400);
   }
   if (typeof purpose !== 'string' || purpose.length > 500 || typeof scenePrompt !== 'string' || scenePrompt.length > 500) {
@@ -349,12 +350,20 @@ chat.post('/cities/:id/turns', limit, async (c) => {
   if (provider.placeholder) return c.json({ kind: 'placeholder', replies: [] });
 
   const question = messages.at(-1)?.content ?? '';
+  const tableSeats = profiles.map(({ person, persona }) => ({
+    id: person.id, nameZh: person.name_zh, nameEn: person.name_en, cutoff: cutoffOf(person, persona),
+  }));
+  const addressedTo = tableRound
+    ? directedTableSeat(tableSeats, question, typeof requestedTo === 'string' ? requestedTo : undefined)
+    : (typeof requestedTo === 'string' ? requestedTo : undefined);
+  const visibleMessages = tableRound ? tableTranscript(messages, tableSeats) : messages;
   const excerpt = portraitTableExcerpt(tableRound && isPassageQuestion(question), book);
   const readingAttention = excerpt ? excerpt.text + ' ' + question : undefined;
+  const tableAttention = tableRound ? (readingAttention ?? question) : undefined;
   if (excerpt && book) book = { ...book, refs: [excerpt.ref], passages: [excerpt.text] };
   const name = (p: PersonRow) => lang === 'zh' ? p.name_zh : p.name_en;
   const reader = lang === 'zh' ? '读者' : 'the reader';
-  const transcript = messages.map((m) => ({
+  const transcript = visibleMessages.map((m) => ({
     speaker: m.personId === undefined ? reader : name(people.get(m.personId)!),
     text: m.content,
   }));
@@ -367,25 +376,23 @@ chat.post('/cities/:id/turns', limit, async (c) => {
     // When the reader picked one person to speak to at the table, that one
     // answers alone: no JSON to decode, nobody else cutting in.
     const sceneMode: TableMode | undefined = tableRound && addressedTo ? undefined : mode ?? (tableRound ? 'speak' : undefined);
-    if (readingAttention && cast.length === 2 && !addressedTo) {
-      // Two voices share the excerpt, but each receives only its own source note.
-      // The follower receives the actual lead once spoken.
-      const lastSpeaker = messages.findLast(m => m.role === 'assistant')?.personId;
-      const ordered = lastSpeaker && cast[0].id === lastSpeaker ? [cast[1], cast[0]] : cast;
-      const seats = ordered.map(p => ({ id: p.id, name: name(p) }));
+    if (tableRound && cast.length === 2 && !addressedTo) {
+      // Compose separately: both can read the same excerpt and hear the actual
+      // lead, but neither is given the other person's source notes.
+      const seats = openTableOrder(tableSeats, visibleMessages).map(p => ({ id: p.id, name: lang === 'zh' ? p.nameZh : p.nameEn }));
       const signal = c.req.raw.signal;
       replies.push(...await takePortraitTurns([seats[0], seats[1]], async (guest, follow) => {
         const profile = profiles.find(p => p.person.id === guest.id)!;
         const context = follow ? [...transcript, follow] : transcript;
         const system = buildSystem(profile.person, { ...profile.persona, details: [] }, undefined, lang, {
           place, guests: cast.map(name), replyTo: follow?.speaker ?? reader,
-        }, book, promptMemory(guest.id, cast.map(p => p.id))) + '\n\n' +
-          portraitTurnDirection(guest, lang, readingAttention + ' ' + (follow?.text ?? ''), follow, cutoffOf(profile.person, profile.persona));
+        }, book) + '\n\n' + tableExchangeGuidance(tableSeats, lang, guest.id) + '\n\n' +
+          portraitTurnDirection(guest, lang, (tableAttention ?? '') + ' ' + (follow?.text ?? ''), follow, cutoffOf(profile.person, profile.persona));
         let text = '';
         try {
           for await (const chunk of provider.stream({
             system, lang, signal,
-            messages: [{ role: 'user', content: JSON.stringify({ purpose, scenePrompt, transcript: context }) }],
+            messages: [{ role: 'user', content: JSON.stringify({ purpose, scenePrompt, transcript: context, respondingTo: follow ?? null }) }],
           })) {
             text += chunk;
             if (text.length > MAX_CHARS) throw new Error('Reading reply exceeded the message limit.');
@@ -400,10 +407,16 @@ chat.post('/cities/:id/turns', limit, async (c) => {
       }));
     } else if (sceneMode) {
       const seatedIds = cast.map((p) => p.id);
-      const memoryByGuest = Object.fromEntries(seatedIds.map((id) => [id, promptMemory(id, seatedIds)]));
-      const system = buildTableSystem(profiles, place, lang, sceneMode, book, addressedTo, memoryByGuest, readingAttention);
+      const memoryByGuest = tableRound ? undefined : Object.fromEntries(seatedIds.map((id) => [id, promptMemory(id, seatedIds)]));
+      const tableContext = tableRound ? [
+        tableExchangeGuidance(tableSeats, lang),
+        lang === 'zh' ? '若出现第二条发言，to 必须是第一位发言的人，内容必须接到第一条实际说法；没有具体要接的地方就只写一条。'
+          : 'An optional second reply must address the first speaker (to is the first speaker ID) and pick up a specific part of what they actually said. A single reply is enough.',
+      ].join('\n') : '';
+      const system = buildTableSystem(profiles, place, lang, sceneMode, book, addressedTo, memoryByGuest, tableAttention) +
+        (tableContext ? '\n\n' + tableContext : '');
       const signal = c.req.raw.signal;
-      const recent = transcript.map((m, i) => ({ ...m, who: messages[i].personId ?? 'reader' }));
+      const recent = transcript.map((m, i) => ({ ...m, who: visibleMessages[i].personId ?? 'reader' }));
       let output = '';
       for await (const text of provider.stream({
         system, lang, signal,
@@ -417,7 +430,7 @@ chat.post('/cities/:id/turns', limit, async (c) => {
       if (addressedTo && (sceneReplies[0].personId !== addressedTo || sceneReplies[0].replyTo !== null)) {
         throw new Error('The addressed guest did not reply to the reader first.');
       }
-      replies.push(...sceneReplies);
+      replies.push(...(tableRound ? keepTableHandoff(sceneReplies) : sceneReplies));
     } else {
       const roster = cast.map(name);
       for (const [i, guest] of cast.entries()) {
@@ -425,14 +438,15 @@ chat.post('/cities/:id/turns', limit, async (c) => {
         if (addressedTo && guest.id !== addressedTo) continue;
         const previous = addressedTo ? undefined : cast[i - 1];
         const persona = profiles[i].persona;
-        const note = readingAttention ? [
+        const note = tableRound ? [
+          tableExchangeGuidance(tableSeats, lang, guest.id),
           portraitTableBoundary(lang),
-          portraitSourceLens(guest.id, lang, readingAttention, cutoffOf(guest, persona)),
+          portraitSourceLens(guest.id, lang, tableAttention ?? '', cutoffOf(guest, persona)),
         ].filter(Boolean).join('\n') : '';
-        const system = buildSystem(guest, readingAttention ? { ...persona, details: [] } : persona, undefined, lang, {
+        const system = buildSystem(guest, tableRound ? { ...persona, details: [] } : persona, undefined, lang, {
           place, guests: roster, replyTo: previous ? name(previous) : reader,
           table: tableRound, directed: Boolean(addressedTo),
-        }, book, promptMemory(guest.id, cast.map((p) => p.id))) + (note ? '\n\n' + note : '');
+        }, book, tableRound ? undefined : promptMemory(guest.id, cast.map((p) => p.id))) + (note ? '\n\n' + note : '');
         let text = '';
         const signal = c.req.raw.signal;
         for await (const chunk of provider.stream({
@@ -477,23 +491,24 @@ chat.post('/cities/:id/turns', limit, async (c) => {
           });
           written.push({ personId: r.personId, text: r.text, turnId: id });
         }
-        // Cross-memory: what was said out loud in this room, heard by everyone
-        // else at it. Written unconditionally — it is a record, not a claim.
-        try {
-          noteHeard(sessionId, written, cast.map((p) => p.id));
-        } catch (e) {
-          console.error('heard write failed:', e);
+        // A second-room sitting has a local replay, not a new entry in anyone's
+        // biographical memory. Its stances are carried only by its transcript.
+        if (!tableRound) {
+          try {
+            noteHeard(sessionId, written, cast.map((p) => p.id));
+          } catch (e) {
+            console.error('heard write failed:', e);
+          }
         }
       } catch (e) {
         console.error('turn write failed:', e);
       }
-      if (written.length) {
+      if (written.length && !tableRound) {
         try {
           const verdicts = await judgeRound({
             sessionId,
             lang,
             readerSaid: lastUser,
-            ...(excerpt ? { tableExcerpt: excerpt.text } : {}),
             people: written.map((w) => {
               const profile = profiles.find((p) => p.person.id === w.personId)!;
               return {

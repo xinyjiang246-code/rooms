@@ -399,3 +399,36 @@
 .book-opening .opening-line.foldable:focus-visible {
   outline: 2px solid color-mix(in srgb, currentColor 35%, transparent); outline-offset: 3px;
 }
+
+.table-relationships {
+  margin: .4rem auto .65rem;
+  max-width: 46rem;
+  border-block: 1px solid var(--line);
+  font: 400 .78rem/1.55 var(--font-ui);
+  color: var(--ink);
+}
+.table-relationships summary {
+  min-height: 32px;
+  padding: .35rem .5rem;
+  cursor: pointer;
+}
+.table-relationships-inner { padding: 0 .65rem .65rem; }
+.table-relationships-inner p { margin: .4rem 0; }
+.table-relationships ul {
+  padding: 0;
+  list-style: none;
+  margin: .6rem 0 0;
+  display: grid;
+  gap: .55rem;
+}
+.table-relationships li { display: grid; gap: .2rem; padding-block: .45rem; border-top: 1px solid var(--line); }
+.table-relationships li a { justify-self: start; text-decoration: underline; text-underline-offset: .17em; }
+.table-relationship-kind { color: var(--ink-soft); }
+.turn-act .table-pass-line {
+  width: auto;
+  min-height: 28px;
+  padding-inline: .32rem;
+  font: 400 .68rem/1.4 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}

@@ -61,8 +61,8 @@ export function portraitTurnDirection(guest: Guest, lang: Language, attention: s
       ? zh
         ? `这一轮只接${follow.speaker}刚说的一个词、细节或判断。可以同意一部分、修改自己的说法、补上遗漏或追问；不要重答读者的问题。如果没有真正想接的地方，只写 ${SILENCE}。`
         : `Respond to one specific word, detail or judgment ${follow.speaker} has just voiced. You can partly agree, revise, add something missing, or ask a question. Do not answer the reader afresh. If you have nothing to add, write only ${SILENCE}.`
-      : zh ? '先回到桌上一个具体词或细节，直接回应读者。只写你自己的发言。'
-        : 'Answer the reader from one specific word or detail on the shared page. Write only your own spoken reply.',
+      : zh ? '直接回应读者。抓住眼前原文或上一句话里的一个具体词或细节；没放书时，不要假装有书。只写你自己的发言。'
+        : 'Answer the reader from a particular word or detail in the passage or the latest line. If there is no book in front of you, don’t assume one. Write only your own spoken reply.',
   ].filter(Boolean).join('\n');
 }
 
