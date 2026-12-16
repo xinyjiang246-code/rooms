@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PEOPLE } from '../src/seed.ts';
 import { portraitReading } from '../../shared/portrait-reading.ts';
 import { portraitViews } from '../../web/src/lib/portrait-views.ts';
+import { portraitConnections } from '../../web/src/lib/portrait-connections.ts';
 import { portraitTableExcerpt, isPassageQuestion, portraitTurnDirection, selectPortraitNote, takePortraitTurns } from '../src/chat/portrait-turn.ts';
 import { buildTableSystem } from '../src/chat/prompt.ts';
 
@@ -21,11 +22,13 @@ test('all 27 roster members have distinct bilingual sources and attributed outsi
   assert.equal(ids.length, 27);
   assert.deepEqual(Object.keys(portraitReading).sort(), ids);
   assert.deepEqual(Object.keys(portraitViews).sort(), ids);
+  assert.deepEqual(Object.keys(portraitConnections).sort(), ids);
   const noteIds = new Set();
   for (const guest of PEOPLE) {
     const dossier = portraitReading[guest.id];
     assert.ok(localized(dossier.name), guest.id);
-    assert.ok(dossier.self.length >= 2, guest.id);
+    assert.ok(localized(portraitConnections[guest.id]), guest.id);
+    assert.ok(dossier.self.length >= 3, guest.id);
     assert.ok(new Set(dossier.self.map(x => x.sourceUrl)).size >= 2, guest.id);
     for (const note of dossier.self) {
       assert.ok(!noteIds.has(note.id), note.id);
@@ -36,13 +39,16 @@ test('all 27 roster members have distinct bilingual sources and attributed outsi
       assert.ok(Number(note.date.match(/\d{4}/)?.[0]) <= cutoff, note.id);
       assert.equal(new URL(note.sourceUrl).protocol, 'https:');
     }
-    assert.ok(portraitViews[guest.id].length >= 1, guest.id);
+    assert.ok(portraitViews[guest.id].length >= 2, guest.id);
     for (const view of portraitViews[guest.id]) {
       assert.ok(!noteIds.has(view.id), view.id);
       noteIds.add(view.id);
       assert.notEqual(view.author.en, dossier.name.en, view.id);
       for (const k of ['author', 'role', 'context', 'observation']) assert.ok(localized(view[k]), view.id + ' ' + k);
       assert.match(view.date, /\d{4}/);
+      const date = Number(view.date.match(/\d{4}/)[0]);
+      assert.ok(['lifetime', 'same-year', 'later'].includes(view.period), view.id);
+      if (date > guest.died) assert.equal(view.period, 'later', view.id);
       assert.equal(new URL(view.sourceUrl).protocol, 'https:');
     }
   }

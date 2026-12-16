@@ -61,3 +61,34 @@
 }
 .portrait-reading-label { letter-spacing: .06em; }
 .portrait-reading-lens { border-inline-start: 2px solid var(--line); padding-inline-start: .7rem; }
+
+.portrait-reading-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .9rem;
+  padding-block: .6rem;
+  border-block-end: 1px solid var(--line);
+  font: 400 .82rem/1.6 var(--font-ui);
+}
+.portrait-reading-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.portrait-reading h2[id] { scroll-margin-top: 5rem; }
+.portrait-reading-tension {
+  margin-block: 1.2rem;
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 1rem;
+}
+.portrait-view-period { margin-block: 1.35rem; }
+.portrait-reading .portrait-view-period h3 {
+  font: 600 .9rem/1.6 var(--font-ui);
+  color: var(--ink-soft);
+}
+.portrait-reading h4 {
+  font: 600 clamp(1.12rem, 3vw, 1.35rem)/1.18 'EB Garamond', 'Noto Serif SC', Georgia, serif;
+  margin: .3em 0 .4em;
+}
