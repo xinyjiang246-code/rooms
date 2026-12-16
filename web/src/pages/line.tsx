@@ -35,8 +35,8 @@ export function LinePage() {
   </main>;
 }
 
-function Reader({ data, person, people, bare=false }: {
-  data: Edition; person: Person; people: Person[]; bare?: boolean;
+export function Reader({ data, person, people, bare=false, downloadsOnly=false }: {
+  data: Edition; person: Person; people: Person[]; bare?: boolean; downloadsOnly?: boolean;
 }) {
   const { lang,t } = useLang();
   const zh = lang==='zh';
@@ -63,7 +63,7 @@ function Reader({ data, person, people, bare=false }: {
   // The downloaded sheet travels; a URL on this machine does not.
   const localOrigin = import.meta.env.DEV || location.protocol !== 'https:' ||
     /^(?:localhost|127(?:\.\d+){0,3}|\[::1\])$|\.(?:localhost|local)$/i.test(location.hostname);
-  const canCopy = !localOrigin && Boolean(href);
+  const canCopy = !downloadsOnly && !localOrigin && Boolean(href);
 
   useEffect(()=>{
     let live=true;
@@ -140,7 +140,7 @@ function Reader({ data, person, people, bare=false }: {
       </div>}
       {canCopy && manual && manual.endsWith(href??'!') && <input className="print-url" readOnly aria-label={t.lineCopy}
         value={manual} onFocus={e=>e.target.select()} />}
-      {!canCopy && <small>{localOrigin
+      {!canCopy && <small>{localOrigin || downloadsOnly
         ? (zh ? '当前地址不能生成对外分享链接。保存书页后，把文件发给对方。' : 'A public link isn’t available here. To share, send the saved page.')
         : (zh ? '篇幅较长，请下载文件分享。' : 'For this length, share the downloaded file.')}</small>}
       <span role="status">{message!==t.lineCopied && message}</span>
@@ -163,8 +163,8 @@ export function ShareConversation({people,id}:{people:Person[]|null;id?:string})
 
 // Prepare the snapshot only on demand. Selection state never enters the link.
 export type Choice = Sheet & { current?: boolean };
-export function ShareButton({ id, sheets, people, book=false, label, sample }: {
-  id:string; sheets:()=>Choice[]; people:Person[]|null; book?:boolean; label?:string; sample?:true;
+export function ShareButton({ id, sheets, people, book=false, label, sample, downloadsOnly }: {
+  id:string; sheets:()=>Choice[]; people:Person[]|null; book?:boolean; label?:string; sample?:true; downloadsOnly?:boolean;
 }) {
   const { lang } = useLang();
   const [source,setSource] = useState<Choice[]>();
@@ -173,13 +173,13 @@ export function ShareButton({ id, sheets, people, book=false, label, sample }: {
     <button type="button" className="share-open" onClick={()=>setSource(sheets())}>
       {label??(lang==='zh'?'分享':'Share')}
     </button>
-    {source && createPortal(<Picker source={source} id={id} people={people} book={book} sample={sample}
+    {source && createPortal(<Picker source={source} id={id} people={people} book={book} sample={sample} downloadsOnly={downloadsOnly}
       close={()=>setSource(undefined)}/>,document.body)}
   </>;
 }
 
-function Picker({ source,id,people,book,close,sample }: {
-  source:Choice[]; id:string; people:Person[]; book:boolean; close:()=>void; sample?:true;
+function Picker({ source,id,people,book,close,sample,downloadsOnly }: {
+  source:Choice[]; id:string; people:Person[]; book:boolean; close:()=>void; sample?:true; downloadsOnly?:boolean;
 }) {
   const { lang }=useLang();
   const zh=lang==='zh';
@@ -220,7 +220,7 @@ function Picker({ source,id,people,book,close,sample }: {
           <h2>{zh?'想分享哪一段？':'What would you like to share?'}</h2>}
         <button aria-label={zh?'关闭':'Close'} onClick={close}>×</button>
       </header>
-      {preview?<Reader data={{id:editionId,pages,style:0,sample}} people={people} person={person}/>:
+      {preview?<Reader data={{id:editionId,pages,style:0,sample}} people={people} person={person} downloadsOnly={downloadsOnly}/>:
         <>
           <nav className="print-options">
             {book && <button onClick={()=>select('here')}>{zh?'当前页':'Current page'}</button>}

@@ -51,7 +51,7 @@ const scenes: Record<string, Scene> = {
 
 export function CityArt({ id }: { id: string }) {
   const uid = useId().replace(/:/g, '');
-  if (SCENES[id]?.image) return <img className="city-art" src={SCENES[id].image} alt="" />;
+  if (SCENES[id]?.image) return <img className="city-art" src={import.meta.env.BASE_URL + SCENES[id].image.replace(/^\//, '')} alt="" />;
   const s = scenes[id] ?? scenes.paris;
   return (
     <svg viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">

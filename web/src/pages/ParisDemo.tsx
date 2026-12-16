@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CityArt } from '../components/CityArt';
-import { useLang } from '../lib/i18n';
-import { editionHref } from '../lib/lines';
+import { useLang, type Lang } from '../lib/i18n';
+import { editionHref, type Edition } from '../lib/lines';
 import './paris-demo.css';
 
 export const PARIS_DEMO_HREF = '/cities/paris/demo?skip=1';
@@ -39,10 +39,9 @@ const LINES = {
   },
 };
 
-export function ParisDemo({ live }: { live: boolean }) {
-  const { lang } = useLang();
+export function parisEdition(lang: Lang): Edition {
   const words = LINES[lang];
-  const paper = editionHref({
+  return {
     id: 'camus', style: 0, sample: true,
     pages: [{
       kind: 'talk', title: words.label,
@@ -52,11 +51,19 @@ export function ParisDemo({ live }: { live: boolean }) {
         text,
       })),
     }],
-  });
+  };
+}
+
+export function ParisDemo({ live, paperPath, hallHref = '/' }: {
+  live: boolean; paperPath?: (href: string) => string; hallHref?: string;
+}) {
+  const { lang } = useLang();
+  const words = LINES[lang];
+  const paper = editionHref(parisEdition(lang));
 
   return (
     <main className="page paris-demo">
-      <Link to="/">{words.hall}</Link>
+      <Link to={hallHref}>{words.hall}</Link>
       <header>
         <p className="paris-demo-label">{words.label}</p>
         <h1>{words.title}</h1>
@@ -70,7 +77,7 @@ export function ParisDemo({ live }: { live: boolean }) {
         ))}
       </ol>
       <nav className="paris-demo-actions" aria-label={lang === 'zh' ? '示例后的去处' : 'After the sample'}>
-        {paper && <Link to={paper}>{words.paper} →</Link>}
+        {paper && <Link to={paperPath ? paperPath(paper) : paper}>{words.paper} →</Link>}
         {live && <Link to="/cities/paris/stage">{words.live} →</Link>}
       </nav>
     </main>

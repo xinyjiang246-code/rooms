@@ -251,7 +251,7 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
   const text = [...new Set(pages.flatMap(p => [p.title,...p.rows.map(r => (r.label??'')+r.text)]).join(''))].join('');
   const headings = pages.flatMap(p=>[p.title,...p.rows.map(r=>r.label||names.get(r.speaker??'')||'')]).join('');
   const [img,cover] = await Promise.all([
-    loadImage('/jackets/'+person.id+'.jpg'),
+    loadImage(import.meta.env.BASE_URL+'jackets/'+person.id+'.jpg'),
     pages.some(p=>p.kind==='cover') ? loadImage(coverOf(person.id)) : null,
     ...[...new Set([serif,sans,face,roman,script,pen])].map(f=>document.fonts.load(font(20,f),
       (f===serif?text+headings:f===sans?headings:'')+person.nameEn+person.nameZh+(NATIVE[person.id]?.name??'')+'Rooms 我模拟对谈人物册预写示例︐︒︖')),
