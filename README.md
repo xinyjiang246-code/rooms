@@ -51,9 +51,7 @@ MINIMAX_REGION=cn
 
 ### 只读试玩
 
-[分享版说明：巴黎短场、导出书页与本地试跑](docs/rooms-preview.md)。
-
-门厅和「说过的话」里的「示例对谈 · 巴黎」可在不填写模型密钥时观看；这是预写场景，不记录为个人会话。通过书页可以保存 PNG／PDF。本机地址只适合本机访问，分享时发送下载的文件。
+门厅和「说过的话」里的「示例对谈 · 巴黎」与「同读短场 · 《浮士德》」可在不填写模型密钥时观看；两段都是预写场景，不记录为个人会话。通过书页可以保存 PNG／PDF。本机地址只适合本机访问，分享时发送下载的文件。只读分享版的完整说明（构建方式、下载包、分享图）见 [docs/rooms-preview.md](docs/rooms-preview.md)，源码入口在 `web/preview/main.tsx`。
 
 设置 `ROOMS_PUBLIC_DEMO=1` 后启动（`NODE_ENV=production` 下也默认启用）。试玩用独立的内存数据库，只读预置资料，不会打开本机的 `rooms.db`，不允许实时对话、上传或写入记忆。要给别人试玩，用这个模式，不要把本机开发服务原样公开；实时多人聊天不是这个模式的能力。
 
@@ -62,7 +60,7 @@ MINIMAX_REGION=cn
 ```bash
 npm run build       # 构建 web
 npm run typecheck   # 检查 web 与 server 的类型
-node --test web/test/share.test.mjs server/test/public-demo.test.mjs
+npm test            # 跑 web 与 server 的全部测试
 ```
 
 ## 目录

@@ -7,7 +7,7 @@
 
 - 两个短场都是预写示例，不是模型实时回答；原文、试译和角色演绎分别标注。
 - 试玩不连接聊天服务、模型或数据库；打包只包含前端资源与两场示例所需素材。个人记录和完整模式留在本机。
-- 源码在 `review/rooms-visitor-demo`，入口是 [`web/preview/main.tsx`](../web/preview/main.tsx)。这个分支不会触发站点部署。
+- 试玩版入口是 [`web/preview/main.tsx`](../web/preview/main.tsx)。它和正式页面共用组件，但有独立的构建配置（`web/preview.config.ts`）和输出目录，只打包两场预写示例用到的素材，不连接聊天服务，也不会随源码更新自动上线。
 
 ## 下载试玩包
 
@@ -19,11 +19,11 @@ unzip Rooms-Share-Preview.zip -d rooms-preview-local/rooms
 python3 -m http.server 4173 --bind 127.0.0.1 --directory rooms-preview-local
 ```
 
-浏览器打开 `http://127.0.0.1:4173/rooms/`。本包使用支持 WOFF2 的现代浏览器，既不是网站发布，也不包含本地聊天数据。二进制包的 SHA-256 为 `60262f28c6512d7cfdf7867684b2810d1d1b2bd8f1ab97ede843e6f34a59fab6`。
+浏览器打开 `http://127.0.0.1:4173/rooms/`。本包使用支持 WOFF2 的现代浏览器，既不是网站发布，也不包含本地聊天数据。二进制包的 SHA-256 为 `386cfff8d10a9fc8b91f14099d32e1e8e3fe8029f125e3b12c36f7a56697b97d`。
 
 ## 从源码本地试跑
 
-在当前分支的项目根目录运行：
+在项目根目录运行：
 
 ```bash
 npm ci

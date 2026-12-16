@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 
 const web = import.meta.dirname;
 const outDir = resolve(web, 'dist-preview');
-const publicAssets = ['scenes/paris-paper.jpg', 'jackets/camus.jpg', 'jackets/sartre.jpg'];
+const publicAssets = ['favicon.svg', 'scenes/paris-paper.jpg', 'jackets/camus.jpg', 'jackets/sartre.jpg'];
 
 export default defineConfig({
   root: resolve(web, 'preview'),

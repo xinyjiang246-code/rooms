@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "concurrently -n web,server -c auto \"npm run dev -w web\" \"npm run dev -w server\"",
     "build": "npm run build -w web",
-    "typecheck": "npm run typecheck -w web && npm run typecheck -w server"
+    "typecheck": "npm run typecheck -w web && npm run typecheck -w server",
+    "test": "node --test web/test/*.mjs server/test/*.mjs"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

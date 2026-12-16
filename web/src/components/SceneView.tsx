@@ -97,16 +97,41 @@ export function SceneView({
       setCam({ x: 0, y: 0, s: 1 });
       return;
     }
-    const zoom = spot
+    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    let zoom = spot
       ? 1 + (FOCUS - 1) * lean(spot.x / 100)
       : 1 + (STAND - 1) * lean(place.x / 100);
-    const limX = (r.width * (zoom - 1)) / 2;
-    const limY = (r.height * (zoom - 1)) / 2;
-    setCam({
-      x: Math.max(-limX, Math.min(limX, (0.5 - place.x / 100) * r.width * zoom)),
-      y: Math.max(-limY, Math.min(limY, (0.5 - place.y / 100) * r.height * zoom)),
-      s: zoom,
-    });
+    let tx = 0;
+    let ty = 0;
+    if (spot) {
+      const limX = (r.width * (zoom - 1)) / 2;
+      const limY = (r.height * (zoom - 1)) / 2;
+      tx = clamp((0.5 - place.x / 100) * r.width * zoom, -limX, limX);
+      ty = clamp((0.5 - place.y / 100) * r.height * zoom, -limY, limY);
+    } else {
+      // A stop is chosen for what you are standing near, not at the cost of
+      // hiding what there is to touch: every hotspot ring stays inside the
+      // frame. When no sideways shift can keep them all in, the lean backs
+      // off a little until it can.
+      const pad = 16;
+      const W = r.width, H = r.height;
+      const hs = scene.hotspots;
+      let fits = !hs.length;
+      for (let i = 0; i < 12 && !fits; i += 1) {
+        const limX = (W * (zoom - 1)) / 2;
+        const limY = (H * (zoom - 1)) / 2;
+        const loX = Math.max(-limX, ...hs.map((h) => pad - (h.x / 100) * W * zoom));
+        const hiX = Math.min(limX, ...hs.map((h) => W - pad - (h.x / 100) * W * zoom));
+        const loY = Math.max(-limY, ...hs.map((h) => pad - (h.y / 100) * H * zoom));
+        const hiY = Math.min(limY, ...hs.map((h) => H - pad - (h.y / 100) * H * zoom));
+        if (loX > hiX || loY > hiY) { zoom = 1 + (zoom - 1) * 0.94; continue; }
+        tx = clamp((0.5 - place.x / 100) * W * zoom, loX, hiX);
+        ty = clamp((0.5 - place.y / 100) * H * zoom, loY, hiY);
+        fits = true;
+      }
+      if (!fits) { zoom = 1; tx = 0; ty = 0; }
+    }
+    setCam({ x: tx, y: ty, s: zoom });
   }, [scene, selected, stop, frameTick]);
 
   // There is always a way back out of a thing you stepped up to: a pinch-out on

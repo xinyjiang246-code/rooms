@@ -239,7 +239,10 @@ export const CITY_CARDS: CityCard[] = [
       { id: 'basin', zh: "搪瓷盆", en: "Enamel basin" },
     ],
     firstStop: 'laundry',
-    note: { zh: "一张凳子搬到门外，就有了邻居。", en: "Move a stool outside the door and you have neighbours." },
+    note: {
+      zh: '有人在这里写乱世里的月亮，有人在这里骂了半生看客，有人来了又走，只带走一条弄堂。',
+      en: 'Someone wrote of the moon in troubled years here, someone spent half a life scolding the onlookers, someone left with nothing but a lane.',
+    },
   },
   {
     id: 'buenos-aires',
@@ -250,7 +253,10 @@ export const CITY_CARDS: CityCard[] = [
       { id: 'street-plate', zh: "蓝搪瓷街牌", en: "Blue street plaque" },
     ],
     firstStop: 'mate',
-    note: { zh: "下一条街只有两分钟远，但今晚谁也不急着走。", en: "The next street is two minutes away. Nobody is in a hurry to get there tonight." },
+    note: {
+      zh: '有人在这里写迷宫，有人把一场雨下了很多年，有人一生都在怀念一个街角。',
+      en: 'Someone wrote labyrinths here, someone made a rain last for years, someone spent a lifetime missing one street corner.',
+    },
   },
   {
     id: 'new-york',
@@ -261,7 +267,10 @@ export const CITY_CARDS: CityCard[] = [
       { id: 'cab', zh: "黄色出租车", en: "Yellow cab" },
     ],
     firstStop: 'marquee',
-    note: { zh: "屋里最后一个人还没走出来，路边的车已经在等。", en: "The last person hasn’t come out yet. A cab is already waiting." },
+    note: {
+      zh: '有人在这里按下快门，有人写下普通人的日子，有人来了，就再没离开。',
+      en: 'Someone clicked a shutter here, someone wrote down ordinary lives here, someone came and never left.',
+    },
   },
   {
     id: 'prague',
@@ -272,7 +281,10 @@ export const CITY_CARDS: CityCard[] = [
       { id: 'tram', zh: "红白电车", en: "Red-and-cream tram" },
     ],
     firstStop: 'lamp',
-    note: { zh: "不必看牌子，住久的人听轮子过弯就知道是哪一站。", en: "After a while you don’t have to look at the sign. The sound on the bend tells you which stop it is." },
+    note: {
+      zh: '有人在这里等一封回信，有人把这座城写成了梦，有人只转了一班车，就记了一辈子。',
+      en: 'Someone waited here for a reply, someone turned this city into a dream, someone changed trams once and remembered it for life.',
+    },
   },
 ];
 

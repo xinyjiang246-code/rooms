@@ -106,7 +106,7 @@ export const SCENES: Record<string, ReturnType<typeof street>> = {
   ]),
 
   "shanghai": street("shanghai", "晒衣服的弄堂", "The lane with the laundry", [
-    spot("laundry", 77, 34, "晾衣杆", "有哪件衣服，你每次把它晾起来，都会想起同一个夏天？",
+    spot("laundry", 77, 20, "晾衣杆", "有哪件衣服，你每次把它晾起来，都会想起同一个夏天？",
       "Laundry pole", "What piece of clothing takes you back to the same summer every time you hang it out?", "cloth"),
     spot("gate", 32, 48, "石库门", "有哪扇门，你以前推门就进，现在却会先敲一下？",
       "Shikumen gateway", "What door did you once push open without thinking, but would knock on now?", "wood"),
