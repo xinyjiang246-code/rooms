@@ -1,0 +1,131 @@
+/* Every plate has a 100 × 140 trim. Use the same coordinates on a turning leaf. */
+.jacket {
+  position: absolute; inset: 0; background: var(--board); color: var(--letter);
+  --roman: 'Fraunces Variable', Georgia, serif;
+  --italic: 'Newsreader Variable', var(--serif);
+  --book: 'Cormorant Garamond', var(--serif);
+  --type: 'Special Elite', monospace;
+  --narrow: 'Barlow Condensed', var(--font-ui);
+  --brush: 'Ma Shan Zheng', 'Kaiti SC', var(--font-name);
+  --display: 'ZCOOL XiaoWei', var(--font-name);
+  --block: 'ZCOOL QingKe HuangYou', var(--font-ui);
+}
+.jacket > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jacket h1 { font: 400 8cqw/1 var(--font-name); }
+.jacket :is(.local-name, .inscription, .lifespan) { position: absolute; white-space: nowrap; }
+.jacket .inscription { font: 5cqw/1 var(--serif); }
+.inscription b { font: inherit; }
+.jacket .lifespan { font: max(11px, 3.65cqw)/1 var(--serif); letter-spacing: .09em; font-variant-numeric: lining-nums; }
+.jacket .arc { position: absolute; inset: 0; width: 100%; height: 100%; fill: currentColor; }
+
+/* Garment seam, woodcut, snow and steel */
+.j-zhangailing .local-name { left: 14cqw; top: 8cqw; writing-mode: vertical-rl; font: 14.4cqw/1 var(--display); letter-spacing: .19em; }
+.j-zhangailing .inscription { top: 18cqw; left: 34cqw; font: 10cqw/1 'Pinyon Script', cursive; transform: rotate(-9deg); color: #81202a; }
+.j-zhangailing .lifespan { top: 35cqw; left: 36cqw; letter-spacing: .22em; }
+.j-luxun .local-name { top: 7cqw; left: 10cqw; font: 30cqw/1 var(--brush); letter-spacing: -.1em; transform: rotate(-5deg); }
+.j-luxun .inscription { top: 10cqw; right: 9cqw; font: 700 6cqw/1.04 var(--narrow); letter-spacing: .1em; text-transform: uppercase; text-align: right; color: #a92312; }
+.j-luxun b, .j-camus b, .j-woolf b, .j-kafka b, .j-hegel b, .j-poe b, .j-borges b,
+.j-dostoevsky b, .j-nietzsche b, .j-wilde b, .j-beauvoir b, .j-calvino b, .j-sartre b { display: block; }
+.j-luxun .lifespan { top: 28cqw; right: 9cqw; border-top: .45cqw solid; padding-top: 2cqw; letter-spacing: .035em; }
+.j-kawabata .local-name { top: 10cqw; right: 12cqw; writing-mode: vertical-rl; font: 11.5cqw/1 'Yuji Syuku',serif; letter-spacing: .18em; }
+.j-kawabata .inscription { top: 11cqw; right: 30cqw; writing-mode: vertical-rl; font: italic 500 4.8cqw/1 var(--book); letter-spacing: .06em; }
+.j-kawabata .lifespan { left: 12cqw; top: 12cqw; }
+.j-mishima .local-name { top: 6.5cqw; left: 11cqw; writing-mode: vertical-rl; font: 700 9.5cqw/1 'Shippori Mincho B1',serif; letter-spacing: .05em; }
+.j-mishima .inscription { top: 7cqw; left: 26cqw; font: 700 9cqw/.94 var(--narrow); letter-spacing: .025em; text-transform: uppercase; }
+.j-mishima .lifespan { top: 20cqw; left: 26cqw; color: #88131a; font-family: var(--font-ui); }
+
+/* Two Russian settings. The secondary line follows the reader's language. */
+.j-dostoevsky .inscription { top: 6cqw; left: 10cqw; font: 400 5cqw/1.2 'Old Standard TT',serif; letter-spacing: .05em; }
+.j-dostoevsky b:last-child { font-size: 11.75cqw; font-weight: 700; letter-spacing: -.045em; color: #681c0a; margin-top: 1.6cqw; }
+.j-dostoevsky .local-name { top: 29cqw; left: 10cqw; font: 5.9cqw/1 var(--display); letter-spacing: .13em; }
+.j-dostoevsky .local-name:lang(en) { font: 5.3cqw/1 var(--serif); letter-spacing: .03em; }
+.j-dostoevsky .lifespan { top: 30cqw; right: 10cqw; }
+.j-tolstoy .inscription { top: 5cqw; width: 100%; text-align: center; font: italic 600 7.3cqw/1 var(--book); letter-spacing: -.025em; }
+.j-tolstoy .local-name { top: 16cqw; left: 13cqw; font: 8.8cqw/1 var(--brush); }
+.j-tolstoy .local-name:lang(en) { font: 600 8cqw/1 var(--book); }
+.j-tolstoy .lifespan { top: 19cqw; right: 13cqw; letter-spacing: .18em; }
+
+/* Letters following the architecture */
+.j-kant .local-name { top: 8cqw; width: 100%; text-align: center; font-size: 11.5cqw; letter-spacing: .38em; padding-left: .38em; }
+.j-kant .arc { font: 600 5.6px var(--book); letter-spacing: 1.24px; }
+.j-kant .lifespan { top: 22cqw; width: 100%; text-align: center; letter-spacing: .21em; color: #fef2dc; }
+.j-foucault .arc { font: 700 8.7px var(--narrow); letter-spacing: .83px; }
+.j-foucault .local-name { left: 10cqw; top: 8cqw; font: 19cqw/1 var(--block); letter-spacing: .07em; }
+.j-foucault .lifespan { top: 12cqw; right: 9cqw; font: 500 3.5cqw var(--font-ui); color: #eee6d7; }
+.j-borges .inscription { left: 0; width: 100%; top: 6cqw; text-align: center; font: 600 5.2cqw/1 var(--book); letter-spacing: .24em; text-transform: uppercase; }
+.j-borges b:last-child { margin-top: 1.5cqw; font: 600 15.5cqw/.96 var(--book); letter-spacing: .055em; }
+.j-borges .local-name { left: 19cqw; top: 31cqw; font: 5.5cqw/1 var(--display); letter-spacing: .35em; }
+.j-borges .lifespan { top: 32cqw; right: 19cqw; color: #ffe4b0; }
+.j-benjamin .inscription { top: 12cqw; right: 9cqw; font: 700 11.8cqw/.95 var(--narrow); text-transform: uppercase; letter-spacing: -.02em; transform: rotate(5deg); transform-origin: right; }
+.j-benjamin .local-name { top: 27cqw; right: 9cqw; font: 10.4cqw/1 var(--block); letter-spacing: .07em; }
+.j-benjamin .lifespan { right: 9cqw; top: 41cqw; font-family: var(--type); }
+.j-kafka .inscription { left: 10cqw; top: 7cqw; font: 6.6cqw/1 var(--type); letter-spacing: .18em; }
+.j-kafka b:last-child { margin-top: 2cqw; font-size: 15cqw; letter-spacing: -.055em; text-transform: uppercase; }
+.j-kafka .local-name { right: 10cqw; top: 10cqw; font: 6.8cqw/1 var(--block); letter-spacing: .12em; color: #98391b; border: .36cqw solid; padding: 1.35cqw 1.4cqw 1.35cqw 2.2cqw; transform: rotate(-6deg); }
+.j-kafka .lifespan { right: 10cqw; top: 25cqw; font-family: var(--type); }
+
+/* Dusk, mountains and the night sea */
+.j-hegel .inscription { top: 6cqw; width: 100%; text-align: center; font: 4cqw/1 var(--serif); letter-spacing: .14em; }
+.j-hegel b:last-child { margin-top: 1.6cqw; font: 21cqw/1 'UnifrakturMaguntia',serif; letter-spacing: 0; }
+.j-hegel .local-name { top: 34cqw; width: 100%; text-align: center; font: 6cqw/1 var(--display); letter-spacing: .35em; padding-left: .35em; }
+.j-hegel .lifespan { top: 43cqw; width: 100%; text-align: center; letter-spacing: .16em; }
+.j-nietzsche .local-name { top: 7cqw; right: 8cqw; writing-mode: vertical-rl; font: 10.5cqw/1.12 var(--brush); transform: rotate(5deg); }
+.j-nietzsche .inscription { top: 7cqw; left: 10cqw; font: 590 6.4cqw/1 var(--font-ui); letter-spacing: -.02em; }
+.j-nietzsche b:last-child { margin: 1.6cqw 0 0 -.45cqw; font: 700 16.5cqw/.98 var(--narrow); letter-spacing: -.025em; text-transform: uppercase; }
+.j-nietzsche .lifespan { top: 34cqw; left: 11cqw; }
+.j-poe .inscription { left: 11cqw; top: 8cqw; font: 5cqw/1 var(--serif); letter-spacing: .22em; text-transform: uppercase; }
+.j-poe b:last-child { margin: 1.7cqw 0 0 -.7cqw; font: 24cqw/.98 'Cinzel Decorative',serif; letter-spacing: -.055em; }
+.j-poe .local-name { top: 10cqw; right: 10cqw; writing-mode: vertical-rl; font: 7.8cqw/1 var(--display); letter-spacing: .12em; }
+.j-poe .lifespan { left: 12cqw; top: 41cqw; color: #ee9c86; }
+.j-camus .inscription { left: 9.5cqw; top: 8cqw; color: #fff9db; font: 520 8cqw/1 var(--font-ui); }
+.j-camus b:last-child { font: 700 23.5cqw/.95 var(--narrow); margin: 0 0 0 -.6cqw; letter-spacing: -.028em; text-transform: uppercase; }
+.j-camus .local-name { right: 9cqw; top: 7.5cqw; font: 8cqw/1 var(--block); letter-spacing: .18em; color: #ffe34d; }
+.j-camus .lifespan { left: 11cqw; top: 43cqw; color: #ffe34d; }
+.j-hemingway .inscription { left: 10cqw; top: 14cqw; font: 700 10.8cqw/1 var(--narrow); letter-spacing: .005em; text-transform: uppercase; }
+.j-hemingway .local-name { top: 5.7cqw; left: 10cqw; font: 6.9cqw/1 var(--block); letter-spacing: .2em; }
+.j-hemingway .lifespan { top: 7cqw; right: 9cqw; font-family: var(--type); color: #91301e; }
+
+/* Handwritten and botanical titles */
+.j-woolf .inscription { top: 7cqw; right: 12cqw; font: italic 360 16cqw/.96 var(--italic); letter-spacing: -.055em; }
+.j-woolf b:last-child { margin: 1.3cqw 0 0 20cqw; }
+.j-woolf .local-name { top: 27cqw; left: 20cqw; font: 7cqw/1 var(--display); letter-spacing: .16em; }
+.j-woolf .lifespan { top: 43cqw; right: 12cqw; }
+.j-austen .inscription { top: 9cqw; width: 100%; text-align: center; font: 16cqw/1.2 'Pinyon Script',cursive; transform: rotate(-6deg); }
+.j-austen .local-name { top: 34cqw; width: 100%; text-align: center; font: 6.6cqw/1 var(--display); letter-spacing: .28em; padding-left: .28em; }
+.j-austen .lifespan { top: 44cqw; width: 100%; text-align: center; }
+.j-wilde .inscription { top: 7cqw; left: 11cqw; font: 8cqw/1 'Cinzel Decorative',serif; color: #e0e58f; }
+.j-wilde b:last-child { font-size: 15cqw; letter-spacing: -.035em; margin-top: .8cqw; }
+.j-wilde .local-name { top: 8cqw; right: 10cqw; font: 6cqw/1 var(--display); letter-spacing: .18em; }
+.j-wilde .lifespan { top: 18cqw; right: 10cqw; }
+.j-marquez .inscription { top: 6cqw; width: 100%; text-align: center; font: italic 500 8.6cqw/1 var(--book); color: #fff5d2; }
+.j-marquez .local-name { top: 18cqw; width: 100%; text-align: center; font: 8.5cqw/1 var(--display); letter-spacing: .065em; }
+.j-marquez .lifespan { top: 30cqw; width: 100%; text-align: center; }
+.j-calvino .inscription { top: 6cqw; left: 11cqw; font: italic 500 8cqw/.95 var(--book); color: #943817; }
+.j-calvino b:last-child { font: 480 14.5cqw/.94 var(--roman); letter-spacing: -.065em; margin-left: 10cqw; }
+.j-calvino .local-name { top: 8cqw; right: 9cqw; writing-mode: vertical-rl; font: 7.5cqw/1 var(--display); letter-spacing: .12em; }
+.j-calvino .lifespan { top: 33cqw; left: 46cqw; }
+.j-schopenhauer .inscription { top: 6cqw; left: 11cqw; font: 600 8.6cqw/1 var(--book); letter-spacing: -.015em; }
+.j-schopenhauer .local-name { top: 18cqw; left: 11cqw; font: 8cqw/1 var(--brush); letter-spacing: .1em; }
+.j-schopenhauer .lifespan { top: 20cqw; right: 10cqw; }
+.j-husserl .inscription { top: 29cqw; width: 100%; text-align: center; font: 450 5.4cqw/1 var(--font-ui); letter-spacing: .045em; }
+.j-husserl .local-name { top: 10cqw; width: 100%; text-align: center; font: 11cqw/1 var(--display); letter-spacing: .14em; }
+.j-husserl .local-name::before, .j-husserl .local-name::after { font: 300 12cqw/1 var(--font-ui); }
+.j-husserl .local-name::before { content: '('; margin-right: 5cqw; }
+.j-husserl .local-name::after { content: ')'; margin-left: 5cqw; }
+.j-husserl .lifespan { bottom: 8cqw; right: 9cqw; }
+
+/* Photographic plates */
+.j-sartre .inscription { top: 9cqw; left: 12cqw; font: 6cqw/1 var(--type); }
+.j-sartre b:last-child { margin: 1cqw 0 0 -.6cqw; font: 660 16cqw/.98 var(--font-ui); color: #6d150e; letter-spacing: -.075em; }
+.j-sartre .local-name { top: 9cqw; right: 10cqw; font: 12cqw/1 var(--block); }
+.j-sartre .lifespan { top: 26cqw; right: 10cqw; font-family: var(--type); }
+.j-beauvoir .inscription { left: 11cqw; top: 5cqw; font: 10.6cqw/.94 'Caveat',cursive; transform: rotate(-6deg); }
+.j-beauvoir b:last-child { margin-left: 7cqw; font-size: 13.5cqw; }
+.j-beauvoir .local-name { top: 8cqw; right: 9cqw; font: 7.2cqw/1 var(--display); letter-spacing: .1em; }
+.j-beauvoir .lifespan { top: 21cqw; right: 9cqw; }
+.j-arendt .inscription { left: 10cqw; top: 6cqw; font: 8.6cqw/1 var(--type); text-transform: uppercase; letter-spacing: -.055em; }
+.j-arendt .local-name { top: 17cqw; left: 10cqw; font: 7.5cqw/1 var(--block); letter-spacing: .15em; }
+.j-arendt .lifespan { top: 18cqw; right: 11cqw; font-family: var(--type); color: #812d1b; transform: rotate(-5deg); }
+.j-sontag .inscription { left: 9cqw; top: 4.5cqw; font: 700 15.2cqw/1 var(--narrow); text-transform: uppercase; letter-spacing: -.035em; }
+.j-sontag .local-name { left: 10cqw; top: 24cqw; font: 10cqw/1 var(--block); letter-spacing: .035em; }
+.j-sontag .lifespan { top: 26.6cqw; right: 9cqw; font: 600 3.3cqw/1 var(--font-ui); border-bottom: .6cqw solid; padding-bottom: 1.25cqw; }

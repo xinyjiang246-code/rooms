@@ -1,0 +1,401 @@
+/* The drawing owns the geometry, including the seat and book coordinates.
+   Keep the reading controls and the question at normal text size. */
+.person-room.salon-room {
+  max-width: 80rem; padding: .4rem clamp(.85rem, 3vw, 2.6rem) 1.45rem;
+  gap: .5rem; scrollbar-width: thin;
+}
+.salon-room .salon-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  width: min(100%, 48rem); margin: 0 auto .35rem;
+}
+.salon-room .room-nav { margin: 0; }
+.salon-nav .seat-block { width: auto; margin: 0; }
+.salon-nav .seats { margin: 0; justify-content: flex-end; }
+.salon-nav .seat { font-size: .82rem; background: transparent; border: 0; padding: .3rem .1rem; color: var(--ink-soft); }
+.salon-nav .seat:hover { color: var(--ink); }
+.salon-nav .seat-panel { left: auto; width: min(90vw,22rem); top: calc(100% + .45rem); }
+.salon { width: min(100%, 54rem, max(33rem, 94dvh)); flex: none; margin: auto auto 0; }
+.salon-scene { position: relative; container-type: inline-size; aspect-ratio: 1000/540; }
+.salon-art { width: 100%; display: block; overflow: visible; pointer-events: none; }
+.salon-scene .lamp-light { transition: opacity .45s; }
+.salon-scene[data-lit=false] .lamp-light { opacity: 0; }
+.salon-object { position: absolute; border-radius: 22%; z-index: 1; }
+.salon-object:focus-visible, .salon-chair button:focus-visible { outline: 2px solid #79351c; outline-offset: 4px; }
+.lamp-switch { left: 19%; top: 10%; width: 17%; height: 36%; }
+.desk-stack { left: 64.8%; top: 23%; width: 15.1%; height: 22%; }
+.desk-note { left: 68%; top: 47%; width: 15%; height: 21%; }
+.cup-switch { left: 16%; top: 47.5%; width: 14.5%; height: 20.5%; }
+@media (prefers-reduced-motion:no-preference) {
+  .cup-steam { animation: steam-drift 4s ease-in-out infinite; }
+  @keyframes steam-drift {
+    0% { opacity: 0; transform: translate(-3px,10px); }
+    44% { opacity: .75; }
+    100% { opacity: 0; transform: translate(4px,-15px); }
+  }
+}
+.salon-chair {
+  position: absolute; left: calc(var(--x)*.1%); top: calc(var(--y)*.1cqw);
+  transform: translate(-50%,-50%); z-index: 2;
+  --size: 11.5cqw; width: var(--size); height: var(--size);
+}
+.salon-chair button {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  background: #fff6e5; padding: .42cqw;
+  box-shadow: 0 1px 2px #592e131c, 0 .6cqw 1.3cqw -.4cqw #54270636, 0 0 0 1px #63311614;
+  transition: transform .24s, box-shadow .24s;
+}
+.salon-chair .avatar { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.salon-chair button:hover { transform: scale(1.055); }
+.salon-chair button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--accent), 0 .7cqw 1.6cqw #77321144; }
+.salon-chair a {
+  position: absolute; left: 50%; transform: translateX(-50%); top: calc(100% + .48cqw);
+  font: 500 clamp(.74rem,1.9cqw,.95rem)/1.35 var(--font-name);
+  text-align: center; width: 13cqw; text-wrap: balance; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.salon-chair a:hover { text-decoration: underline; text-underline-offset: .24em; }
+.salon-chair:has([aria-pressed=true]) a { color: #a13723; }
+/* The name is not laid on the table the whole time: three labels floating
+   under three faces turn the room into a diagram. A name arrives when you
+   point at someone, and while that person is the one speaking. */
+.salon-chair > a {
+  opacity: 0; transform: translateX(-50%) translateY(-2px);
+  transition: opacity .18s ease-out, transform .18s ease-out;
+}
+.salon-chair:is(:hover, :focus-within) > a,
+.salon-chair > button[data-speaking=true] + a {
+  opacity: 1; transform: translateX(-50%) translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .salon-chair > a { transition: none; }
+}
+.salon-scene[data-count="5"] .salon-chair, .salon-scene[data-count="6"] .salon-chair { --size: 10.3cqw; }
+.salon-chair.far { --size: 10.7cqw; }
+.salon-chair.far a { width: 16cqw; }
+.salon-room .door { max-height: 20dvh; overflow-y: auto; scrollbar-width: thin; }
+.salon-volume { position: absolute; left: 34.5%; width: 31%; top: 18.6cqw; }
+.salon-volume .openbook, .salon-blank {
+  display: block; position: relative; width: 100%; aspect-ratio: 310/176; height: auto;
+  transform: rotate(-3deg); transition: transform .25s;
+  filter: drop-shadow(.25cqw .45cqw .24cqw #441e0d55) drop-shadow(.6cqw 1cqw .85cqw #441e0d42);
+}
+.salon-volume .openbook:hover, .salon-blank:hover { transform: rotate(-2deg) translateY(-.4cqw); }
+.salon-volume .leaf-art { width: 100%; display: block; }
+.leaf-title, .leaf-text { position: absolute; color: #493722; overflow-wrap: anywhere; }
+.leaf-title {
+  left: 10%; width: 35%; top: 12%; height: 56%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; transform: skewX(-5deg) scaleY(.82);
+}
+.leaf-title b, .leaf-title i, .leaf-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.leaf-title b { font: 600 6.4cqw/1.24 var(--font-name); text-wrap: balance; }
+.leaf-title i { font: 4.1cqw/1.2 var(--font-text); -webkit-line-clamp: 2; }
+.leaf-title i::before {
+  content: ''; display: block; width: 9cqw; height: .5cqw; margin: 2.8cqw auto; background: #b48146;
+}
+.leaf-text {
+  top: 14%; right: 11%; width: 33%; text-align: justify;
+  transform-origin: top; transform: skewX(5deg) scaleY(.77);
+  font: 3.7cqw/1.56 var(--font-quote); -webkit-line-clamp: 7;
+}
+.salon-actions {
+  position: absolute; left: 50%; top: 28.1cqw; transform: translateX(-50%); white-space: nowrap;
+  display: flex; align-items: center; gap: 1.3rem;
+}
+.salon-actions button { margin: 0; padding: .45rem 0; color: #64462e; opacity: 1; font: .88rem var(--font-text); border: none; }
+.salon-actions button:first-child { color: #872f1c; }
+.salon-actions button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.salon-blank {
+  --c: #71402c; color: #77533a; padding: 0; font: 500 clamp(10px,2cqw,16px) var(--font-name);
+}
+.salon-blank .leaf-add { position: absolute; top: 24%; left: 18%; width: 19%; transform: skewX(-5deg); }
+.salon-blank span {
+  position: absolute; top: 40%; width: 35%; right: 10%; text-wrap: balance;
+  transform: translateY(-50%) skewX(5deg) scaleY(.85);
+}
+.salon-chat:not([hidden]) {
+  width: min(100%, 40rem); margin: .45rem auto auto; display: flex; flex-flow: column; gap: 1rem;
+}
+/* A page in front of the near edge cuts off the legs at reading height.
+   The conversation takes over the full space after the first question. */
+.salon-room:not(:has(.turn)) .salon-chat:not([hidden]) {
+  position: relative; background: #fffaf0; gap: 0; border: 1px solid #b7976c80;
+  border-radius: 1rem; box-shadow: 0 9px 22px -12px #6536194d;
+}
+.salon-room:not(:has(.turn)) .salon-chat .thread:has(.opening-card) {
+  gap: 0; padding: 1rem 1.25rem .85rem; border-bottom: 1px solid #ae895e47;
+}
+.salon-room:not(:has(.turn)) .salon-chat .composer {
+  background: none; border: none; box-shadow: none; margin: 0; border-radius: inherit;
+}
+.salon-room:not(:has(.turn)) .salon-chat:has(textarea:focus) { border-color: #8b593e; }
+.salon-chat .thread { min-height: 0; padding: 0; margin: 0 auto; flex: none; overflow: visible; }
+.salon-chat .opening-card { position: relative; margin: 0; padding: 0 1rem; border-color: #b47954; }
+.salon-chat .opening-card .opening-line { font-size: clamp(1rem,1.6vw,1.15rem); line-height: 1.7; }
+.salon-room .salon-chat .book-opening .opening-line { -webkit-line-clamp: 3; }
+.salon-chat .opening-source { display: inline; font-size: .8rem; line-height: 2; }
+.salon-room .salon-chat .book-opening .opening-meta { display: inline; margin-left: .75rem; font-size: .74rem; }
+.salon-chat .composer {
+  align-items: center; padding: .55rem .68rem .55rem 1.2rem; border-radius: 1.2rem;
+  background: #fffaf0ed; border: 1px solid #ac855964;
+  box-shadow: 0 6px 14px -9px #663b1d45, inset 0 1px #fff;
+}
+.salon-chat .composer:focus-within { border-color: #8b593e; }
+.salon-chat .composer textarea { border: 0; min-width: 0; font: 1rem/1.55 var(--font-text); padding: .48rem 0; }
+.salon-chat .composer button[type=submit] {
+  display: grid; place-items: center; width: 2.45rem; height: 2.45rem; padding: 0;
+  color: white; background: #a54128; border: 0; border-radius: 50%;
+}
+.salon-chat .composer button:disabled { background: #9c856b; opacity: .7; }
+.salon-chat .composer .address-chip {
+  font: .86rem var(--font-ui); color: #8b3824; border: none; background: #f3e3d2;
+  padding: .4rem .58rem; border-radius: .7rem; max-width: 38%; overflow-wrap: anywhere;
+}
+.salon-chat .turn-who { align-items: center; }
+.salon-chat .turn-who .avatar { border-radius: 50%; }
+.salon-room:has(.turn) .salon-chat { min-height: 15rem; flex: 1; margin-bottom: 0; }
+.salon-room:has(.turn) .thread { overflow: auto; flex: 1; scrollbar-width: thin; padding-right: .5rem; }
+.salon-room:has(.turn) .salon { width: min(100%, 40rem, 65dvh); }
+@media (max-width: 1029px) {
+  .salon-room:has(.turn) .salon { margin-bottom: max(2rem,7vw); }
+}
+@media (min-width: 1030px) {
+  .salon-room:has(.turn) {
+    display: grid; grid-template-columns: 1.13fr 1fr; grid-template-rows: auto minmax(0,1fr);
+    gap: 1.65rem 3vw;
+  }
+  .salon-room:has(.turn) .salon-nav { grid-column: 1/-1; width: 100%; }
+  .salon-room:has(.turn) .salon { width: 100%; margin: auto; }
+  .salon-room:has(.turn) .salon-chat { height: 100%; margin: 0; }
+}
+@media (max-width: 650px) {
+  .salon-room .room-nav { gap: .65rem; font-size: .8rem; }
+  .salon-nav .seat, .salon-nav .seat-reset { font-size: .75rem; }
+  .salon-room .salon-nav { align-items: baseline; }
+  .salon-room .salon { margin-bottom: 1rem; }
+  .salon-chair a { font-size: clamp(.64rem, 2.95cqw, .84rem); }
+  .salon-chair a:lang(en), .salon-scene:is([data-count="5"],[data-count="6"]) .salon-chair:not(.far) a {
+    display: block; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .salon-chair.far { top: 2.5cqw; }
+  .salon-chair button { padding: .6cqw; }
+  .salon-actions { top: 30cqw; gap: 4cqw; }
+  .salon-room:lang(en) .salon-actions { gap: 2.4cqw; }
+  .salon-room:lang(en) .salon-actions button { font-size: min(3.5cqw,.82rem); }
+  .salon-scene:is([data-count="3"],[data-count="2"]) .salon-chair:not(.far) { --size: 14cqw; }
+  .salon-scene .salon-chair.far { --size: 12cqw; }
+  .salon-room:not(:has(.turn)) .salon { margin-top: clamp(3rem,9dvh,6rem); }
+  .salon-room:not(:has(.turn)) .salon-chat { margin-top: .25rem; }
+  .salon-room:not(:has(.turn)) .salon-chat .thread:has(.opening-card) { padding: .9rem; }
+  .salon-chat .opening-card { padding-left: .75rem; }
+  .salon-scene .salon-chair:not(.far) { --size: 12.5cqw; }
+  .salon-room:has(.turn) .salon { margin-top: 1.7rem; }
+  .salon-chat .composer .address-chip { max-width: 36%; }
+  .salon-nav .seat-reset { white-space: nowrap; }
+  .salon-room .room-nav { flex-shrink: 0; }
+  .salon-room:lang(en) .room-nav { flex-shrink: 1; }
+  .salon-room:lang(en) .seats { min-width: 6rem; }
+  .salon-actions button { font-size: .82rem; }
+  .leaf-title b { font-size: 7cqw; }
+  .salon-chat .composer { padding-left: .8rem; gap: .42rem; }
+  .salon-chat .composer textarea { font-size: 1rem; }
+  .salon-chat .opening-card { padding-right: 0; }
+  .salon-chat .opening-source, .salon-room .salon-chat .book-opening .opening-meta { font-size: .72rem; }
+  .salon-chat:not([hidden]) { gap: 1.4rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .salon-scene *, .salon-scene .openbook, .salon-scene .lamp-light { transition: none; }
+}
+
+
+.salon-scene:has(.desk-stack:is(:hover,:focus-visible)) .desk-volumes { transform: translateY(-6px); }
+.salon-scene:has(.desk-note:is(:hover,:focus-visible)) .desk-paper { transform: translateY(-5px); }
+@media (prefers-reduced-motion:no-preference) {
+  .salon-scene .desk-volumes, .salon-scene .desk-paper { transition: transform .22s ease-out; }
+  .salon-chair [data-speaking=true] { animation: listening 1.4s ease-in-out infinite alternate; }
+  @keyframes listening { to { box-shadow: 0 0 0 .65cqw #bd543340; } }
+}
+@media (max-height:740px) and (min-width:651px) {
+  .salon-room .salon { width: min(100%, 82dvh); }
+  .salon-room:has(.turn) .salon { width: min(100%, 62dvh); }
+  .salon-room .salon-actions { top: 27cqw; }
+  .salon-room .salon-chat { gap: .55rem; }
+  .salon-room .salon-nav { margin-bottom: 0; }
+}
+
+/* ---------- the lamp is a switch ----------
+   A banker's lamp is turned by pulling the chain, so the chain is the control:
+   it is what the pointer turns into a hand on, what dips under the pointer, and
+   what stays down once the light is off. The lamp's own state does the rest —
+   glass goes dark, filament goes cold, the pool of light on the desk goes out
+   and the whole drawing steps back a little, because a room with the lamp off
+   is not the same room with a drawing filtered. */
+.salon-object { cursor: pointer; }
+.salon-art { transition: filter 0.4s ease; }
+.salon-scene[data-lit="false"] .salon-art { filter: brightness(0.9) saturate(0.94); }
+
+.lamp-dark { opacity: 0; transition: opacity 0.3s ease; }
+.lamp-bulb-off { opacity: 0; transition: opacity 0.3s ease; }
+.salon-scene[data-lit="false"] .lamp-dark { opacity: 0.8; }
+.salon-scene[data-lit="false"] .lamp-bulb-off { opacity: 1; }
+
+.lamp-chain,
+.lamp-cord {
+  transform-box: fill-box;
+  transform-origin: top center;
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* pointing at the lamp gives the chain a little slack, so the thing that moves
+   is the thing you are about to pull */
+.salon-scene:has(.lamp-switch:is(:hover, :focus-visible)) .lamp-chain { transform: translateY(3px); }
+.salon-scene[data-lit="false"] .lamp-chain { transform: translateY(7px); }
+.salon-scene[data-lit="false"] .lamp-cord { transform: scaleY(1.04); }
+
+@media (prefers-reduced-motion: reduce) {
+  .salon-art, .lamp-dark, .lamp-bulb-off, .lamp-chain, .lamp-cord { transition: none; }
+}
+
+/* ---------- the verbs under the book ----------
+   Read · swap · put back are three doors out of one object, and they used to sit
+   under the table like a toolbar bolted to the illustration. They belong to the
+   book, so they step out when you reach for the book and step back when you
+   don't. Touch keeps them out: there is no hover to bring them back. */
+@media (hover: hover) and (pointer: fine) {
+  .salon-actions {
+    opacity: 0; pointer-events: none;
+    transform: translate(-50%, -0.5cqw);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .salon-volume:is(:hover, :focus-within) .salon-actions,
+  .salon-volume:has(.openbook:is(:hover, :focus-visible)) .salon-actions {
+    opacity: 1; pointer-events: auto; transform: translateX(-50%);
+  }
+}
+
+/* a bridge between the book and its verbs: without it the pointer falls through
+   the gap under the book and the row is gone before you can reach it */
+@media (hover: hover) and (pointer: fine) {
+  .salon-volume::after {
+    content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+    top: 100%; width: 78%; height: 12.4cqw; z-index: 0;
+  }
+  .salon-actions { z-index: 1; }
+}
+
+/* ---------- the room keeps its height ----------
+   Left alone, the room grew with the talk: each new line pushed the whole page
+   up until the table was gone and you were reading a conversation with no desk
+   in front of you. Now the table stays put and the talk gets a box of its own:
+   it scrolls inside that box, newest at the bottom, older lines going up out of
+   sight until you pull them back. */
+@media (min-height: 33rem) {
+  .salon-room:has(.turn) { overflow: hidden; }
+  .salon-room:has(.turn) .salon-chat { min-height: 0; flex: 1; overflow: hidden; }
+  .salon-room:has(.turn) .thread {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-top: .15rem;
+  }
+  /* with only a few lines the talk sits at the composer, not floating at the top */
+  .salon-room:has(.turn) .thread > :first-child { margin-top: auto; }
+}
+
+/* the same promise in the two-column room: the chat column is one column tall
+   and scrolls inside itself, so a long talk never stretches the page */
+@media (min-width: 1030px) {
+  .salon-room:has(.turn) .salon-chat {
+    height: 100%; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .salon-room:has(.turn) .salon-chat .thread { flex: 1; min-height: 0; overflow-y: auto; }
+}
+
+/* ---------- the cup is a mouthful ----------
+   The lamp is a switch; the cup is a count. Pick it up and it comes off the
+   saucer, tips, and leaves its ring on the china; the coffee sits lower and
+   the steam stops. Put it back and the cup is full again. Hover lifts it a
+   little, the same slack the lamp chain has, so the thing that moves is the
+   thing you are about to touch. */
+.cup-lift,
+.cup-liquid,
+.cup-ring,
+.cup-shadow,
+.cup-steam {
+  transform-box: fill-box;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .5s ease;
+}
+.cup-lift { transform-origin: 50% 92%; }
+.cup-liquid { transform-origin: 50% 50%; }
+.cup-ring, .cup-shadow { opacity: 0; }
+
+.salon-scene[data-sip="true"] .cup-lift { transform: translateY(-13px) rotate(-7deg); }
+.salon-scene[data-sip="true"] .cup-liquid { transform: translateY(9px) scale(.5); }
+.salon-scene[data-sip="true"] .cup-ring { opacity: .5; }
+.salon-scene[data-sip="true"] .cup-shadow { opacity: .42; }
+.salon-scene[data-sip="true"] .cup-steam { opacity: 0; animation: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .salon-scene:has(.cup-switch:is(:hover, :focus-visible)) .cup-lift { transform: translateY(-4px); }
+  .salon-scene[data-sip="true"]:has(.cup-switch:is(:hover, :focus-visible)) .cup-lift { transform: translateY(-16px) rotate(-7deg); }
+}
+
+/* ---------- the pen writes ----------
+   Reaching for the note used to jump straight to the composer. Now the pen
+   lifts, dips, and the last line arrives under it in one stroke; then the
+   caret shows up and the words have somewhere to go. */
+.note-pen { transform-box: fill-box; transform-origin: 88% 50%; }
+.note-pen.writing { animation: pen-write .9s cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes pen-write {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  16%  { transform: translate(-3px, -6px) rotate(-7deg); }
+  32%  { transform: translate(-1px, 1px) rotate(2deg); }
+  52%  { transform: translate(-6px, 0) rotate(-3deg); }
+  72%  { transform: translate(-1px, 1px) rotate(2deg); }
+  86%  { transform: translate(-4px, -1px) rotate(-2deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+.note-ink { stroke-dasharray: 160; animation: ink-write .9s .1s ease-out both; }
+@keyframes ink-write {
+  from { stroke-dashoffset: 160; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cup-lift, .cup-liquid, .cup-ring, .cup-shadow, .cup-steam { transition: none; }
+  .note-pen, .note-ink { animation: none; }
+}
+
+/* Waiting for the chairs to fill: the table stands there and breathes, the same
+   slow breath the reader's title page takes, so the two waits speak one
+   language instead of each inventing its own. */
+.salon-waiting { animation: salon-breathe 3.2s ease-in-out 1.1s infinite; }
+@keyframes salon-breathe { 0%, 100% { opacity: 1 } 50% { opacity: .84 } }
+@media (prefers-reduced-motion: reduce) { .salon-waiting { animation: none } }
+
+/* With no book on the table the spot stays bare wood: no ghost spread, no
+   "choose a book" label. It is still the way in to the shelf — the press
+   area is the size a book would take — but it only shows itself to a keyboard. */
+.salon-volume > .salon-blank {
+  transform: none; filter: none; background: none; border: 0; cursor: pointer;
+  aspect-ratio: 310/176;
+}
+.salon-volume > .salon-blank:hover { transform: none; }
+.salon-volume > .salon-blank:focus-visible {
+  outline: 1px dashed #5a3a1e55; outline-offset: .5cqw; border-radius: .5cqw;
+}
+
+/* A folded passage looks folded: the last line fades into the paper, and the
+   page itself is the switch. Opening it lifts the clamp (set inline) so the
+   whole paragraph reads in place; nothing navigates away. */
+.book-opening .opening-line.foldable { cursor: pointer; }
+.book-opening:not(.is-open) .opening-line.foldable {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.2em), transparent 100%);
+}
+.book-opening .opening-line.foldable:focus-visible {
+  outline: 2px solid color-mix(in srgb, currentColor 35%, transparent); outline-offset: 3px;
+}

@@ -1,0 +1,663 @@
+/* Both cover and spreads use the same trim size. */
+.volume {
+  width: min(94vw, 66rem, max(34rem, 132dvh - 15.8rem));
+  margin: auto;
+  padding: 1.25rem 0 1.4rem;
+  --stock: color-mix(in srgb, #fffaf0 91%, var(--board));
+  --edge: #b9a993;
+  --serif: 'EB Garamond','Noto Serif SC',serif;
+  --dust: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.63' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' d='M0 0H180V180H0Z'/%3E%3C/svg%3E");
+}
+/* The way out of a volume sits where a page's name sits on every other page:
+   top left, on the same line the bar uses. In the footer it read as one more
+   page turn, in the same row as the leaves. */
+.volume-back {
+  align-self: stretch; display: block;
+  padding: 0 clamp(1.2rem, 4vw, 3rem);
+  font: 400 .78rem/1.5 var(--font-ui);
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+}
+.volume-back:hover { color: var(--ink); }
+
+.folio {
+  position: relative;
+  aspect-ratio: 10/7;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: minmax(0,1fr);
+  perspective: 2200px;
+  outline: none;
+  border-radius: 4px;
+  transition: transform .68s cubic-bezier(.42,.03,.23,1);
+  background: var(--stock);
+  box-shadow: 0 2px 3px #35190754, 0 9px 15px -6px #3b200d60, 1px 23px 46px -13px #5035164d;
+}
+.folio::before {
+  content: ''; position: absolute; inset: 4px -1px calc(-1 * var(--depth));
+  background: repeating-linear-gradient(#faf4e4 0 1px,var(--edge) 1px 2px);
+  border-bottom: 2px solid var(--board);
+  border-radius: 4px; box-shadow: 0 2px 4px #42342245;
+}
+
+/* The closed board occupies the right half. Only the hinge moves as the book opens. */
+.volume[data-binding=true] .folio { background: none; box-shadow: none; }
+.volume[data-binding=true] .folio::before {
+  left: 50%; right: calc(-.72 * var(--depth)); top: 3px;
+  border-right: 2px solid var(--board);
+  background:
+    repeating-linear-gradient(90deg,#fcf4de 0 1px,#b9a891 1px 2px,#efdfbf 2px 3px) right top / var(--depth) 100% no-repeat,
+    repeating-linear-gradient(#faf4e4 0 1px,var(--edge) 1px 2px);
+  box-shadow: 1px 2px 3px #34170850, 4px 8px 10px #422a1338, 9px 19px 34px -6px #35170b47;
+}
+.volume[data-binding=true] .folio::after {
+  content: ''; position: absolute; top: 1%; bottom: 0; left: 100%;
+  width: calc(.9 * var(--depth)); background: #fffae779; pointer-events: none;
+  clip-path: polygon(0 0,50% 8%,30% 17%,74% 32%,32% 42%,66% 58%,30% 74%,80% 91%,20% 100%,0 100%);
+}
+.volume[data-binding=true] .folio > .recto { grid-column: 2; }
+.volume[data-closed=true] .folio { transform: translateX(-25%); }
+.volume[data-closed=true] .folio-nav { width: 50%; margin-inline: auto; }
+.open-volume { position: absolute; inset: 0; z-index: 3; }
+.open-volume:focus-visible { outline: 2px solid var(--letter); outline-offset: -6px; }
+.folio-sheet {
+  position: relative; height: 100%; container-type: inline-size;
+  background: #fcf8ee; overflow: hidden; isolation: isolate;
+  --crease: to right;
+}
+.folio-sheet.recto { --crease: to left; border-radius: 0 4px 5px 0; }
+.folio-sheet.verso { border-radius: 4px 0 0 5px; }
+.folio-sheet.endpaper { background: color-mix(in srgb,var(--board) 19%,#fff7e7); }
+.folio-sheet::after, .folio-sheet::before {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+}
+.folio-sheet::before { background: var(--dust); mix-blend-mode: multiply; opacity: .23; }
+.folio-sheet.outside::before { opacity: .36; mix-blend-mode: soft-light; }
+
+.folio-sheet::after {
+  background: linear-gradient(var(--crease), #44230822, #fff4 0.6%, transparent 2%, transparent 78%, #fffaee22 88%, #6745200a 94%, #31180028 98.6%, #3517015e 99.9%, #26130378);
+  box-shadow: inset 0 1px #fff4, inset 0 -1px #31190321;
+}
+.recto.outside::after {
+  background: linear-gradient(to right,#2212078c,#fff4 1%,#fff1 2%,#320e0020 3.7%,#240e0057 4.35%,#fffae54a 4.9%,transparent 6.2%,transparent 99.4%,#291c0936);
+  box-shadow: inset 0 1px #fffae563, inset 0 -1px #1e0d064a;
+}
+.bio, .reflection, .diary {
+  position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #59493442 transparent;
+  font: clamp(14px,3.55cqw,19px)/1.9 var(--serif); text-wrap: pretty;
+}
+.bio {
+  padding: 12% 13% 9% 11%; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 5cqw;
+}
+.bio header, .bio footer, .bibliography li, .diary header, .folio-nav {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.bio header { display: block; }
+.ex-libris {
+  float: left; width: 21cqw; margin: .5cqw 3.4cqw 1.2cqw 0;
+  padding: 1.1cqw; background: #fffaf1; transform: rotate(-3deg);
+  shape-outside: margin-box;
+  mask: radial-gradient(circle, #0000 27%, black 31%) -1cqw -1cqw / 2cqw 2cqw,
+    linear-gradient(black 0 0) center / calc(100% - 1.6cqw) calc(100% - 1.6cqw) no-repeat;
+}
+.ex-libris .avatar { display: block; width: 100%; height: auto; aspect-ratio: 17.4 / 21.4; background: color-mix(in srgb, var(--board) 40%, #e6d6ab); filter: saturate(.67); }
+.ex-libris circle:first-child { fill: none; }
+.bio h2 { font: 600 7.3cqw/1.16 var(--font-name); letter-spacing: .04em; }
+.bio-native { font: italic 400 3.1cqw/1.6 var(--serif); color: var(--ink-soft); letter-spacing: .06em; margin-top: .9cqw; }
+/* Years and country, ruled above and below like the head of a programme. */
+.bio-strip {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw;
+  font: 400 max(10.5px,2.5cqw)/1.6 var(--font-ui); letter-spacing: .19em; color: #7a6a52;
+  border-top: 1px solid #59493459; border-bottom: 1px solid #59493459;
+  padding: .85cqw 0 .75cqw;
+}
+.bio-strip i { font-style: normal; letter-spacing: .1em; }
+.volume:lang(en) .bio-strip { letter-spacing: .15em; text-transform: uppercase; }
+.bio-copy button, .bibliography h3, .bio-extra small {
+  font: 400 max(12px,2.85cqw)/2 var(--font-ui); color: var(--print); letter-spacing: .09em;
+}
+.bio-copy button { display: block; clear: both; padding: 1cqw 0; }
+/* A pointer click should not leave the browser's blue ring behind. */
+.bio-copy button:focus { outline: none; }
+.bio-copy button:focus-visible { outline: 1px solid currentColor; outline-offset: .35em; }
+.bio-copy button:hover, .bio footer a:hover { text-decoration: underline; text-underline-offset: .38em; }
+.bio-extra { font-size: .95em; clear: both; }
+/* The cut-off year sits like a footnote, not a warning label. */
+.bio-extra small { color: var(--ink-soft); }
+.bio-extra i { color: var(--ink-soft); }
+.bibliography h3 { border-bottom: 1px solid #59493454; padding-bottom: 1cqw; margin-bottom: 1.8cqw; }
+.bibliography li { align-items: baseline; gap: 2cqw; line-height: 1.55; padding-block: .9cqw; }
+.bibliography li i { flex: 1; border-bottom: 1px dotted #58452663; }
+.bibliography time { letter-spacing: .05em; color: var(--ink-soft); font-size: .93em; }
+.bio footer { color: var(--print); }
+.bio footer a { font-weight: 600; letter-spacing: .08em; padding-block: 1.8cqw; }
+.bio footer i { font: 6cqw 'Great Vibes',cursive; }
+.volume:lang(en) .bio { font-size: max(15px,3.95cqw); line-height: 1.4; }
+.volume:lang(en) .bio h2 { font-size: 6.1cqw; letter-spacing: -.01em; }
+.volume:lang(en) .bio footer a { letter-spacing: 0; }
+
+/* The reverse of the turning leaf is the next facing page. */
+.turning {
+  position: absolute; top: 0; width: 50%; height: 100%; z-index: 4;
+  transform-style: preserve-3d; animation: leaf-turn .68s cubic-bezier(.42,.03,.23,1) both;
+}
+.forward { right: 0; transform-origin: left; --angle: -180deg; }
+.backward { left: 0; transform-origin: right; --angle: 180deg; }
+.turning > div { position: absolute; inset: 0; backface-visibility: hidden; box-shadow: 0 3px 18px #41240836; }
+.turning > div + div { transform: rotateY(180deg); }
+.turning > div::after { position: absolute; inset: 0; content: ''; background: linear-gradient(90deg,#29170166,transparent,#2a15024d); animation: leaf-shade .68s both; }
+@keyframes leaf-turn {
+  0% { transform: rotateY(0); }
+  45% { transform: rotateY(calc(var(--angle)*.48)) skewY(-2deg); }
+  100% { transform: rotateY(var(--angle)); }
+}
+@keyframes leaf-shade { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
+.quiet { position: absolute; top: 47%; width: 100%; text-align: center; font: max(13px,3.3cqw) var(--serif); color: #756852; letter-spacing: .08em; }
+.inside { background: linear-gradient(95deg, #ae91500b, transparent),#fffaf0; }
+.reflection, .diary { inset: 11% 11% 10%; padding: 0 2%; color: #463b2d; overflow-wrap: anywhere; }
+.reflection { padding-top: 9%; }
+/* The rubric sits on the rule, not above the page in the middle of it. */
+.reflection .eyebrow {
+  font: 400 max(10.5px,2.35cqw)/1.6 var(--font-ui); letter-spacing: .24em; color: #7b6a52;
+  border-bottom: 1px solid #6b4c2f52; padding-bottom: 1.3cqw; margin-bottom: 5cqw;
+}
+.reflection .kicker {
+  font: 500 4.35cqw/1.5 var(--font-name); letter-spacing: .02em; color: #3f3427;
+  margin-bottom: 3.2cqw; text-wrap: balance;
+}
+/* A first letter that holds the page, the way the lede of a printed page does. */
+.reflection .sketch::first-letter {
+  float: left; font: 500 3em/0.88 var(--font-name); color: #4a3c2c;
+  padding: .06em .12em 0 0;
+}
+.reflection .sketch { line-height: 1.95; }
+.reflection blockquote {
+  margin-top: 6.5cqw; padding-top: 2.6cqw; border-top: 1px solid #6b4c2f38;
+  font-style: normal; text-indent: -.62em; padding-left: .62em;
+}
+.reflection cite {
+  display: block; text-align: right; margin-top: 1.2cqw;
+  font: 400 max(10.5px,2.3cqw)/1.6 var(--font-ui); font-style: normal;
+  letter-spacing: .14em; color: #7b6a52;
+}
+.reflection aside { margin-top: 6cqw; }
+.reflection aside b {
+  display: block; margin-bottom: 1.2cqw;
+  font: 400 max(10.5px,2.3cqw)/1.6 var(--font-ui); letter-spacing: .18em; color: #7b6a52;
+}
+.folio-number { position: absolute; width: 100%; bottom: 4%; font: 14px var(--serif); text-align: center; color: var(--ink-soft); }
+/* The title page. A volume opens on its own name: when nothing has been said
+   yet the impression leaves are bare, and the spread becomes the half-title
+   and the title itself, the way a printed book opens before the text. */
+/* The title page. Set like a printed front matter: the block starts under the
+   top margin instead of floating in the middle of the leaf, the name carries the
+   page at close to an eighth of its width, and the imprint mark sits down by the
+   bottom margin — the blank that opens between them is what makes it read as
+   front matter rather than as a centred card. */
+.half-title, .title-page {
+  position: absolute; inset: 12% 12% 12%; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; text-align: center; color: #463b2d;
+}
+.half-title { padding-top: 16%; }
+.half-title span {
+  font: 400 max(19px, 5.2cqw)/1.4 var(--font-name); letter-spacing: .16em;
+  text-indent: .16em; color: #4a3d2c;
+}
+/* The half-title carries the name alone; a hairline under two characters in the
+   middle of a blank leaf read as a stray rule, not as a printed ornament. */
+.title-page { inset: 13% 12% 9%; padding-top: 11%; }
+.title-page .title-kicker {
+  font: 400 max(10px, 2.05cqw)/1.6 var(--font-ui); letter-spacing: .3em;
+  text-indent: .34em; text-transform: uppercase; color: #7b6a52; margin-bottom: 5cqw;
+}
+.title-page h1 { font: 400 max(30px, 9.4cqw)/1.18 var(--font-name); letter-spacing: .02em; }
+.title-page h1[data-long] { font-size: max(26px, 7.8cqw); line-height: 1.22; }
+.title-page .title-latin {
+  margin-top: 2.8cqw; font: italic 400 max(12px, 2.7cqw)/1.5 var(--font-text);
+  letter-spacing: .03em; color: #756852;
+}
+.title-page .title-dates {
+  margin-top: 3.2cqw; font: 400 max(10px, 2.15cqw)/1.6 var(--font-ui);
+  letter-spacing: .16em; text-indent: .16em; color: #7b6a52;
+}
+.title-page .title-rule { width: 30%; height: 1px; margin: 6cqw 0 4.4cqw; background: #5949343d; }
+/* What the book contains and who made it sit at the foot of the leaf, the way
+   an imprint does; the blank that opens between them and the title is the
+   gutter of a title page, not a gap left by mistake. */
+.title-page .title-imprint {
+  margin-top: auto; font: 400 max(9px, 1.95cqw)/1.7 var(--font-ui);
+  letter-spacing: .2em; text-indent: .2em; text-transform: uppercase; color: #7b6a52;
+}
+.title-page .title-mark {
+  margin-top: 2.6cqw; font: max(20px, 4.6cqw) 'Great Vibes', cursive;
+  color: #8c4a30; line-height: 1;
+}
+/* The closing leaf: a colophon, set like the back matter of a printed volume —
+   small caps at the head, the name by itself, then what the book contains. It
+   is the last page, so it is allowed to be quiet and cannot be passed. */
+.colophon {
+  position: absolute; inset: 12% 12% 12%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; color: #463b2d;
+}
+.colophon .eyebrow {
+  font: 400 max(10px,2.2cqw)/1.6 var(--font-ui); letter-spacing: .26em;
+  color: #7b6a52; text-transform: uppercase; margin-bottom: 5.5cqw;
+}
+.colophon h2 { font: 400 max(20px,6.2cqw)/1.2 var(--font-name); letter-spacing: .04em; }
+.colophon-line {
+  margin-top: 2.4cqw; font: italic 400 max(11px,2.6cqw)/1.6 var(--font-text);
+  color: #756852; letter-spacing: .05em;
+}
+.colophon-enter {
+  margin-top: 6.5cqw; font: 400 max(11px,2.5cqw)/1 var(--font-ui);
+  letter-spacing: .16em; color: #7a3f2a; border-bottom: 1px solid #7a3f2a59; padding-bottom: .9cqw;
+}
+.colophon-mark {
+  position: absolute; bottom: 0; font: max(22px,6cqw) 'Great Vibes', cursive;
+  color: #8c4a30; line-height: 1;
+}
+.volume:lang(en) .colophon h2 { font-size: max(20px,6.6cqw); }
+
+/* The day opens like a performance: a rule, the date, the hour it ran. */
+.day-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw;
+  border-top: 1px solid #6b4c2f59; padding-top: 2.4cqw; margin-bottom: 4.6cqw;
+  min-height: 9.4cqw;
+}
+.day-head h2 { font: 400 3.85cqw/1.4 var(--font-name); letter-spacing: .12em; }
+.day-head span {
+  font: 400 max(10.5px,2.35cqw)/1.6 var(--font-ui); letter-spacing: .12em; color: #7b6a52;
+  white-space: nowrap;
+}
+.day-head.cont { justify-content: flex-end; }
+.day-head .cont-label { letter-spacing: .22em; color: #8a7960; }
+.diary header { margin: 4.2cqw 0 1.1cqw; color: var(--print); font: 400 max(12px,3.1cqw) var(--font-ui); }
+.diary header b { letter-spacing: .14em; font-weight: 500; }
+.diary header span { color: #786958; font-size: .88em; letter-spacing: .08em; }
+.diary section + section { border-top: 1px solid #6b4c2f21; padding-top: 2.6cqw; }
+
+/* The notebook is a part of the volume, not a panel laid over it: the same
+   paper, the same hand, only the heading changes and each note carries where
+   it was heard. It starts on a fresh leaf and grows after itself. */
+.diary.notes .day-head h2 { letter-spacing: 0.16em; }
+.diary .note header b { letter-spacing: 0.06em; }
+.diary .note p { font-style: normal; }
+.diary .note-drop {
+  margin-top: 0.35rem; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 400 max(10px, 2.3cqw) var(--font-ui); letter-spacing: 0.08em;
+  color: #8a7862; opacity: 0.65;
+}
+.diary .note-drop:hover { color: #a2564a; opacity: 1; }
+.diary.notes:empty { display: none; }
+/* A note longer than the leaf stops at the edge of the paper instead of
+   printing over the folio number. */
+.diary.notes { overflow: hidden; }
+.diary p { white-space: pre-wrap; line-height: 1.95; }
+
+/* The living memory: what he kept, what he overheard, what he makes of the
+   others. Set smaller than the talk, because it is a record of a record, and
+   the two sorts of line must never read as one. */
+.diary.memory { overflow: hidden; }
+.diary.memory .day-head { margin-bottom: 1.2cqw; }
+.diary.memory .mem-title {
+  margin: 0 0 .5em; color: var(--print);
+  font: 500 max(11.5px, 2.6cqw) var(--font-ui); letter-spacing: .16em;
+}
+.diary.memory .day-head h2 { letter-spacing: 0.16em; }
+.diary.memory .mem-line { margin-bottom: 2.2cqw; }
+.diary.memory .mem-line b {
+  display: block; margin-bottom: .35em;
+  color: var(--print); font: 500 max(10.5px, 2.45cqw) var(--font-ui); letter-spacing: .12em;
+}
+.diary.memory .mem-line p {
+  font-size: max(13px, 2.85cqw); line-height: 1.75; color: #4c4133;
+}
+
+.folio-nav { min-height: 44px; margin-top: calc(1rem + var(--depth)); color: #6a5b4b; font: 400 .85rem var(--font-ui); gap: .5rem; }
+.folio-nav :is(a, button, label) { padding: .8rem 0; }
+.folio-nav :is(a,button,label):hover { color: var(--ink); }
+.leaf-index { position: relative; text-align: center; }
+.leaf-index select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.leaf-index:focus-within { outline: 1px solid; }
+@media (max-width: 740px) {
+  .volume { width: min(91vw, max(320px, 64dvh - 6rem), 29rem); }
+  .folio { grid-template-columns: 100%; aspect-ratio: 5/7; }
+  .volume[data-closed=true] .folio { transform: none; }
+  .volume[data-closed=true] .folio-nav { width: 100%; }
+  .volume[data-binding=true] .folio > .recto { grid-column: 1; }
+  .volume[data-binding=true] .folio::before { left: 0; }
+  .turning { width: 100%; animation-duration: .48s; }
+  .folio-nav { font-size: clamp(.72rem,3.1vw,.85rem); margin-top: .95rem; }
+  .folio-nav :is(a,button) { max-width: 35%; }
+  .volume[data-closed=true] .folio-nav a { max-width: none; white-space: nowrap; }
+  .bio { padding: 9% 10%; }
+  .bio h2 { font-size: 5.8cqw; }
+  .reflection, .diary { inset: 9% 7% 10%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio { transition: none; }
+  .turning { animation-duration: .01s; }
+}
+
+/* A dropped capital needs a long measure to sit in. On a phone-width leaf the
+   second line only indents and the page reads as bad justification, so the
+   letter goes back into the sentence. */
+@container (max-width: 27rem) {
+  .reflection .sketch::first-letter {
+    float: none; font-size: 1em; line-height: inherit; padding: 0; color: inherit;
+  }
+}
+
+/* A long impression can run past the trim size. The leaf scrolls — but the page
+   number sits below the fade, not on top of the last line. */
+.reflection { padding-bottom: 9%; mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent); }
+.diary { padding-bottom: 7%; }
+.folio-number { pointer-events: none; }
+
+/* The English edition needs a steeper scale than the Chinese one. Latin set at
+   the same size as Chinese reads flat, and here the name and the body were only
+   two steps apart. So the body comes down, the name goes up, and everything
+   that is apparatus — the ruled date line, the rubric over the works, the way
+   out — drops a level and takes capitals with open tracking, the way a
+   programme prints its credits. Three voices, not one. */
+.volume:lang(en) .bio { font-size: max(14px, 3.15cqw); line-height: 1.62; }
+.volume:lang(en) .bio h2 { font-size: 7.9cqw; line-height: 1.06; letter-spacing: -.018em; }
+.volume:lang(en) .bio-strip { font-size: max(10px, 2.15cqw); letter-spacing: .21em; }
+.volume:lang(en) .bio-native { font-size: max(12px, 2.9cqw); }
+.volume:lang(en) .bio-copy button,
+.volume:lang(en) .bibliography h3 {
+  font-size: max(10px, 2.1cqw); letter-spacing: .2em; text-transform: uppercase;
+}
+.volume:lang(en) .bibliography li { font-size: .95em; line-height: 1.5; }
+/* Book titles are set in italic on an English page, as in a printed list. */
+.volume:lang(en) .bibliography li > span { font-style: italic; }
+.volume:lang(en) .bibliography time { font-size: .8em; letter-spacing: .08em; }
+.volume:lang(en) .bio footer a {
+  font-size: .8em; font-weight: 500; letter-spacing: .18em; text-transform: uppercase;
+}
+.volume:lang(en) .bio footer i { font-size: 4.8cqw; opacity: .82; }
+
+/* The about page was a stack of five blocks spaced evenly, which is why it read
+   as a form. Print spaces by relationship: tight under the name, a breath before
+   the works, and the way out pinned to the foot of the page. */
+.bio { justify-content: flex-start; gap: 0; }
+.bio-strip { margin-bottom: 2.6cqw; }
+.bio header { margin-bottom: 3cqw; }
+.bio-copy { margin-bottom: 4.8cqw; }
+.bio footer { margin-top: auto; }
+/* Both editions keep the apparatus on one level: the small caps of the rubric
+   and the way out belong together, clearly below the body. */
+.bio-copy button, .bibliography h3, .bio-extra small { font-size: max(11px, 2.45cqw); letter-spacing: .14em; }
+.volume:lang(en) .bio footer a { font-size: max(10px, 2.1cqw); }
+
+/* Slightly more air under the date rule so the name is not pinched against it,
+   and taller entries in the works list: the page should end lower, not leave a
+   hollow at the foot. */
+.bio-strip { margin-bottom: 3.6cqw; }
+.bio-copy { margin-bottom: 3.4cqw; }
+.bibliography li { padding-block: 1.15cqw; }
+
+/* A year is a figure of the apparatus, not of the title it sits beside: pull it
+   down to the same small level, or the page has a fourth voice in it. */
+.bibliography time { font-size: max(10px, 2.1cqw); letter-spacing: .08em; }
+
+.bio-native { margin-top: 1.8cqw; }
+
+/* English runs long: the same leaf that holds a Chinese sketch of ninety
+   characters needs six lines for seventy words, so the spread sets the English
+   edition tighter — smaller body, less air between blocks, and the marginal note
+   about the other guests folded into one small line instead of a title plus text. */
+.volume:lang(en) .reflection .eyebrow { margin-bottom: 3.2cqw; }
+.volume:lang(en) .reflection .kicker { font-size: 3.6cqw; margin-bottom: 2.4cqw; }
+.volume:lang(en) .reflection .sketch { font-size: 2.95cqw; line-height: 1.72; }
+.volume:lang(en) .reflection blockquote { margin-top: 4cqw; padding-top: 2cqw; font-size: 2.95cqw; line-height: 1.55; }
+.volume:lang(en) .reflection cite { margin-top: .8cqw; }
+.volume:lang(en) .reflection aside { margin-top: 3.4cqw; font-size: max(10.5px, 2.2cqw); line-height: 1.5; color: #7b6a52; }
+.volume:lang(en) .reflection aside b { display: inline; margin: 0 .55em 0 0; }
+
+.volume:lang(en) .reflection aside { font-size: max(11px, 2.3cqw); color: #6d6151; }
+
+.bio-strip { margin-bottom: 4.6cqw; }
+
+.bio header { margin-bottom: 4.4cqw; }
+
+/* There is room for the note's own line after all; inline made it read as one run-on sentence. */
+.volume:lang(en) .reflection aside b { display: block; margin: 0 0 .9cqw; }
+
+/* Left side of the title spread: the portrait set as a plate — one figure, a
+   ruled caption under it, nothing else. The name still belongs to the recto. */
+.frontispiece {
+  position: absolute; inset: 13% 12% 11%;
+  display: flex; flex-direction: column; justify-content: center; gap: 5.5cqw;
+}
+.frontispiece .plate { margin: 0; }
+.frontispiece .avatar {
+  display: block; width: 74%; height: auto; margin: 0 auto;
+  filter: saturate(.58) contrast(1.02);
+  /* The frontispiece plate sits on the paper the same way, only steadier. */
+  animation: plate-settle 14s ease-in-out infinite;
+}
+@keyframes plate-settle {
+  0%, 100% { transform: scale(1); }
+  52% { transform: scale(1.012) translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontispiece .avatar { animation: none; }
+}
+.frontispiece figcaption {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw;
+  border-top: 1px solid #59493445; padding-top: 2cqw;
+  font: 400 max(10.5px,2.1cqw)/1.6 var(--font-ui); letter-spacing: .2em;
+  text-transform: uppercase; color: #7a6a52;
+}
+.frontispiece figcaption i { font-style: normal; letter-spacing: .12em; white-space: nowrap; }
+
+/* The head is drawn on a pale disc; printed onto the endpaper instead of pasted
+   on it, the disc becomes a tint of the paper rather than a sticker. */
+.frontispiece .avatar { width: 80%; mix-blend-mode: multiply; filter: saturate(.52) contrast(1.05); }
+
+/* The plate carries its own ground: a dark disc behind a pale face is what an
+   engraved frontispiece looks like, so it multiplies nothing into the paper. */
+.frontispiece .avatar { mix-blend-mode: normal; filter: saturate(.72) contrast(1.02); }
+
+/* Printed, not lit: multiplied into the endpaper the ground turns into a tint of
+   the paper and the moving stars become the faint grain of a plate. */
+.frontispiece .avatar { mix-blend-mode: multiply; filter: saturate(.45) contrast(1.04); }
+
+/* The jacket is a night sky; the plate reprints a piece of it inside the book,
+   which is exactly what a frontispiece is. No blending: print it as it is. */
+.frontispiece .avatar { mix-blend-mode: normal; filter: saturate(.88) contrast(1.02); }
+
+/* Nothing is pinned: the page ends under the index, and the white below it is
+   simply the rest of the sheet. */
+.bio footer { margin-top: 7cqw; }
+
+/* A plate is pasted onto the sheet, so it casts a little shadow instead of
+   dissolving into it. */
+.frontispiece .avatar { filter: saturate(.78) contrast(1.02) drop-shadow(0 1px 5px #2a26222e); }
+
+/* A lean initial like "Y" carries more ink than its advance width, so the text
+   after it needs to stand a little further off. */
+.volume:lang(en) .reflection .sketch::first-letter { padding-right: .26em; }
+
+/* The note about the other guests is a note in both editions, never a fourth
+   paragraph: Chinese needs a touch more size than Latin to stay readable. */
+.reflection aside { font-size: max(12px, 2.5cqw); line-height: 1.8; color: #6d6151; }
+.volume:lang(en) .reflection aside { font-size: max(11px, 2.3cqw); line-height: 1.5; }
+
+.bio-portrait { display: none; }
+@media (max-width: 740px) {
+  .bio-portrait { display: block; width: 36cqw; margin: 2cqw 0 3cqw; }
+  .bio-portrait .avatar { display: block; width: 100%; height: auto; filter: saturate(.78); }
+}
+
+/* A single-page leaf has less room than a spread, and the portrait now shares it
+   with the text, so the sheet gives back its margins. */
+@media (max-width: 740px) {
+  .bio { padding: 6.5% 9% 5%; }
+  .bio-portrait { width: 26cqw; margin: 1cqw 0 2.2cqw; }
+  .bibliography li { padding-block: .8cqw; }
+  .bio footer { margin-top: 4cqw; }
+}
+
+@media (max-width: 740px) {
+  /* A leaf on a phone is only ~355px wide, so the body fell to the 14px floor of
+     the clamp and read as a caption to the portrait. A phone page keeps 15px and
+     gives back some of the 1.9 leading; the small caps of the apparatus come up
+     a notch too, since they were at 11px and had to be tapped. */
+  .bio, .reflection, .diary { font-size: max(15px, 3.55cqw); line-height: 1.72; }
+  .bio-copy button { font-size: max(12px, 2.9cqw); }
+  .bio-portrait { width: 24cqw; }
+  .bio-copy button { padding-block: .5cqw; }
+  .bibliography h3 { margin-bottom: 1.2cqw; }
+}
+
+/* The recto should answer the hand. Nothing jumps: the index behaves like an
+   index — a row takes one small step toward you, the leader darkens from dotted
+   to a printed rule, the year comes up out of grey, and the title is underlined
+   by a hairline that grows from the left, the way a finger would trace it. */
+.bibliography li {
+  position: relative;
+  transition: transform .32s cubic-bezier(.2, .75, .2, 1);
+}
+.bibliography li > span {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(100% - .05em);
+  background-size: 0 1px;
+  transition: background-size .4s cubic-bezier(.2, .75, .2, 1);
+}
+.bibliography li > i { transition: border-color .32s; }
+.bibliography li > time { transition: color .32s, letter-spacing .32s; }
+.bibliography li:hover, .bibliography li:focus-within {
+  transform: translateX(.35cqw);
+}
+.bibliography li:hover > span, .bibliography li:focus-within > span {
+  background-size: 100% 1px;
+}
+.bibliography li:hover > i, .bibliography li:focus-within > i {
+  border-bottom-color: #5845269c;
+}
+.bibliography li:hover > time, .bibliography li:focus-within > time {
+  color: var(--ink);
+  letter-spacing: .1em;
+}
+
+/* The rubric opens up when the list is looked at. */
+.bibliography h3 { transition: letter-spacing .45s cubic-bezier(.2, .75, .2, 1), color .32s; }
+.bibliography:hover h3 { letter-spacing: .22em; color: #5c4c36; }
+
+/* The way out leans out of the page rather than being underlined. */
+.bio footer a {
+  transition: transform .32s cubic-bezier(.2, .75, .2, 1), letter-spacing .32s;
+  text-decoration-thickness: .5px;
+}
+.bio footer a:hover, .bio footer a:focus-visible {
+  transform: translateX(.5cqw);
+  letter-spacing: .11em;
+}
+
+/* The question opens its own bracket when pointed at. */
+.bio-copy button { transition: letter-spacing .32s, color .32s; }
+.bio-copy button:hover { letter-spacing: .1em; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bibliography li, .bibliography li > span, .bibliography li > time,
+  .bibliography h3, .bio footer a, .bio-copy button { transition: none; }
+  .bibliography li:hover, .bibliography li:focus-within,
+  .bio footer a:hover { transform: none; }
+}
+
+/* The rule has to land under the descender, not through it. */
+.bibliography li > span { padding-bottom: .12em; background-position: 0 100%; }
+
+/* The row already answers on hover with its own affordance (the spine mark and
+   "Read ↗" in WorkTitle), so the list must not also slide or underline itself —
+   two cues on one line read as a glitch. What stays is the quieter part: the
+   leader darkens, the year comes up out of grey, the rubric opens. */
+.bibliography li:hover, .bibliography li:focus-within { transform: none; }
+.bibliography li > span { padding-bottom: 0; background-image: none; }
+
+/* A work that can be opened is a button now; the title still sets as a printed
+   italic, so the row does not change shape under the pointer. */
+.volume:lang(en) .bibliography li > span,
+.volume:lang(en) .bibliography li .read-work { font-style: italic; }
+.volume:lang(en) .bibliography li .read-work small { font-style: normal; }
+
+
+/* The plate is sized to the leaf; the portrait keeps its own colour, as it does
+   everywhere else in the book. */
+.frontispiece .plate { width: 85%; margin: 0 auto; position: relative; }
+.frontispiece .plate .avatar { width: 100%; margin: 0 auto; }
+
+/* The plate keeps its foil quiet. Moving the pointer across it sets the stars
+   off for a single beat — a stamp catching a passing light — and then they rest
+   small again. Nothing runs while the page is still. */
+.frontispiece .plate .portrait-idle .glint {
+  animation: none;
+  transform: scale(.9);
+  opacity: .85;
+}
+.frontispiece .plate.lit .portrait-idle .glint {
+  animation: glimmer 1.15s ease-in-out 1;
+}
+.frontispiece .plate.lit .portrait-idle g:nth-child(odd) > .glint { animation-delay: -.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .frontispiece .plate.lit .portrait-idle .glint { animation: none; }
+}
+
+/* Every plate, not only the ones with stars: passing the hand over it draws a
+   narrow band of light across the disc, as a varnished print would catch a
+   window. It has to sit above the picture, which is painted first in DOM order. */
+.frontispiece .plate::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  background-image: linear-gradient(112deg,
+    transparent 40%,
+    rgba(255, 249, 234, .22) 46%,
+    rgba(255, 253, 246, .62) 50%,
+    rgba(255, 249, 234, .22) 54%,
+    transparent 60%);
+  background-size: 240% 240%;
+  background-position: 150% 0;
+  background-repeat: no-repeat;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.frontispiece .plate.lit::before { animation: plate-sheen 1s ease-out 1; }
+@keyframes plate-sheen {
+  0% { opacity: 0; background-position: 150% 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; background-position: -50% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontispiece .plate::before { display: none; }
+}
+
+/* The imprint sits at the foot of the leaf the way a publisher's mark always
+   does, even when the page is short; a hairline keeps the space above it from
+   reading as an unfinished page. */
+.bio footer {
+  margin-top: auto;
+  padding-top: 3.2cqw;
+  border-top: .5px solid rgba(43, 38, 32, .22);
+}
+@media (max-width: 740px) {
+  .bio footer { margin-top: 4cqw; padding-top: 2.6cqw; }
+}
+
+/* No ink, no screen, no cast: the frontispiece shows the portrait the way it is
+   drawn, filling its plate, and the phone's copy does the same. */
+.frontispiece .plate .avatar {
+  width: 100%;
+  margin: 0 auto;
+  filter: none;
+  mix-blend-mode: normal;
+}
+@media (max-width: 740px) {
+  .bio-portrait .avatar { filter: none; }
+}

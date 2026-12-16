@@ -1,0 +1,57 @@
+/* The back of the board.
+   The plate is the same illustration as the front, but nothing is printed on it:
+   the name and the dates are set by the page, so the back carries the picture
+   alone, edge to edge. A closed volume has two faces, so turning it over is a
+   rotation of one board, not a page-turn. */
+
+.folio-sheet:has(.cover-flip) { perspective: 1900px; }
+
+.cover-flip {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .72s cubic-bezier(.4, .05, .2, 1);
+}
+.cover-flip.turned { transform: rotateY(180deg); }
+
+.cover-face {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.cover-face.back { transform: rotateY(180deg); }
+/* The face turned away is not there to be clicked: without this the hidden
+   front cover would still swallow the taps meant for the back. */
+.cover-flip.turned .cover-face.front,
+.cover-flip:not(.turned) .cover-face.back { pointer-events: none; }
+
+.back-plate {
+  position: absolute; inset: 0;
+  background-color: var(--board);
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+}
+
+/* The back is a surface you can put your hand on: touching it turns the book
+   face up again. No label, because nothing is printed on the back. */
+.back-turn { position: absolute; inset: 0; z-index: 3; cursor: pointer; }
+.back-turn:focus-visible { outline: 2px solid #fff6; outline-offset: -6px; }
+
+@media (prefers-reduced-motion: reduce) { .cover-flip { transition: none; } }
+
+/* A board lying face down has its hinge on the other side, so the crease — and
+   the light along the cut edge — swap over to the right. Same stops as the
+   closed cover, laid the other way round. */
+.folio-sheet.flipped { --crease: to right; }
+.folio-sheet.flipped::after {
+  background: linear-gradient(to left,
+    #2212078c, #fff4 1%, #fff1 2%, #320e0020 3.7%, #240e0057 4.35%,
+    #fffae54a 4.9%, transparent 6.2%, transparent 99.4%, #291c0936);
+  box-shadow: inset 0 1px #fffae563, inset 0 -1px #1e0d064a;
+}
+
+/* Four things in the row now that the volume can be turned over. */
+.volume[data-closed=true] .folio-nav { width: min(100%, 33rem); }
+
+/* Turned over, the cut edge of the paper block is behind the board: what you
+   see is the board and the hinge, nothing else. */
+.volume[data-face=back][data-closed=true] .folio::before { background-image: none; border-right-color: transparent; }
+.volume[data-face=back][data-closed=true] .folio::after { display: none; }

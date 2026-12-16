@@ -1,0 +1,423 @@
+/* The book as an object, not a picture of one.
+
+   Geometry: the hinge is the left edge of the right-hand page, so everything
+   that turns — the board, every leaf — hangs off `transform-origin: left`.
+   Closed, the book is one page wide and stands at an angle on the table; open,
+   it is two pages wide and lies nearly flat toward the reader. */
+
+.b3 {
+  --w: 17rem;
+  --h: 23.6rem;
+  --paper: #f2e9d6;
+  --paper-edge: #ddcfb2;
+
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  margin: 0 auto;
+  font-family: var(--font-quote);
+}
+
+.b3-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 46%;
+}
+
+.b3.open .b3-stage { perspective: 2400px; perspective-origin: 50% 50%; }
+
+.b3-book {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(.3, .72, .25, 1);
+  /* closed: standing on the table, seen from the reader's chair */
+  transform: rotateX(7deg) rotateY(-21deg) rotateZ(-0.6deg);
+}
+.b3.open .b3-book { transform: rotateX(3deg) rotateY(-2deg); }
+
+/* the shadow the book casts: wide, soft, and lower than the book itself */
+.b3-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -1.6rem;
+  width: calc(var(--w) * 0.92);
+  height: 2.4rem;
+  margin-left: calc(var(--w) * -0.46);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(52, 36, 20, 0.34), rgba(52, 36, 20, 0) 68%);
+  filter: blur(2px);
+  transition: width 0.6s ease, margin-left 0.6s ease, opacity 0.6s ease;
+}
+.b3.open .b3-shadow {
+  width: calc(var(--w) * 1.86);
+  margin-left: calc(var(--w) * -0.93);
+  bottom: -1.1rem;
+  opacity: 0.8;
+}
+
+/* ---- the two halves ---------------------------------------------------- */
+
+.b3-half {
+  position: absolute;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  background: var(--paper);
+  border-radius: 2px 3px 3px 2px;
+  overflow: hidden;
+}
+.b3-half.right {
+  left: 0;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 92, 58, 0.10),
+    inset 22px 0 22px -16px rgba(70, 46, 22, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.b3-half.left {
+  right: 100%;
+  transition: opacity 0.3s ease 0.18s;
+  border-radius: 4px 2px 2px 4px;
+  box-shadow:
+    /* the board, seen as the thickness of the cover at the outer edge */
+    -3px 0 0 color-mix(in srgb, var(--c) 86%, black),
+    -5px 2px 7px -5px rgba(40, 26, 14, 0.55),
+    inset 0 0 0 1px rgba(120, 92, 58, 0.10),
+    inset -22px 0 22px -16px rgba(70, 46, 22, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* Closed, there is only one page: the left-hand half does not exist yet, and
+   showing it would make the closed book look twice as wide as it is. */
+.b3:not(.open) .b3-half.left { opacity: 0; }
+
+/* paper grain, kept faint: the page should read as paper at a glance */
+.b3-half::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(90, 64, 36, 0.06) 0.5px, transparent 0.6px);
+  background-size: 3px 3px;
+}
+
+.b3-page {
+  display: block;
+  padding: 2.1rem 2.15rem;
+  font-size: 0.86rem;
+  line-height: 1.92;
+  color: #3c3026;
+  text-align: justify;
+  text-indent: 2em;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.b3-half.right .b3-page { padding-left: 2.4rem; }
+.b3-half.left .b3-page { padding-right: 2.4rem; }
+
+/* the endpaper under the board: cloth, a printed repeat, no type */
+.b3-endpaper {
+  position: absolute;
+  inset: 0;
+  background-color: var(--c);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.10) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 6px),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.14));
+}
+
+/* the title page: quiet, centred, the way a printed book opens */
+.b3-title-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  text-indent: 0;
+  text-align: center;
+  padding: 2rem;
+}
+.b3-title {
+  font-family: var(--font-name);
+  font-size: 1.12rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: #33281e;
+  text-wrap: balance;
+}
+.b3-rule { width: 2.6rem; height: 1px; background: rgba(60, 44, 28, 0.4); }
+.b3-author {
+  font-family: var(--font-text);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: #5a4a38;
+}
+
+/* ---- the page block: paper thickness at the fore-edge ------------------- */
+
+.b3-block {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(6px, 4px, -9px);
+  background-color: #efe4c9;
+  /* the fore-edge: the stack of leaves, seen edge-on */
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(120, 92, 56, 0.42) 0 1px,
+    rgba(255, 250, 236, 0.85) 1px 2px,
+    rgba(120, 92, 56, 0.14) 2px 3px
+  );
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: 2px 0 4px -2px rgba(50, 32, 16, 0.45), 0 4px 6px -4px rgba(50, 32, 16, 0.5);
+}
+/* the back board, a shade darker than the front, showing past the pages */
+.b3-block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-2px);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--c) 72%, black);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+/* ---- the board ---------------------------------------------------------- */
+
+.b3-cover {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.86s cubic-bezier(.34, .06, .26, 1), box-shadow 0.5s ease, opacity 0.16s linear;
+  box-shadow: 0 22px 30px -26px rgba(46, 28, 14, 0.75);
+}
+/* Once the board has swung over it is the pastedown under the first page, not
+   something on top of it: it leaves the stack a beat after the turn, so the
+   turn itself is still watched, and comes back the moment the book closes. */
+.b3.open .b3-cover {
+  transform: rotateY(-180deg);
+  box-shadow: none;
+  opacity: 0;
+  transition: transform 0.86s cubic-bezier(.34, .06, .26, 1), box-shadow 0.5s ease, opacity 0.2s linear 0.62s;
+}
+
+/* Chrome does not reliably cull a turned-away face inside preserve-3d, so the
+   two faces are swapped by hand at the halfway point of the turn instead:
+   `backface-visibility` alone left the endpaper painting on top of the board. */
+.b3-cover-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  opacity: 1;
+  transition: opacity 40ms linear 380ms;
+  border-radius: 2px 4px 4px 2px;
+  overflow: hidden;
+}
+.b3-cover-face.out {
+  background-color: var(--c);
+  /* cloth, not paper: a fine warp, and the fall of light across a rounded board */
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, rgba(0, 0, 0, 0.022) 1px 2px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, rgba(0, 0, 0, 0.018) 1px 2px),
+    linear-gradient(112deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 34%, rgba(0, 0, 0, 0.16));
+  box-shadow:
+    inset -3px 0 7px -4px rgba(0, 0, 0, 0.45),
+    inset 2px 0 6px -4px rgba(255, 255, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 1.6rem 1.4rem;
+}
+/* the spine: the board wraps round it, so the hinge reads as a darker band
+   with a highlight where the cloth turns */
+.b3-cover-face.out::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.10) 62%, rgba(255, 255, 255, 0.12));
+  border-radius: 2px 0 0 4px;
+}
+/* a blind rule, pressed into the cloth, not printed on it */
+.b3-blind {
+  position: absolute;
+  inset: 13px;
+  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: 1px;
+  opacity: 0.75;
+}
+.b3-cover-title {
+  position: relative;
+  font-family: var(--font-name);
+  font-size: 0.94rem;
+  letter-spacing: 0.16em;
+  line-height: 1.6;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.b3-cover-title::after {
+  content: '';
+  display: block;
+  width: 2rem;
+  height: 1px;
+  margin: 0.7rem auto 0;
+  background: currentColor;
+  opacity: 0.42;
+}
+.b3-cover-author {
+  position: relative;
+  font-family: var(--font-text);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  opacity: 0.72;
+}
+.b3-cover-face.in { transform: rotateY(180deg); opacity: 0; }
+.b3.open .b3-cover-face.out { opacity: 0; }
+.b3.open .b3-cover-face.in { opacity: 1; }
+
+/* closed, the object lifts a little under the pointer */
+.b3:not(.open):hover .b3-book { transform: rotateX(6deg) rotateY(-16deg) rotateZ(-0.5deg) translateY(-4px); }
+
+/* ---- a page in the air -------------------------------------------------- */
+
+.b3-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.b3-leaf.fwd { animation: leaf-fwd 620ms cubic-bezier(.32, .04, .26, 1) forwards; }
+.b3-leaf.back { animation: leaf-back 620ms cubic-bezier(.32, .04, .26, 1) forwards; }
+
+@keyframes leaf-fwd {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+@keyframes leaf-back {
+  from { transform: rotateY(-180deg); }
+  to { transform: rotateY(0deg); }
+}
+
+.b3-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  opacity: 1;
+  background: var(--paper);
+  overflow: hidden;
+  border-radius: 2px 3px 3px 2px;
+}
+.b3-face.front {
+  box-shadow: inset 14px 0 18px -14px rgba(70, 46, 22, 0.4), inset 0 0 0 1px rgba(120, 92, 58, 0.1);
+}
+/* same swap by hand: a leaf shows its front until it stands on edge, then its
+   back — the animation is 620ms, so the change lands at 300ms */
+.b3-leaf.fwd .b3-face.front { animation: face-out 620ms linear both; }
+.b3-leaf.fwd .b3-face.back { animation: face-in 620ms linear both; }
+.b3-leaf.back .b3-face.front { animation: face-in 620ms linear both; }
+.b3-leaf.back .b3-face.back { animation: face-out 620ms linear both; }
+@keyframes face-out { 0%, 47% { opacity: 1; } 53%, 100% { opacity: 0; } }
+@keyframes face-in { 0%, 47% { opacity: 0; } 53%, 100% { opacity: 1; } }
+
+.b3-face.back {
+  transform: rotateY(180deg);
+  opacity: 0;
+  border-radius: 3px 2px 2px 3px;
+  box-shadow: inset -14px 0 18px -14px rgba(70, 46, 22, 0.4), inset 0 0 0 1px rgba(120, 92, 58, 0.1);
+}
+.b3-face .b3-page { padding: 2.1rem 2.15rem; }
+
+/* the leaf carries its own light: it is brightest as it stands up */
+.b3-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(70, 46, 22, 0.30), rgba(70, 46, 22, 0) 42%);
+  opacity: 0;
+  animation: leaf-shade 620ms ease-out forwards;
+}
+.b3-face.back::after { background: linear-gradient(270deg, rgba(70, 46, 22, 0.26), rgba(70, 46, 22, 0) 40%); }
+@keyframes leaf-shade {
+  0% { opacity: 0; }
+  40% { opacity: 0.85; }
+  100% { opacity: 0.18; }
+}
+
+/* ---- turning by touch --------------------------------------------------- */
+
+.b3-turn {
+  position: absolute;
+  top: 0;
+  width: 18%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 5;
+}
+.b3-turn.left { left: 0; cursor: w-resize; }
+.b3-turn.right { right: 0; cursor: e-resize; }
+.b3-turn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-top: 1px solid var(--ink-soft);
+  border-right: 1px solid var(--ink-soft);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.b3-turn.left::before { left: 0.5rem; transform: translateY(-50%) rotate(-135deg); }
+.b3-turn.right::before { right: 0.5rem; transform: translateY(-50%) rotate(45deg); }
+.b3-turn:hover::before { opacity: 0.6; }
+.b3-turn:disabled { cursor: default; }
+.b3-turn:disabled:hover::before { opacity: 0; }
+
+.b3-count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2.1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.b3.open .b3-count { position: static; margin-top: 0.55rem; }
+.b3-note { opacity: 0.72; }
+
+@media (max-width: 720px) {
+  .b3 { --w: 13.5rem; --h: 19rem; }
+  .b3-page { padding: 1.4rem 1.3rem; font-size: 0.78rem; line-height: 1.85; }
+  .b3-half.right .b3-page { padding-left: 1.5rem; }
+  .b3-half.left .b3-page { padding-right: 1.5rem; }
+}

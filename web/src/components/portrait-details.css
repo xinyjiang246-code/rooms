@@ -1,0 +1,175 @@
+.avatar { border-radius: 50%; overflow: hidden; }
+/* The stage is part of the portrait, so it stays up rather than fading in:
+   the little props play their moment, the floor and the air behind them are
+   always there. */
+.portrait-fx { pointer-events: none; }
+.portrait-fx .pen-line { stroke-dasharray: 1; animation: ink-line 1.25s ease-out both; }
+@keyframes ink-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.portrait-fx .glint, .portrait-fx .blossom, .portrait-fx .wings,
+.portrait-fx .viewfinder, .portrait-fx .colour-study {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.portrait-fx .glint { animation: glimmer 1.2s ease-in-out 2; }
+.portrait-fx g:nth-child(odd) > .glint { animation-delay: -.45s; }
+@keyframes glimmer {
+  0%, 100% { transform: scale(.58); opacity: .65; }
+  46% { transform: scale(1.2); opacity: 1; }
+}
+.portrait-fx .paper-up { animation: post 2.6s both; }
+@keyframes post {
+  0%, 100% { transform: translateY(48px); }
+  20%, 79% { transform: translateY(0); }
+}
+.portrait-fx .letter-sheet { animation: unfold 2.6s both; }
+@keyframes unfold {
+  0%, 15%, 100% { transform: translateY(15px); }
+  34%, 74% { transform: translateY(-4px); }
+}
+.portrait-fx .letter-sheet .pen-line { animation-delay: .55s; animation-duration: .8s; }
+.portrait-fx .ember { animation: ignition 2.5s ease-out both; }
+@keyframes ignition {
+  0%, 100% { opacity: 0; transform: scale(.65); }
+  9% { opacity: 1; transform: scale(1.35); }
+  35%, 75% { opacity: .93; transform: scale(1); }
+  57% { opacity: .78; transform: scale(.84); }
+}
+.portrait-fx .vapour path {
+  stroke: #60534c;
+  opacity: .67;
+  stroke-dasharray: 1;
+  animation: curl 1.85s .12s ease-out both;
+}
+.portrait-fx .vapour path + path { animation-delay: .69s; stroke: #fff9e6; }
+@keyframes curl {
+  from { stroke-dashoffset: 1; }
+  46% { stroke-dashoffset: .14; opacity: .76; }
+  to { stroke-dashoffset: -1; transform: translate(2px,-10px); opacity: 0; }
+}
+.portrait-fx .flutter { animation: fly-by 2.6s ease-in-out both; }
+.portrait-fx .wings { animation: flutter .38s ease-in-out 7; }
+@keyframes fly-by {
+  0% { transform: translate(-2px,20px) rotate(-28deg); }
+  32% { transform: translate(6px,-5px) rotate(20deg); }
+  64% { transform: translate(-2px,-13px) rotate(-14deg); }
+  100% { transform: translate(13px,-34px) rotate(26deg); }
+}
+@keyframes flutter { 50% { transform: scaleX(.38); } }
+.portrait-fx .swing { transform-box: fill-box; transform-origin: 20% 0%; animation: swing 2.6s ease-in-out both; }
+@keyframes swing {
+  0% { transform: rotate(-13deg); }
+  38% { transform: rotate(9deg); }
+  64% { transform: rotate(-5deg); }
+  100% { transform: rotate(0deg); }
+}
+.portrait-fx :is(.poodle, .owl, .raven, .beetle, .bobber, .tail) {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+}
+/* Keep the silhouettes in place when changing state. The owl turns its
+   head, the raven shifts its weight, and the beetle returns to its mark. */
+.portrait-fx .poodle { animation-name: hop-up; }
+.portrait-fx .poodle .tail { transform-origin: 95% 95%; animation: wag .32s ease-in-out 7; }
+@keyframes hop-up { 20% { transform: translateY(-1.5px); } }
+@keyframes wag { 50% { transform: rotate(-20deg); } }
+.portrait-fx .owl { animation-name: owl-look; }
+@keyframes owl-look {
+  22%, 38% { transform: rotate(-10deg); }
+  64%, 74% { transform: rotate(6deg); }
+}
+.portrait-fx .raven { animation-name: raven-hop; }
+@keyframes raven-hop {
+  23% { transform: translateY(-2px) rotate(4deg); }
+  40% { transform: none; }
+  65% { transform: rotate(-6deg); }
+}
+.portrait-fx .beetle { transform-origin: center; animation-name: beetle-walk; }
+.portrait-fx .beetle .legs { animation: beetle-step .26s ease-in-out 8; }
+.portrait-fx .beetle g:nth-child(2) .legs { animation-delay: -.13s; }
+@keyframes beetle-walk {
+  40%, 58% { transform: translateY(-3px) rotate(5deg); }
+}
+@keyframes beetle-step { 50% { transform: translateY(1px); } }
+.portrait-fx .bobber { transform-origin: 0 45%; animation-name: bob; }
+@keyframes bob {
+  26% { transform: rotate(8deg); }
+  52% { transform: rotate(-5deg); }
+  78% { transform: rotate(3deg); }
+}
+.portrait-fx .snowfall { animation: flurry 2.5s linear 3; }
+@keyframes flurry { from { transform: translate(-4px,-30px); } to { transform: translate(3px,0); } }
+.portrait-fx .moonrise { animation: moonrise 1s ease-out both; }
+@keyframes moonrise { from { transform: translate(-6px,30px); } }
+.portrait-fx .lamplight { animation: switch-on .62s both; }
+@keyframes switch-on { 0%, 30% { opacity: 0; } 17%, 100% { opacity: 1; } }
+.portrait-fx .colour-study { animation: prism 2.6s ease-in-out both; }
+@keyframes prism { from { transform: rotate(-40deg); } to { transform: rotate(105deg); } }
+.portrait-fx .blossom { animation: flower 1.4s ease-in-out; }
+@keyframes flower { 40% { transform: scale(1.06) rotate(-12deg); } }
+.portrait-fx .type-key { animation: imprint .12s steps(2) both; }
+@keyframes imprint { from { opacity: 0; transform: translateY(3px); } }
+.portrait-fx .lens-light { animation: lens-light 1.85s ease both; }
+@keyframes lens-light {
+  0%, 100% { opacity: 0; transform: translateX(-5px); }
+  34%, 65% { opacity: .93; transform: translateX(2px); }
+  98% { opacity: 0; transform: translateX(5px); }
+}
+.portrait-fx .viewfinder { animation: frame-shot .85s both; }
+@keyframes frame-shot {
+  from { transform: scale(1.35); }
+  60% { transform: scale(.87); }
+  80% { opacity: .3; }
+}
+/* ---------- resting on a page ---------- */
+/* The same props, left running. On a page the portrait is not a moment you
+   trigger — it is something that keeps happening while you read: smoke that
+   never quite stops, an ember that breathes, a knot of cloth that sways. */
+.portrait-idle { animation: none; opacity: 1; }
+.portrait-idle .vapour path { animation: curl 7.4s linear infinite; }
+.portrait-idle .vapour path + path { animation-delay: 2.6s; }
+.portrait-idle .ember { animation: ignition 5.2s ease-in-out infinite; }
+.portrait-idle .glint { animation: glimmer 6s ease-in-out infinite; }
+.portrait-idle .swing { animation: swing 11s ease-in-out infinite; }
+.portrait-idle .snowfall { animation: flurry 12s linear infinite; }
+/* A moth that flies by once would end up parked in a corner; at rest it keeps
+   circling back to the light. */
+.portrait-idle .flutter { animation: moth-idle 15s ease-in-out infinite; }
+.portrait-idle .wings { animation: flutter 0.9s ease-in-out infinite; }
+@keyframes moth-idle {
+  0% { opacity: 0; transform: translate(-2px,16px) rotate(-26deg); }
+  16%, 74% { opacity: 1; }
+  50% { transform: translate(10px,-8px) rotate(16deg); }
+  100% { opacity: 0; transform: translate(2px,-30px) rotate(26deg); }
+}
+.portrait-idle .lamplight, .portrait-idle .moonrise { animation: none; opacity: 1; }
+/* A letter that slid back into its envelope after one showing would leave the
+   page with an empty hand. At rest it simply lies open. */
+.portrait-idle .paper-up { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .avatar .portrait-fx, .avatar .portrait-fx * { animation: none !important; }
+  .avatar .portrait-fx .colour-study { transform: rotate(105deg); }
+  .portrait-idle .lamplight, .portrait-idle .moonrise { opacity: 1; }
+}
+
+/* ---------- standing still ---------- */
+/* The same portrait held as a picture: the wall before anyone touches it, the
+   face next to a line of talk, the small heads on the shelf. No motion — the
+   resting end-state of every piece, so the person does not change costume
+   between the volume and the room. */
+.portrait-rest { pointer-events: none; }
+.portrait-rest .paper-up { animation: none; }
+.portrait-rest .pen-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.portrait-rest .glint, .portrait-rest .blossom, .portrait-rest .wings,
+.portrait-rest .viewfinder, .portrait-rest .colour-study {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.portrait-rest .colour-study { transform: rotate(105deg); }
+.portrait-rest .viewfinder { opacity: .3; }
+.portrait-rest .ember, .portrait-rest .lamplight, .portrait-rest .moonrise { opacity: 1; }
+.portrait-rest .vapour path { stroke: #60534c; opacity: .67; }
+.portrait-rest .vapour path + path { stroke: #fff9e6; }
+.portrait-rest .lens-light { opacity: 1; }

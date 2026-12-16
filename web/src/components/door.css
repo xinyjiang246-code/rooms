@@ -1,0 +1,137 @@
+/* A door is a threshold inside the room, not another chat bubble: one line,
+   three people, and a refusal that is still spoken in their voice.
+   It is a list of names, not a box of cards: the room's own hairline, the name
+   on the left, one line of what they would say, and the way in on the right.
+   Boxes inside a column that already has edges read as a form to fill in. */
+
+.door {
+  margin: 0.9rem 0 0;
+  padding: 0.7rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+}
+
+.door-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.door-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.door-close {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  border-bottom: 1px solid transparent;
+}
+
+.door-close:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.door-lede {
+  display: inline;
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* The two readings of the door share one line: what was heard, and the rule. */
+.door-hint {
+  display: inline;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+/* One row a person. The head is flattened into the row so the face, the name,
+   the quote and the door frame all sit on one line, in that order. */
+.door-people { margin-top: 0.45rem; }
+
+.door-person {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  padding: 0.42rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+.door-person:first-child { border-top: 0; }
+.door-person-head { display: contents; }
+
+.door-person .avatar { grid-column: 1; grid-row: 1; }
+
+.door-name {
+  grid-column: 2; grid-row: 1;
+  max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-name);
+  font-size: 0.92rem;
+}
+
+.door-open {
+  grid-column: 4; grid-row: 1;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  white-space: nowrap;
+}
+
+.door-open:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.door-quote {
+  grid-column: 3; grid-row: 1;
+  margin: 0; min-width: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-family: var(--font-text);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.door-answer-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.door-answer-line {
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.door-refusal {
+  margin-top: 0.3rem;
+  font-family: var(--font-text);
+  font-size: 0.86rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* On a phone the quote is the first thing to go: the two ways in are the name
+   and the door, and both stay whole. */
+@media (max-width: 40rem) {
+  .door-person { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .door-quote { display: none; }
+  .door-name { max-width: none; }
+}

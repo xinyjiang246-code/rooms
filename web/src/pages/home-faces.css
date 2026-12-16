@@ -1,0 +1,88 @@
+/* Who is behind each door: a small row of heads on the card, so the hall shows
+   the people without becoming a picker. Room one shows the one person; a table
+   shows the table; a city shows its writer. */
+
+/* Who is behind each door: a small row of heads on the card, so the hall shows
+   the people without becoming a picker. Room one shows the one person; a table
+   shows the table; a city shows its writer. */
+
+.room-faces {
+  position: relative;
+  display: flex; align-items: center; gap: 0.32rem;
+  margin-top: 1rem;
+  /* room kept below the heads so a name never lands on the line underneath */
+  margin-bottom: 1.4rem;
+}
+.room-faces .avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent);
+  transition: transform 0.2s ease;
+}
+.face-chip { position: relative; display: inline-flex; }
+.face-chip:hover .avatar { transform: translateY(-2px); }
+
+/* The name is set under the row, at the card's own text margin — one slot,
+   whichever head you are over, so a long name never runs over its neighbours
+   or out past the card edge. */
+.face-tag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 1px 6px 2px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 2px;
+  font-family: var(--font-text);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+/* the two end heads hang their names inward, so nothing crosses the card edge */
+.room-faces .face-chip:first-child .face-tag { left: 0; transform: none; }
+.room-faces .face-chip:last-child:not(:first-child) .face-tag { left: auto; right: 0; transform: none; }
+
+.face-chip:hover .face-tag,
+.face-chip:focus-within .face-tag { opacity: 1; }
+
+/* The way to the wall, under the hall line: five faces and two words. The
+   faces change on every visit, so the hall never shows the same handful twice. */
+.hall-wall { display: inline-flex; align-items: center; gap: 0.7rem; padding-block: 0.3rem; }
+/* A few faces, tilted like photographs on a pinboard: the album can be seen
+   from the hall without being spread across it. */
+.pins { display: inline-flex; align-items: center; gap: 0.28rem; }
+.pin {
+  display: inline-flex; transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.25s ease;
+}
+.hall-wall:hover .pin { transform: rotate(0deg) translateY(-2px); }
+.hall-wall-go { color: var(--ink-soft); transition: color 0.2s; }
+.hall-wall:hover .hall-wall-go { color: var(--ink); }
+@media (max-width: 40rem) { .hall-wall { gap: 0.4rem; } }
+
+
+/* Entering the hall: three doors, one after another, each with its faces last.
+   Runs once per arrival, and only after the entrance has finished. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes door-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes chip-in {
+    from { opacity: 0; transform: translateY(7px) scale(0.9); }
+    to { opacity: 1; transform: none; }
+  }
+  .entered .rooms > .room { animation: door-in 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .entered .rooms > .room:nth-child(1) { animation-delay: 0.04s; }
+  .entered .rooms > .room:nth-child(2) { animation-delay: 0.18s; }
+  .entered .rooms > .room:nth-child(3) { animation-delay: 0.32s; }
+  .entered .room-faces .face-chip { animation: chip-in 0.46s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .entered .rooms > .room:nth-child(1) .room-faces .face-chip { animation-delay: 0.4s; }
+  .entered .rooms > .room:nth-child(2) .room-faces .face-chip { animation-delay: 0.54s; }
+  .entered .rooms > .room:nth-child(3) .room-faces .face-chip { animation-delay: 0.68s; }
+}

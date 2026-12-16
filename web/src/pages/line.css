@@ -1,0 +1,73 @@
+.line-page, .print-reader { display:flex; flex-direction:column; align-items:center; }
+.line-page { margin:auto 0; padding:1.2rem 1rem 3rem; }
+.print-reader { width:100%; }
+.print-reader canvas { display:block; width:100%; height:auto; }
+.print-jump { position:absolute; left:9%; width:82%; height:7.14%; }
+.print-jump:hover,.print-jump:focus-visible { background:color-mix(in srgb,var(--print) 7%,transparent); }
+.print-proof { position:relative; width:min(100%, 31rem, max(21rem, 100svh * .714 - 12rem)); height:auto; }
+.print-reader .print-leaf {
+  width:min(100%, 30rem, max(21rem, 100svh * .714 - 13rem));
+  margin:1.1rem auto 2rem;
+  box-shadow:0 1px 3px #47240429, 2px 10px 30px -11px #4b2b0e59;
+}
+.print-actions, .print-exits, .print-pager, .print-options {
+  display:flex; align-items:center; justify-content:center; gap:.3rem clamp(.8rem,2vw,1.7rem);
+  flex-wrap:wrap; font: .85rem var(--font-ui); color:var(--ink-soft);
+}
+.print-exits { margin-top:1.25rem; font-size:.76rem; }
+.print-actions button, .print-pager button, .print-options button, .print-trim button { min-height:40px; }
+.print-actions button:hover, .print-exits a:hover, .print-pager button:hover, .print-options button:hover, .print-trim button:hover { color:var(--print); }
+.print-actions .print-copy, .print-dialog footer button, .print-trim button:last-child {
+  color:#fffaf2; padding:.6rem 1.2rem; background:var(--print); border-radius:2px;
+}
+.print-actions .print-copy:hover { color:white; filter:brightness(1.14); }
+.print-pager { margin:-.6rem auto .9rem; font-size:.8rem; }
+.print-pager select { max-width:40vw; font:inherit; color:var(--print); background:none; border:0; }
+.print-dialog button:disabled, .print-reader button:disabled { opacity:.4; cursor:default; }
+.print-trim, .print-url { width:min(100%,30rem); margin-top:1rem; font-size:.84rem; }
+.print-trim button { margin-right:1rem; }
+.print-trim textarea, .print-url {
+  display:block; width:100%; max-width:30rem; padding:.75rem; margin:.7rem 0;
+  resize:vertical; font:1rem/1.85 var(--font-quote); color:var(--ink); border:1px solid var(--line);
+  background:#fffcf5; outline-color:var(--print);
+}
+.print-reader small,.print-reader [role=status]:not(:empty) { margin-top:1rem; color:var(--print); }
+body:has(.line-page--card) .bar { display:none; }
+.line-page--card { padding:0 1rem; }
+.line-page--card .print-pager { margin:0 auto; }
+body:has(.print-dialog[open]) { overflow:hidden; }
+.print-dialog {
+  border:0; color:var(--ink); background:#f6f0e4; margin:auto;
+  width:min(40rem,96vw); max-width:none; max-height:94dvh;
+  box-shadow:0 20px 100px #2012034d; overscroll-behavior:contain;
+}
+.print-dialog::backdrop { background:#291d125c; }
+.print-dialog>div { padding:1rem clamp(1rem,4vw,2.4rem) 1.5rem; }
+.print-dialog header,.print-dialog footer { display:flex; align-items:center; justify-content:space-between; gap:.65rem; font-size:.88rem; }
+.print-dialog header button:last-child { font:1.65rem/1 var(--font-ui); width:40px; height:40px; }
+.print-dialog h2 { font:1.3rem var(--font-name); }
+.print-dialog footer { margin-top:1rem; }
+.print-dialog footer button { white-space:nowrap; }
+.print-options { justify-content:flex-start; color:var(--print); margin:.55rem 0; }
+.print-list { max-height:56dvh; overflow:auto; border-block:1px solid var(--line); }
+.print-list section { padding:.65rem 0; }
+.print-list section+section { border-top:1px solid #6a391627; }
+.print-list label { cursor:pointer; display:flex; gap:.7rem; padding:.48rem 0; align-items:baseline; }
+.print-list label+label { padding-left:1.3rem; font:.95rem/1.8 var(--font-quote); overflow-wrap:anywhere; white-space:pre-wrap; }
+.print-list label:has(:checked), .print-list b { color:var(--print); }
+.print-list b { font: .78rem var(--font-ui); margin-right:.6rem; }
+.print-list input { accent-color:var(--print); flex:none; width:15px; height:15px; }
+.print-dialog small { color:var(--ink-soft); line-height:1.65; }
+.volume .folio-nav { flex-wrap:wrap; }
+.said-turn .share-open { display:block; margin:.5rem 0 0 auto; color:var(--ink-soft); }
+.said .share-open:hover { text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:520px) {
+  .line-page { padding:.5rem .8rem 2rem; }
+  .print-actions,.print-pager { font-size:.8rem; gap:.25rem .9rem; }
+  .print-actions .print-copy { padding:.5rem .8rem; }
+  .print-exits { font-size:.72rem; }
+  .print-dialog>div { padding-inline:.8rem; }
+}
+.seats .share-open,.seats-label .share-open { color:var(--ink-soft); font-size:.8rem; white-space:nowrap; }
+.seats-label .share-open { margin-left:.75rem; }
+.letter-foot-right { flex-wrap:wrap; justify-content:flex-end; }

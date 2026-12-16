@@ -1,0 +1,102 @@
+import { StrictMode, useCallback, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/eb-garamond/400-italic.css';
+import '@fontsource/libre-caslon-text/400.css';
+import '@fontsource/pinyon-script/400.css';
+import '@fontsource/great-vibes/400.css';
+import '@fontsource-variable/instrument-sans/index.css';
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/600.css';
+import '@fontsource/noto-sans-sc/400.css';
+import './styles.css';
+
+import { LangProvider, useLang } from './lib/i18n';
+import { SessionProvider } from './lib/session';
+import { Loader } from './components/Loader';
+import { arm } from './lib/audio';
+import { Shell } from './components/Shell';
+import { Home } from './pages/pages';
+import { PickWall } from './pages/wall';
+import { CityList, CityRoom } from './pages/cities';
+import { StageRoom } from './pages/stage';
+import { OneRoom, PersonRoom, TableRoom } from './pages/one';
+import { DrawRoom } from './pages/draw';
+import { LinePage } from './pages/line';
+import { WriterRoom } from './pages/writers';
+import { PersonPage } from './pages/people';
+import { PeopleShelf } from './pages/shelf';
+import { SaidIndex, SaidSession } from './pages/said';
+
+// Every load comes in through the door, a reload too: the face and the line are
+// the first thing the site says, and three seconds of them is the price of
+// arriving again. `?skip` is the one way past it — for comparing pages, not for
+// using the site.
+const SKIP = 'skip';
+
+function App() {
+  const [ready, setReady] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.has(SKIP);
+  });
+  const done = useCallback(() => setReady(true), []);
+  // The hall's doors come in one after another once the entrance is over; the
+  // flag lives on the body so the rooms can read it without a prop.
+  useEffect(() => {
+    if (ready) document.body.classList.add('entered');
+  }, [ready]);
+  return (
+    <LangProvider>
+      <SessionProvider>
+        {!ready && <Loader onDone={done} />}
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route index element={<Home />} />
+              <Route path="one" element={<OneRoom />} />
+              <Route path="one/pick" element={<PickWall />} />
+              <Route path="one/:personId" element={<PersonRoom />} />
+              <Route path="writers/:personId" element={<WriterRoom />} />
+              <Route path="people" element={<PeopleShelf />} />
+              <Route path="people/:personId" element={<PersonPage />} />
+              <Route path="cast" element={<Navigate to="/one/pick" replace />} />
+              <Route path="table" element={<TableRoom />} />
+              <Route path="table/draw" element={<DrawRoom mode="table" />} />
+              <Route path="table/pick" element={<PickWall mode="table" />} />
+              <Route path="cities" element={<CityList />} />
+              <Route path="cities/draw" element={<DrawRoom mode="city" />} />
+              <Route path="cities/:cityId" element={<CityRoom />} />
+              <Route path="cities/:cityId/stage" element={<StageRoom />} />
+              <Route path="line" element={<LinePage />} />
+              <Route path="said" element={<SaidIndex />} />
+              <Route path="said/:sessionId" element={<SaidSession />} />
+              <Route path="*" element={<NoSuchRoom />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </SessionProvider>
+    </LangProvider>
+  );
+}
+
+// A wrong link used to land on a blank sheet. One line and a way back is all
+// this needs; it borrows the same page as the broken share link, so the two
+// dead ends look like each other.
+function NoSuchRoom() {
+  const { lang } = useLang();
+  const zh = lang === 'zh';
+  return (
+    <main className="page line-page">
+      <p>{zh ? '门牌上没有这一间。' : 'No room at this address.'}</p>
+      <Link to="/">{zh ? '回到门厅' : 'Back to the hall'}</Link>
+    </main>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

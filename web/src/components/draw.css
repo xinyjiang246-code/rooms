@@ -1,0 +1,349 @@
+/* The card is paper on a table, not a gacha capsule: one border, no glow,
+   no rarity, no confetti. The only motion is the card arriving. */
+
+.draw {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 0 1.1rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.draw-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.draw-kicker {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.draw-lede {
+  margin-top: 0.2rem;
+  font-family: var(--font-text);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 34rem;
+}
+
+.draw-trigger,
+.draw-sit,
+.draw-again {
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.85rem;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.draw-trigger,
+.draw-sit {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.draw-trigger:hover,
+.draw-sit:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.draw-again:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.draw-again:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.draw-card {
+  margin-top: 0.2rem;
+  padding: 0.85rem 0.95rem 0.75rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 82%, white 18%);
+  box-shadow: 0 1px 0 rgba(42, 38, 34, 0.04);
+  animation: draw-in 0.35s ease both;
+}
+
+@keyframes draw-in {
+  from { opacity: 0; transform: translateY(4px) rotate(-0.4deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-card { animation: none; }
+}
+
+.draw-authors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.1rem;
+  align-items: center;
+}
+
+.draw-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-name);
+  font-size: 0.92rem;
+}
+
+.draw-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+}
+
+.draw-fields > div,
+.draw-stops {
+  border-top: 1px solid var(--line);
+  padding-top: 0.55rem;
+}
+
+.draw-fields dt,
+.draw-stops-label {
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.draw-fields dd {
+  margin-top: 0.25rem;
+  font-family: var(--font-text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.draw-object {
+  font-style: italic;
+}
+
+.draw-first {
+  color: var(--ink);
+}
+
+.draw-note {
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-text);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.draw-note span {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.draw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.draw-once {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+}
+
+/* The card remembers the one it replaced. Small and set slightly apart, so it
+   reads as a marginal note about the table rather than as a warning. */
+.draw-before {
+  margin-top: 0.45rem;
+  font-family: var(--font-text);
+  font-size: 0.74rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+
+.draw-city-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+}
+
+.draw-city-name {
+  font-family: var(--font-name);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+.draw-weather {
+  font-family: var(--font-text);
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.draw-stops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.draw-stop {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-family: var(--font-text);
+  font-size: 0.84rem;
+}
+
+.draw-stop b {
+  font-family: var(--font-ui);
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+@media (max-width: 40rem) {
+  .draw-head { flex-direction: column; }
+  .draw-trigger { align-self: flex-start; }
+  .draw-fields { grid-template-columns: 1fr; }
+}
+
+/* The draw is a door, so it gets a page of its own. Same paper, larger type:
+   the hall should not hide the mechanism inside a shelf. */
+
+.draw-room {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding-top: 0.6rem;
+}
+
+.draw-room-head {
+  margin: 2.4rem 0 0.4rem;
+}
+
+.draw-room-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.draw-room-head h1 {
+  margin-top: 0.45rem;
+  font-family: var(--font-name);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.05;
+}
+
+.draw-room-body {
+  max-width: 46rem;
+}
+
+.draw-room .draw {
+  border-top: 0;
+  padding-top: 0.7rem;
+}
+
+.draw-room .draw-kicker {
+  font-size: 0.72rem;
+}
+
+.draw-room .draw-lede {
+  max-width: 36rem;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.draw-room .draw-trigger,
+.draw-room .draw-sit,
+.draw-room .draw-again {
+  font-size: 0.86rem;
+  padding: 0.7rem 1.1rem;
+}
+
+.draw-room .draw-card {
+  padding: 1.25rem 1.3rem 1.1rem;
+}
+
+.draw-room .draw-authors {
+  gap: 0.9rem 1.7rem;
+}
+
+.draw-room .draw-author {
+  font-size: 1.04rem;
+}
+
+.draw-room .draw-fields dd {
+  font-size: 0.96rem;
+}
+
+.draw-room .draw-note {
+  font-size: 0.9rem;
+}
+
+.draw-room-rule {
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-text);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.draw-entry-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 1.6rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.draw-entry-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 40rem) {
+  .draw-room-head { margin-top: 1.6rem; }
+  .draw-room-head h1 { font-size: clamp(1.9rem, 9vw, 2.8rem); }
+}
+
+/* In the hall, two of the three doors are draw doors. Keep the label in the
+   room's own hand, not shouting, but let it carry the accent. */
+.room-go.is-draw {
+  color: var(--accent);
+}

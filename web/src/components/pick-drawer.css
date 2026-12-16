@@ -1,0 +1,79 @@
+/* The wall, pulled out of the room.
+   A pane of paper slides in from the right on a desk, from the bottom on a
+   phone. The room stays behind it, dimmed: choosing somebody changes who is in
+   that room, so the room has to remain visible while you choose. */
+
+.drawer-layer {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; justify-content: flex-end;
+}
+
+.drawer-scrim {
+  position: absolute; inset: 0;
+  background: #2b1a0c4a;
+  border: 0; padding: 0; cursor: pointer;
+  animation: drawer-dim 0.3s ease both;
+}
+@keyframes drawer-dim { from { opacity: 0; } to { opacity: 1; } }
+
+.pick-drawer {
+  position: relative;
+  width: min(44rem, 92vw); height: 100%;
+  display: flex; flex-direction: column; gap: 0.9rem;
+  padding: 1.15rem clamp(1rem, 2.4vw, 1.9rem) 1.2rem;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  box-shadow: -28px 0 60px -34px #3b200d66;
+  animation: drawer-in 0.4s cubic-bezier(.2, .8, .25, 1) both;
+}
+@keyframes drawer-in {
+  from { transform: translateX(18px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.drawer-bar {
+  display: flex; align-items: baseline; gap: 0.7rem;
+  padding-bottom: 0.7rem; border-bottom: 1px solid var(--line);
+  font-size: 0.9rem; color: var(--ink-soft);
+}
+.drawer-bar b { font-family: var(--font-name); font-weight: 400; font-size: 1.05rem; color: var(--ink); letter-spacing: 0.04em; }
+.drawer-lede { flex: 1; font-family: var(--font-text); font-style: italic; font-size: 0.9rem; }
+.drawer-close {
+  border: 0; background: none; padding: 0 0.15rem; cursor: pointer;
+  font-size: 1.35rem; line-height: 1; color: var(--ink-soft);
+}
+.drawer-close:hover { color: var(--ink); }
+
+/* Six across in the pane: the faces have to stay small enough that the whole
+   cast is one glance, not a scroll. */
+.drawer-wall {
+  --cols: 6; --rows: 5;
+  flex: 1; min-height: 0; overflow-y: auto;
+  align-content: flex-start; justify-content: flex-start;
+  gap: 1.25rem 0.9rem; padding: 0.35rem 0.6rem 0.6rem 0.15rem;
+  scrollbar-width: thin;
+}
+.drawer-wall .face .avatar { width: min(100%, 5.2rem); }
+
+.drawer-foot { margin-top: auto; }
+
+@media (max-width: 42rem) {
+  .drawer-layer { align-items: flex-end; }
+  .pick-drawer {
+    width: 100%; height: min(86dvh, 44rem);
+    border-left: 0; border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -24px 60px -34px #3b200d66;
+    animation: drawer-up 0.38s cubic-bezier(.2, .8, .25, 1) both;
+  }
+  @keyframes drawer-up {
+    from { transform: translateY(22px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .drawer-wall { --cols: 4; gap: 1.1rem 0.7rem; }
+  .drawer-wall .face .avatar { width: min(100%, 3.9rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick-drawer, .drawer-scrim { animation: none; }
+}

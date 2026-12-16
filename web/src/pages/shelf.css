@@ -1,0 +1,150 @@
+/* The shelf.
+   Every book is the same 5:7 board as its jacket, so the wall reads as one
+   edition. Nine across on a desk, four on a phone, and the height is capped by
+   the window: the whole cast has to fit without a scroll. */
+
+.album { padding: 0.2rem clamp(0.9rem, 3.4vw, 2.6rem) 1.8rem; }
+.album-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  margin: 0 0 1.15rem; color: var(--ink-soft); font: 400 0.82rem/1.5 var(--font-ui);
+}
+.album-back { color: inherit; }
+.album-back:hover { color: var(--ink); }
+.album-note { text-align: right; }
+
+.album-books {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 1.45rem 1rem;
+}
+
+/* Width, not height, decides the size: the row is as wide as the window allows,
+   and never taller than a third of what is left after the bar. */
+.album-book {
+  --w: clamp(72px, calc((100vw - 8rem) / 9 - 1rem), calc((100dvh - 15rem) / 3 * 5 / 7));
+  width: var(--w);
+  display: flex; flex-direction: column; gap: 0.52rem;
+  color: inherit;
+}
+
+.album-board {
+  position: relative; display: block; aspect-ratio: 5 / 7; overflow: hidden;
+  border-radius: 2px 3px 3px 2px; background: var(--board, #2a2622);
+  box-shadow: 0 1px 1px #35190733, 0 5px 10px -4px #3b200d4d, 0 12px 22px -13px #3b200d55;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.album-board img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The spine, catching a little light on the hinge side. */
+.album-board::before {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 7%; z-index: 2;
+  background: linear-gradient(90deg, #0000004d, #00000012 58%, #fff2);
+}
+
+/* Taking a book off the shelf: three millimetres on hover, seven when held. */
+.album-book:hover .album-board {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 2px #35190733, 0 10px 16px -6px #3b200d4d, 0 20px 30px -16px #3b200d66;
+}
+.album-book:active .album-board { transform: translateY(-7px) scale(1.015); }
+.album-book:focus-visible { outline: none; }
+.album-book:focus-visible .album-board { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.album-slip { display: block; text-align: center; }
+.album-slip b {
+  display: block; font: 500 0.8rem/1.3 var(--font-name); letter-spacing: 0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.album-slip i {
+  display: block; margin-top: 0.12rem; font: 400 0.66rem/1.25 var(--font-ui);
+  color: var(--ink-soft); font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.album-slip i em { font-style: normal; }
+
+@media (max-width: 560px) {
+  .album-books { gap: 1.1rem 0.7rem; }
+  .album-head { display: block; margin-bottom: 0.9rem; }
+  .album-note { text-align: left; margin-top: 0.3rem; }
+  /* Four across leaves a narrow slip: the name may take two lines, and the
+     country goes — the dates are what the eye checks at this size. */
+  .album-slip b { white-space: normal; font-size: 0.74rem; line-height: 1.22; }
+  .album-slip i em { display: none; }
+}
+
+/* The covers were reading as posters: flat rectangles with a smudge on the left.
+   A book gives four cues at this size — a hinge that has depth, a sliver of paper
+   at the fore-edge, light that falls off the top, and a shadow with a contact
+   line under it. All four are cheap; none of them touch the artwork. */
+.album-board {
+  isolation: isolate;
+  box-shadow:
+    0 0 0 0.5px #2b1a0d33,
+    0 1px 1px #3519072e,
+    0 7px 13px -6px #3b200d4a,
+    0 18px 28px -18px #3b200d5c;
+}
+/* The hinge: a dark band, a lit edge where the board turns, and a groove. */
+.album-board::before {
+  width: 9%;
+  background:
+    linear-gradient(90deg, #0000005c, #00000030 40%, #00000000 82%),
+    linear-gradient(90deg, #ffffff2e 0 1px, #0000 1px);
+  box-shadow: inset -1px 0 0 #0000001f;
+}
+/* Paper at the fore-edge, and the board's own thickness under it. */
+.album-board::after {
+  content: '';
+  position: absolute; inset: 2px 0 2px auto; width: 3px; z-index: 2;
+  background: repeating-linear-gradient(180deg, #f7eedb 0 1px, #ddcdaa 1px 2px);
+  opacity: 0.5;
+}
+/* Light comes from above the shelf, so the top edge is a hair brighter. */
+.album-board img { box-shadow: inset 0 1px 0 #ffffff26; }
+
+/* Hovering one book settles the rest a little: the shelf is being read, and only
+   one spine is being pulled. */
+.album-book:hover .album-board {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 0.5px #2b1a0d33,
+    0 2px 2px #3519072e,
+    0 12px 18px -8px #3b200d59,
+    0 26px 36px -20px #3b200d6b;
+}
+.album-book:active .album-board { transform: translateY(-6px) scale(1.012); }
+@media (hover: hover) {
+  .album-books:hover .album-book:not(:hover) .album-board { filter: saturate(0.97) brightness(0.985); }
+}
+
+/* The paper at the fore-edge was reading as a beige stripe. Narrower, paler, and
+   faded out at the head and tail of the book, it reads as leaves instead. */
+.album-board::after {
+  width: 2px;
+  background: repeating-linear-gradient(180deg, #f4ead3 0 1px, #ddd0b1 1px 2px);
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+.album-board { box-shadow:
+    0 0 0 0.5px #2b1a0d33,
+    inset -1px 0 0 #0000001f,
+    0 1px 1px #3519072e,
+    0 7px 13px -6px #3b200d4a,
+    0 18px 28px -18px #3b200d5c;
+}
+
+/* Ruled lines at two pixels wide turn into moiré. The block is one pale tone
+   with the light dying under it. */
+.album-board::after {
+  width: 2px;
+  background: linear-gradient(90deg, #e9dcc0, #f6eeda);
+  opacity: 0.5;
+}
+
+/* Twenty-seven covers in one frame read as a shop window only if they look like
+   they were printed on the same stock. A hair of warmth over each one, and the
+   wall stops shouting. */
+.album-board img {
+  filter: saturate(0.95) contrast(1.015) sepia(0.03);
+  box-shadow: inset 0 0 34px #f2e4c22e, inset 0 0 0 1px #0000001f, inset 0 1px 0 #ffffff26;
+}
+.album-board::after { width: 1.5px; opacity: 0.38; }

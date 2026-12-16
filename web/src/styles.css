@@ -1,0 +1,2342 @@
+/* Paper, ink, one accent.
+
+   Four faces, and each one has a job (方案 2.3):
+   - body      Latin serif / Chinese system sans
+   - quote     a serif in both languages, always carrying a source
+   - name      the book-and-person face: a serif
+   - ui        the interface: a sans
+   The Latin faces ship with the page; the Chinese ones are whatever the
+   system already has (PingFang on macOS, Noto Sans SC as the fallback). */
+:root {
+  /* One quiet scrollbar for the whole site: the default grey slab beside a
+     cream page reads as a window frame rather than part of the paper. */
+  scrollbar-width: thin;
+  scrollbar-color: #6b563826 transparent;
+  --paper: #f3ecdb;
+  --paper-deep: #e6dbc2;
+  --ink: #2a2622;
+  --ink-soft: #6f665a;
+  --line: #c9bd9f;
+  --accent: #c8452c;
+  --accent-soft: #e9b8a8;
+
+  --font-ui: 'Instrument Sans Variable', system-ui, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  /* Body text: the Latin sits in a serif, the Chinese in the system sans —
+     the pairing written down in 方案 2.3. */
+  --font-text: 'EB Garamond', system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+  --font-name: 'Libre Caslon Text', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  /* A quoted line is a serif in either language, and it always carries a source. */
+  --font-quote: 'EB Garamond', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+}
+
+:root[lang='zh'] {
+  /* The interface does not change face when the language does; only the
+     Chinese glyphs fall through to the system sans in both editions. */
+  --font-ui: 'Instrument Sans Variable', system-ui, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-text: 'EB Garamond', system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+  --font-name: 'Libre Caslon Text', 'Noto Serif SC', 'Songti SC', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root { height: 100%; }
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* A shared sheet behind the room, including on long scrolling pages. */
+.shell[data-room="one"],
+.shell[data-room="writers"] { --paper: #f4efe4; }
+.shell[data-room="table"] { --paper: #efe2cc; }
+.shell[data-room="cities"] { --paper: #eee9dc; }
+.shell[data-room="people"],
+.shell[data-room="line"] { --paper: #f5f0e5; }
+
+.shell::before,
+.shell::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.shell::before {
+  background:
+    radial-gradient(ellipse 90% 85% at 8% 5%, rgb(255 254 246 / 42%), transparent 85%),
+    linear-gradient(135deg, transparent 42%, rgb(137 99 53 / 6%)),
+    var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell::before { transition: background-color 650ms ease-in-out; }
+}
+
+/* Only the sheet catches the grain, leaving type and artwork clear. */
+.shell::after {
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.28  0 0 0 0 0.18  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+.display { font-family: var(--font-name); font-optical-sizing: auto; }
+.text { font-family: var(--font-text); }
+
+/* ---------- loader ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 50;
+  background: var(--paper);
+  display: grid; place-items: center;
+  transition: opacity 0.7s ease, visibility 0.7s;
+}
+.loader.done { opacity: 0; visibility: hidden; }
+/* Only the paper fades. Fading the whole layer left the sitter's portrait and
+   line hanging over the room for most of a second — a ghost face in the middle
+   of the table while the room underneath was already drawn. */
+.loader.done .loader-brand,
+.loader.done .loader-set,
+.loader.done .loader-stage { opacity: 0; transition: opacity 0.16s ease; }
+/* The name and the toggle sit exactly where the header will land, so the room
+   opens under the same two marks it opened on. */
+.loader-brand {
+  position: absolute; top: 1.4rem; left: clamp(1.2rem, 4vw, 3rem);
+  font-family: 'Great Vibes', 'Snell Roundhand', 'Pinyon Script', var(--font-name);
+  font-size: 2.6rem; line-height: 1.05; letter-spacing: 0.01em; font-weight: 400;
+  /* Depth as progress, carried by the name alone: the word comes out of a
+     blur and settles to ink across the whole entrance. One mark, 0 to 100. */
+  animation: settle 2.8s linear both;
+}
+.loader-set {
+  position: absolute; top: 1.25rem; right: clamp(1.2rem, 4vw, 3rem);
+  display: flex; align-items: center; gap: 0.9rem;
+}
+
+/* One person, one line: no hairline, no dot, no numerals. The portrait is the
+   only mark of how long the door takes, so the screen reads as a room filling
+   up rather than as software installing. */
+.loader-stage {
+  width: min(30rem, 84vw); text-align: center;
+  /* The sitter stays at full colour the whole way: the name above is the clock,
+     the person is the company. */
+}
+.loader-seat {
+  display: flex; flex-direction: column; align-items: center; gap: 1.1rem;
+  animation: seat-in 0.5s ease both;
+}
+@keyframes settle {
+  from { filter: blur(8px); opacity: 0.28; }
+  to { filter: blur(0); opacity: 1; }
+}
+.loader-stage .avatar { width: 6.5rem; height: 6.5rem; }
+/* Two lines are reserved even for a one-line quotation, so the portrait does
+   not step up and down as longer lines arrive. */
+.loader-stage p {
+  font-family: var(--font-text); font-style: italic; color: var(--ink-soft);
+  font-size: clamp(0.95rem, 1.4vw, 1.05rem); line-height: 1.65; letter-spacing: 0.01em;
+  min-height: 3.4rem;
+}
+@keyframes seat-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-brand, .loader-seat { animation: none; }
+  .loader-brand { filter: none; opacity: 1; }
+}
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- shell ---------- */
+.shell { isolation: isolate; min-height: 100%; display: flex; flex-direction: column; }
+/* Three cells: the name on the left, where you are in the middle, the language
+   on the right. The place line sits here on every page, so the level is read
+   from one fixed spot rather than from a menu. */
+.bar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline; column-gap: 1rem;
+  padding: 1.4rem clamp(1.2rem, 4vw, 3rem);
+}
+.brand { font-family: 'Great Vibes', 'Snell Roundhand', 'Pinyon Script', var(--font-name); font-size: 2.6rem; line-height: 1.05; letter-spacing: 0.01em; font-weight: 400; justify-self: start; }
+/* The name is the same ink everywhere: in the header, and on the opening
+   screen where the header will land. No fade, no gradient — the word must not
+   look as if it is still arriving while the room already has. */
+.brand, .loader-brand { color: var(--ink); }
+
+.place {
+  justify-self: center; max-width: 100%;
+  font-family: var(--font-ui);
+  font-size: 0.72rem; color: var(--ink-soft);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-align: center;
+}
+.bar-side { justify-self: end; display: flex; align-items: center; gap: 0.8rem; }
+/* The album name stands apart from the three small tools — find, language, sound. */
+.bar-side > .bar-cast { margin-right: 0.45rem; }
+/* The register sits in the bar like the place line does: a way out of every
+   room and into the names, present on every page, never a menu. */
+.bar-cast {
+  font-family: var(--font-ui); font-size: 0.72rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft);
+  white-space: nowrap;
+}
+.bar-cast:hover { color: var(--ink); }
+.lang { font-size: 0.85rem; color: var(--ink-soft); }
+/* The speaker is a reader setting, not a room control: it sits with the
+   language and stays out of the way until hovered. */
+.sound { display: inline-flex; align-items: center; color: var(--ink-soft); padding: 0.1rem; transition: color 0.2s, opacity 0.2s; }
+.sound:hover { color: var(--ink); }
+.sound.off { opacity: 0.5; }
+.sound:focus-visible { outline: 2px solid var(--line); outline-offset: 3px; border-radius: 4px; }
+.lang button { padding: 0 0.3rem; white-space: nowrap; }
+.lang { white-space: nowrap; }
+.lang button[aria-pressed='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 40rem) {
+  /* On a phone the name and the settings take the row; the place line keeps the
+     second line for itself so it is still legible. The speaker must not push
+     the language past the edge, so the name and the gaps give way first. */
+  .bar { grid-template-columns: 1fr auto; row-gap: 0.35rem; }
+  .brand { font-size: 1.9rem; }
+  .bar-side { gap: 0.55rem; }
+  .lang { font-size: 0.8rem; }
+  .place { display: none; }
+}
+
+/* ---------- the hall: what this is, then three doors ---------- */
+.home { flex: 1; display: flex; flex-direction: column; }
+.hall {
+  /* The air above the sentence and the gaps between its parts are paid for in
+     viewport height, not width: on a short window the hall closes up before
+     the three doors under it get pushed past the fold. */
+  padding: clamp(0.7rem, 2.7vh, 2.6rem) clamp(1.2rem, 4vw, 3rem) 0;
+  display: flex; flex-direction: column; gap: clamp(0.15rem, 0.6vh, 0.8rem);
+}
+/* The hall sentence is set in the same face as the room's own label ("门厅"),
+   so a reader who walks in from the hall sees one typeface, not two: no
+   separate Kai line, no leaning serif. */
+/* The hall sentence is the first thing read, so it is set in the book's own
+   serif, not the interface face: walking in from the hall should not change
+   typeface between the sentence and the cards under it. */
+.hall-line {
+  font-family: var(--font-name); font-style: normal; color: var(--ink);
+  font-size: clamp(1.15rem, min(2vw, 2.9vh), 1.62rem); line-height: 1.55; max-width: 42rem;
+  letter-spacing: 0.01em; text-wrap: pretty;
+}
+
+.hall-note {
+  font-family: var(--font-text); font-size: 0.95rem; line-height: 1.7;
+  color: var(--ink-soft); max-width: 34rem;
+}
+
+/* The cards take their own height and sit under the line that explains them,
+   rather than stretching to the bottom of the window: a stretched card leaves
+   a hollow middle between the explanation and the picture. */
+.rooms {
+  flex: 0 0 auto; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.9rem, 2vw, 1.8rem);
+  padding: clamp(0.4rem, 1.7vh, 2rem) clamp(1.2rem, 4vw, 3rem) clamp(0.4rem, 2vh, 3.5rem);
+  align-items: stretch;
+}
+@media (max-width: 860px) { .rooms { grid-template-columns: 1fr; } }
+
+.room {
+  position: relative; display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: 18px;
+  background: color-mix(in srgb, var(--paper) 70%, white);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(.2,.7,.2,1), border-color 0.25s;
+}
+.room:hover { transform: translateY(-5px); border-color: var(--ink); }
+
+.room-head { flex: 1; display: flex; flex-direction: column; padding: clamp(0.7rem, 1.7vh, 1.5rem) 1.6rem clamp(0.3rem, 1vh, 0.9rem); }
+.room-num {
+  font-family: var(--font-name); font-variant: small-caps;
+  font-size: 0.7rem; letter-spacing: 0.1em;
+  color: var(--ink-soft); text-transform: uppercase;
+}
+.room-title { font-family: var(--font-name); font-size: clamp(1.9rem, 2.4vw, 2.4rem); margin: clamp(0.15rem, .6vh, 0.3rem) 0 clamp(0.3rem, 1vh, 0.6rem); line-height: 1.05; }
+/* Two lines under the name: what it is, then how it is played. Without both,
+   a card reads as a title rather than a door. */
+.room-what { font-family: var(--font-text); font-size: 1rem; line-height: 1.45; }
+.room-how {
+  font-family: var(--font-text); font-size: 0.92rem;
+  color: var(--ink-soft); line-height: 1.5; margin-top: 0.3rem;
+}
+/* The handle of the door: sits on the bottom edge of the text, just above the
+   picture, with the empty paper between the two lines of explanation and it. */
+.room-go { margin-top: auto; padding-top: clamp(0.5rem, 1.8vh, 1.2rem); font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.04em; transition: color 0.25s; }
+.room:hover .room-go { color: var(--accent); }
+.room-art { flex: 1; display: grid; place-items: center; padding: 0.4rem 1rem 1.2rem; }
+.room-art svg { width: 100%; height: auto; max-height: 15rem; }
+/* City scene sits on the bottom edge of the card, full width, no paper below it. */
+.room-art.bleed { padding: 0; align-items: end; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.room-art.bleed > * { flex: none; width: 100%; }
+/* On the three-door layout the band is paid for in viewport height: a short
+   window trims the top of the picture (wall/sky) rather than pushing the card
+   past the fold. The single-column phone page keeps the whole picture. */
+@media (min-width: 861px) { .room-art.bleed { max-height: clamp(8.5rem, 25.5vh, 40rem); } }
+.room-art.bleed svg { max-height: none; display: block; }
+
+/* ---------- placeholder room pages ---------- */
+.page { flex: 1; padding: 1rem clamp(1.2rem, 4vw, 3rem) 3rem; max-width: 70rem; }
+.back { font-size: 0.9rem; color: var(--ink-soft); display: inline-block; margin-bottom: 1.4rem; }
+.back:hover { color: var(--ink); }
+.page h1 { font-family: var(--font-name); font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin-bottom: 0.6rem; }
+.page .lede { font-family: var(--font-text); color: var(--ink-soft); font-size: 1.1rem; max-width: 38rem; margin-bottom: 2rem; }
+
+.page:has(.cast) { width: 100%; margin-inline: auto; }
+.cast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* Generous rows: the cards are shifted up and down like photographs pinned
+     to a wall, so rows need slack or they collide. */
+  gap: 2.4rem 1rem;
+}
+.person {
+  flex: 0 0 calc((100% - 5rem) / 6);
+  min-width: 0;
+  text-align: center;
+  position: relative;
+  overflow-wrap: anywhere;
+  /* Every card sits a little off its neighbour and leans a fraction of a degree.
+     The values come from the page, one pair per person, and never change. */
+  transform: translateY(var(--dy, 0)) rotate(var(--rx, 0deg));
+}
+.person .avatar { width: 100%; height: auto; max-width: 7.5rem; margin: 0 auto 0.5rem; display: block; transition: transform 0.25s cubic-bezier(.2,.7,.2,1); }
+.person:hover .avatar, .person:focus-visible .avatar { transform: translateY(-3px); }
+
+@media (max-width: 61rem) {
+  .person { flex-basis: calc((100% - 3rem) / 4); }
+}
+@media (max-width: 42rem) {
+  .person { flex-basis: calc((100% - 2rem) / 3); }
+}
+@media (max-width: 32rem) {
+  .person { flex-basis: calc((100% - 1rem) / 2); }
+}
+
+/* Name tag: the person's own spelling of their name, then a greeting in their language. */
+.person .tag {
+  position: absolute; left: 50%; bottom: calc(100% - 0.6rem); z-index: 5;
+  transform: translate(-50%, 6px);
+  width: max-content; max-width: calc(100% + 1.5rem);
+  padding: 0.45rem 0.8rem 0.5rem;
+  background: var(--ink); color: var(--paper);
+  border-radius: 10px;
+  font-family: var(--font-text);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.person .tag::after {
+  content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: var(--ink);
+}
+.person:hover .tag, .person:focus-visible .tag { opacity: 1; transform: translate(-50%, 0); }
+.tag-name { font-size: 0.95rem; line-height: 1.25; }
+.tag-hello { font-size: 0.82rem; font-style: italic; color: var(--accent-soft); margin-top: 0.1rem; }
+.person .pname { font-family: var(--font-name); font-size: 1.05rem; }
+.person .pyears { font-size: 0.75rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ---------- what each person does ---------- */
+/* The little actions drawn inside the paper circle live in
+   components/portrait-details.css: they are one-shot moments, played when the
+   portrait is active, not a permanent layer over the face. */
+
+@media (prefers-reduced-motion: reduce) {
+  .person, .face { transform: none; }
+}
+
+.group-label { margin: 2rem 0 0.9rem; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.group-label:first-of-type { margin-top: 0; }
+
+.page.city-list, .page.city-room { width: 100%; max-width: 100rem; margin: 0 auto; }
+.cities { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.4rem; }
+.city-art { display: block; width: 100%; aspect-ratio: 1672 / 941; }
+.city:hover, .city:focus-visible { border-color: var(--ink); }
+@media (max-width: 730px) { .cities { grid-template-columns: 1fr; } }
+.city { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--paper) 70%, white); }
+.city svg { display: block; width: 100%; height: auto; }
+.city .cmeta { padding: 0.8rem 1rem 1rem; }
+.city .cname { font-family: var(--font-name); font-size: 1.3rem; }
+.city .cwho { font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.15rem; }
+
+.stub {
+  margin-top: 2.2rem; padding: 1rem 1.2rem; max-width: 38rem;
+  border: 1px dashed var(--line); border-radius: 12px;
+  font-family: var(--font-text); font-style: italic; color: var(--ink-soft); font-size: 0.95rem;
+}
+
+/* ---------- scene ---------- */
+.scene {
+  position: relative; width: 100%;
+  border: 1px solid var(--ink); border-radius: 18px; overflow: hidden;
+  background: #d8c9a8; touch-action: manipulation; isolation: isolate;
+  /* The picture is its own coordinate system: anything standing in it (the
+     guests' portraits) is measured against the frame, not the window. */
+  container-type: inline-size;
+}
+/* Everything in the picture lives one layer down, in the walk: the drawing, the
+   objects, the people standing in it. It slides a few pixels against the
+   pointer, and the frame crops the extra so no edge is ever visible. */
+.walk { position: absolute; inset: -14px; will-change: transform; transition: transform 0.35s cubic-bezier(.2, .7, .3, 1); }
+.scene-layer { position: absolute; inset: 0; will-change: transform; transition: transform 0.18s ease-out; }
+.scene-layer svg { width: 100%; height: 100%; display: block; }
+.scene-tint { position: absolute; inset: 0; mix-blend-mode: soft-light; pointer-events: none; }
+.scene-grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.4; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.8 -0.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.steam {
+  position: absolute; width: 6%; left: 31.7%; bottom: 23.6%;
+  fill: none; stroke: #fff8ed; stroke-width: 4; filter: blur(2px); pointer-events: none;
+}
+.steam path { animation: rise 5s ease-out infinite; opacity: 0; }
+.steam path + path { animation-delay: -2.3s; }
+@keyframes rise {
+  0% { transform: translateY(8%); }
+  35% { opacity: .37; }
+  100% { transform: translate(-8%, -28%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .steam { display: none; } }
+
+.hot {
+  position: absolute; z-index: 4; transform: translate(-50%, -50%);
+  border-radius: 50%; min-width: 44px;
+}
+.hot-ring {
+  position: absolute; inset: 0; margin: auto; width: 19px; height: 19px; border-radius: 50%;
+  background: radial-gradient(circle, white 3px, #37211355 4px);
+  border: 1px solid #fff; box-shadow: 0 0 0 1px rgba(42,38,34,0.45), 0 0 14px rgba(255,255,255,0.5);
+  opacity: 0.8; animation: pulse 2.6s ease-in-out infinite;
+}
+.hot[aria-pressed=true] .hot-ring, .hot.on .hot-ring, .hot:focus-visible .hot-ring { opacity: 1; background: radial-gradient(circle, white 3px, var(--accent) 4px); animation: none; transform: scale(1.12); }
+/* Picked: the thing lifts a hair, as if a fingertip had pressed it and let go. */
+.hot[aria-pressed=true] { transform: translate(-50%, calc(-50% - 3px)); transition: transform 0.18s ease; }
+.hot[aria-pressed=true] .hot-tip { opacity: 0.75; }
+.hot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hot-tip {
+  position: absolute; left: 50%; bottom: calc(50% + 16px); transform: translateX(-50%) translateY(4px);
+  white-space: nowrap; padding: 0.25rem 0.6rem; border-radius: 99px;
+  background: var(--ink); color: var(--paper); font-size: 0.78rem; font-family: var(--font-ui);
+  opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s;
+}
+.hot.on .hot-tip, .hot:focus-visible .hot-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* Only what you are facing is lit. The rest of the street recedes, the way the
+   edges of a view do when you turn your head. */
+.hot.aside { opacity: 0.42; transition: opacity 0.3s ease; }
+.hot.aside .hot-ring { animation: none; }
+.hot.facing { opacity: 1; transition: opacity 0.3s ease; }
+.hot.facing .hot-ring { opacity: 1; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(0.92); opacity: 0.55; } 50% { transform: scale(1.05); opacity: 0.95; } }
+/* A voice lands on the thing nearest its speaker: the object takes a breath of
+   light, twice, and goes quiet again. */
+.hot.glow .hot-ring { animation: hotglow 1.7s ease-out 2; }
+@keyframes hotglow {
+  0% { transform: scale(1.05); box-shadow: 0 0 0 0 rgba(255, 248, 226, 0.9), 0 0 0 1px rgba(42,38,34,0.45), 0 0 22px rgba(255, 236, 190, 0.75); }
+  40% { transform: scale(1.3); box-shadow: 0 0 0 11px rgba(255, 236, 190, 0.22), 0 0 0 1px rgba(42,38,34,0.45), 0 0 30px rgba(255, 236, 190, 0.85); }
+  100% { transform: scale(1.05); box-shadow: 0 0 0 0 rgba(255, 236, 190, 0), 0 0 0 1px rgba(42,38,34,0.45), 0 0 14px rgba(255,255,255,0.5); }
+}
+
+/* Three places to stand, in the corner of the plate like notes on a print. */
+.walks {
+  position: absolute; left: 12px; bottom: 11px; z-index: 9;
+  display: flex; align-items: center; gap: 1px;
+  padding: 3px; border-radius: 99px;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  box-shadow: 0 1px 2px rgba(42, 38, 34, 0.16), 0 0 0 1px rgba(42, 38, 34, 0.08);
+}
+.walk-stop {
+  border: 0; background: none; cursor: pointer;
+  padding: 3px 10px; border-radius: 99px;
+  font-family: var(--font-ui); font-size: 0.74rem; letter-spacing: 0.03em;
+  color: #6d6151; transition: color 0.18s, background 0.18s;
+}
+.walk-stop:hover { color: var(--ink); background: rgba(42, 38, 34, 0.07); }
+.walk-stop.on { background: var(--ink); color: #f7f0e1; }
+.walk-stop:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 760px) { .walks { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hot-ring { animation: none; } .scene-layer { transition: none; } }
+
+.city-top {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0.7rem 1.1rem; margin-bottom: 1.4rem;
+}
+.city-top .back { margin: 0; flex: none; }
+.city-picker { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.city-picker a, .city-picker button {
+  padding: 0.35rem 0.9rem; border: 1px solid var(--line); border-radius: 99px; font-size: 0.9rem;
+}
+.city-picker a[aria-current='page'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.street {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(22rem, 34vw, 33rem);
+  gap: clamp(1.6rem, 3vw, 3rem); align-items: start;
+}
+.city-talk { min-width: 0; }
+.city-talk h1 { font-size: clamp(1.6rem, 2.5vw, 2.4rem); line-height: 1.3; margin-bottom: 1.1rem; }
+.street-prompt { margin: 1rem .15rem 0; }
+.topic-label { font-size: .85rem; color: #a03924; }
+.street-prompt p { font-family: var(--font-text); line-height: 1.65; margin: .3rem 0; }
+.topic-clear, .city-retry { color: var(--ink-soft); text-decoration: underline; text-underline-offset: .2em; font-size: .85rem; }
+.seats-label { margin: 0 0 .55rem; font-size: .85rem; color: var(--ink-soft); }
+.city-seats { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; padding: 0; margin: 0 0 .75rem; }
+.city-seats li { display: flex; align-items: center; gap: .4rem; padding: .15rem .65rem .15rem .2rem; border: 1px solid var(--line); border-radius: 99px; font-size: .85rem; }
+.city-seats .avatar { flex: none; border-radius: 50%; }
+.seat-link { display: flex; align-items: center; gap: .4rem; color: inherit; }
+.seat-link:hover { text-decoration: underline; text-decoration-color: var(--accent-soft); text-underline-offset: .18em; }
+.seat-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 99px; }
+/* A table's guest names are doors too; a hairline under them says so without
+   turning the header into a row of buttons. */
+.guest-name { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .18em; }
+.guest-name:hover { color: var(--ink); text-decoration-color: var(--accent-soft); }
+.guest-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.guest-sep { color: var(--ink-soft); }
+.you-seat { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); }
+.city-opening { border-top: 1px solid var(--line); margin: .9rem 0 .8rem; padding-top: .75rem; font: italic .95rem/1.55 var(--font-quote); color: var(--ink-soft); }
+.city-listen {
+  display: block; margin: .65rem 0 0; padding: .55rem .8rem; min-height: 42px;
+  border: 1px solid var(--line); border-radius: 10px; font-size: .92rem;
+}
+.city-listen:hover:not(:disabled) { border-color: var(--ink); }
+.city-listen:focus-visible, .city-invites summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.city-listen:disabled { opacity: .45; cursor: default; }
+.city-invites { border-block: 1px solid var(--line); margin: 1rem 0; }
+.city-invites summary { cursor: pointer; padding: .7rem .1rem; font-size: .95rem; }
+.city-invites summary span { float: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.city-roster { border: 0; min-inline-size: 0; margin: .2rem 0 .8rem; }
+.city-roster legend { font-size: .85rem; color: var(--ink-soft); }
+.guest-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; max-height: 14rem; overflow-y: auto; padding: .15rem .2rem .65rem; }
+.guest-list label { display: flex; align-items: center; gap: .35rem; min-height: 44px; padding: .25rem; cursor: pointer; font-size: .85rem; line-height: 1.2; overflow-wrap: anywhere; }
+.guest-list label:has(:checked) { background: color-mix(in srgb, var(--accent-soft) 20%, transparent); border-radius: .35rem; }
+.guest-list label:has(:disabled) { opacity: .55; cursor: default; }
+.guest-list .avatar { flex: none; }
+.guest-list input { accent-color: var(--accent); }
+.guest-list small { display: block; margin-top: .15rem; color: var(--ink-soft); font-size: .7rem; }
+.city-purpose { display: block; margin-bottom: 1rem; font-size: .9rem; }
+.city-purpose textarea {
+  display: block; width: 100%; margin-top: .4rem; resize: vertical; border-radius: .6rem; padding: .6rem .7rem;
+  font: 1rem/1.6 var(--font-text); color: var(--ink); background: #fff8; border: 1px solid var(--line);
+}
+.city-purpose textarea:focus-visible { outline: 2px solid var(--accent); }
+.city-book { display: block; margin-bottom: .85rem; font-size: .9rem; }
+.city-book select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: .4rem;
+  padding: .42rem 1.9rem .42rem .55rem;
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1.2 5.5 5.6 10 1.2' fill='none' stroke='%236f6455' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .6rem center;
+  background-size: .62rem auto;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+/* the roster's own boxes were the browser's white squares beside a blue tick */
+.guest-list input[type='checkbox'],
+.at-roster input[type='checkbox'] { accent-color: var(--ink); }
+.city-book select:hover { border-color: var(--ink-soft); }
+.city-book select:focus,
+.city-book select:focus-visible {
+  outline: none;
+  border-color: var(--ink-soft);
+  background-color: #fffdf6;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.city-talk .city-thread { max-height: 26rem; max-height: min(26rem, 48dvh); }
+.city-talk .city-thread:empty { display: none; }
+.city-thread .turn-who { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; letter-spacing: normal; }
+.city-thread .turn.you .turn-who { justify-content: flex-end; }
+.city-thread .turn-who strong { color: var(--ink); }
+.city-retry { display: inline-block; margin: 0 0 .85rem; }
+.city-composer textarea { min-width: 0; }
+.city-composer button { flex-shrink: 0; }
+@media (max-width: 860px) {
+  .street { grid-template-columns: 1fr; gap: 1rem; }
+  .city-picker { gap: .3rem; }
+  .city-picker a, .city-picker button { padding: .35rem .65rem; }
+  .hot-tip { display: none; }
+}
+@media (max-width: 470px) {
+  .city-top { flex-wrap: wrap; gap: .65rem; }
+}
+
+/* ---------- the picker wall ---------- */
+/* Its own screen, over the room: no seats, no thread, no book. Sized to the
+   window so the whole cast fits without scrolling — nine across on a desk,
+   four on a phone. */
+/* The wall is a drawer pulled out of the room, not a page of its own: it sits
+   under the same header, so the place line still says which room you came from
+   and the way back is one row below it. */
+.pick {
+  --cols: 9; --rows: 3;
+  flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  padding: clamp(0.6rem, 1.6vw, 1.2rem) clamp(1rem, 3vw, 2.4rem) clamp(1rem, 2.6vw, 1.8rem);
+}
+.pick-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; }
+.pick-bar .back { margin: 0; }
+.pick-lede { font-family: var(--font-text); font-style: italic; color: var(--ink-soft); font-size: 0.95rem; }
+
+.pick-wall {
+  flex: 1; min-height: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
+  gap: 1.75rem 0.9rem; padding-top: 0.5rem;
+}
+.face {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * 0.9rem) / var(--cols));
+  min-width: 0; position: relative; z-index: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rx, 0deg));
+  transition: opacity 0.3s ease;
+}
+
+/* Faces, not a list. Standing on this wall you have not been introduced to
+   anyone yet, so the names stay down; one face singled out — hovered, focused,
+   or woken by a first tap — brings its name up, steps forward, and the rest of
+   the wall steps back a little. */
+.face .avatar {
+  width: min(100%, calc((100dvh - 10rem) / (var(--rows) * 1.5)));
+  height: auto;
+  transition: transform 0.32s cubic-bezier(.2,.7,.2,1);
+}
+/* The name hangs under the face, out of the grid: nothing reserves a slot for
+   it, so the wall stays an even field of circles and only the named face grows
+   a caption. */
+.face .fname {
+  position: absolute; top: 100%; left: -20%; right: -20%;
+  font-family: var(--font-name); font-size: clamp(0.62rem, 0.85vw, 0.82rem);
+  line-height: 1.3; letter-spacing: 0; margin-top: 0.3rem;
+  text-align: center; overflow-wrap: anywhere; pointer-events: none;
+  opacity: 0; transform: translateY(-3px);
+  transition: opacity 0.26s ease, transform 0.32s cubic-bezier(.2,.7,.2,1);
+}
+.face:is(:hover, :focus-visible, .is-awake) { z-index: 3; }
+.face:is(:hover, :focus-visible, .is-awake) .avatar { transform: translateY(-4px) scale(1.1); }
+.face:is(:hover, :focus-visible, .is-awake) .fname,
+.face[aria-pressed='true'] .fname { opacity: 1; transform: none; }
+.face[aria-pressed='true'] .fname { color: var(--accent); }
+.pick-wall:has(.face:is(:hover, :focus-visible, .is-awake))
+  .face:not(:is(:hover, :focus-visible, .is-awake)):not([aria-pressed='true']) { opacity: 0.55; }
+/* The years come with the name, on the same breath: two dates, quietly. */
+.fname .fyr {
+  display: block; margin-top: 0.1em;
+  font-family: var(--font-ui); font-size: 0.68em;
+  letter-spacing: 0.1em; color: var(--ink-soft);
+}
+
+
+/* A table seat: the number he or she took, before the name. */
+.seat-mark {
+  display: inline-block; margin-right: 0.3em;
+  width: 1.45em; height: 1.45em; line-height: 1.45em; border-radius: 50%;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--font-ui); font-size: 0.9em; font-weight: 400; text-align: center;
+  vertical-align: 0.05em;
+}
+.pick-foot {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 0.6rem 1rem; padding-top: 0.7rem; border-top: 1px solid var(--line);
+}
+.pick-chosen { font-family: var(--font-text); font-style: italic; color: var(--ink-soft); font-size: 0.9rem; }
+.pick-sit { padding: 0.45rem 1.15rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 0.9rem; }
+.pick-sit:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 62rem) { .pick { --cols: 6; --rows: 5; } }
+/* On a phone the wall is the whole screen, so the faces take the width they
+   can: four across, tighter rows, and a height cap that only bites on short
+   screens (an SE would otherwise push the last row under the fold). */
+@media (max-width: 42rem) {
+  .pick { --cols: 4; --rows: 7; }
+  .pick-wall { gap: 1rem 0.5rem; }
+  .face .avatar { width: min(100%, calc((100dvh - 9rem) / (var(--rows) * 1.28))); }
+  .pick-bar { gap: 0.25rem 0.7rem; }
+  .pick-lede { flex: 1 0 100%; font-size: 0.88rem; }
+  .face .fname { left: -30%; right: -30%; font-size: 0.7rem; }
+}
+
+/* Two links on one line above the room. */
+/* One row, one size, three moves: out, change who, change where. It reads like
+   the place line rather than like a toolbar, so a room still feels like a room. */
+.room-nav {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.55rem;
+  margin-bottom: 1.3rem; font-size: 0.88rem; color: var(--ink-soft);
+}
+.room-nav a:hover { color: var(--ink); }
+/* 换人 is a drawer, not a page: it looks like the rest of the row. */
+.room-nav .nav-pick {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; color: inherit;
+}
+.room-nav .nav-pick:hover { color: var(--ink); }
+/* No dots between the links: the gap does the separating. */
+.room-nav { gap: 0.15rem 1.1rem; }
+
+/* ---------- room one: a person ---------- */
+a.person { display: block; }
+/* The conversation column is fluid: it grows with the window (78vw) between a
+   readable floor and ceiling, and fills the width on phones. Centred, not left-pinned. */
+.person-room {
+  width: 100%;
+  max-width: clamp(46rem, 78vw, 72rem);
+  margin-inline: auto;
+  display: flex; flex-direction: column;
+  min-height: 0;
+  padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+}
+/* Chat fills the viewport: bar and person stay put, the thread scrolls, the
+   composer sits at the bottom. dvh keeps this correct with mobile browser chrome. */
+.shell:has(.person-room) { height: 100vh; height: 100dvh; }
+.person-head { display: flex; gap: 1.4rem; align-items: center; margin-bottom: 1.6rem; }
+.person-head h1 { margin: 0 0 0.15rem; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.person-head .avatar { flex: none; align-self: flex-start; }
+/* A room belongs to one person, so their portrait is lit by its own ground:
+   the plate colour sits behind the head as a halo and breathes, and a hairline
+   ring holds it — enough to set the portrait off the page without a box. */
+.head-face {
+  position: relative; flex: none; align-self: flex-start;
+  display: grid; place-items: center;
+}
+.head-face::before {
+  content: ''; position: absolute; inset: -16%; border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--face-ground) 74%, #c99257) 26%,
+    color-mix(in srgb, var(--face-ground) 46%, #d8b483) 52%,
+    transparent 72%);
+  filter: blur(6px);
+  animation: halo-breathe 7.5s ease-in-out infinite;
+}
+.head-face::after {
+  content: ''; position: absolute; inset: -7%; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--face-ground) 46%, #6a4529);
+  opacity: .55;
+  animation: halo-ring 7.5s ease-in-out infinite;
+}
+.head-face .avatar { position: relative; z-index: 1; }
+@keyframes halo-breathe {
+  0%, 100% { transform: scale(.94); opacity: .5; }
+  50% { transform: scale(1.06); opacity: .92; }
+}
+@keyframes halo-ring {
+  0%, 100% { transform: scale(.99); opacity: .3; }
+  50% { transform: scale(1.02); opacity: .58; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .head-face::before, .head-face::after { animation: none; }
+}
+.person-head .native { margin-top: 0.35rem; font-family: var(--font-text); color: var(--ink-soft); font-size: 0.95rem; }
+
+/* Room two's head: the room is the title, the guests are one quiet line under
+   it. Their faces are not up here — they are at the table, below. */
+/* Room two has no heading: the bar says which room it is, the table says the
+   rest. Only the first room, which is somebody's name, gets a title. */
+
+/* The table itself: a small round garden table in white iron — roses cut into
+   the top, a lace ring at the rim — and the guests along its far edge. The
+   table is pulled close and seen from above, so the top is an ellipse and the
+   roses are the whole picture; the desk behind it is gone. */
+.table-stage {
+  /* Capped by the window's height as well as the column: on a narrow, tall
+     window the plate grew to fill the width, and the talk under it was left a
+     sliver at the foot of the screen. */
+  position: relative; width: min(100%, 33rem, 54vh);
+  /* The plate is a square tilted back, so the part of it that is seen hangs
+     below the box that holds it: the padding pays for that overhang, and the
+     room's controls and the passage start under the table, never inside it. */
+  padding-bottom: 0.4rem; margin: 0 auto 0.2rem;
+  /* Only the part of the faces that rises above the rim needs room; the rest
+     hangs over the plate and is covered by it. */
+  padding-top: 1.7rem;
+}
+
+/* The plate is a circle tilted back on X: perspective does the ellipse, and it
+   does it unevenly — the far edge narrows, the near edge stays wide, and the
+   rim reads as a surface you could put a hand on. A flat scaleY() gives a paper
+   oval; this gives a table. */
+.table-top {
+  position: relative; width: 100%; aspect-ratio: 100 / 78;
+  /* the seats are measured against the table, not the window */
+  container-type: inline-size;
+}
+.table-top-table { position: absolute; inset: 0; }
+.table-canvas { display: block; width: 100%; height: 100%; }
+.table-plate {
+  position: absolute; left: 0; top: 50%;
+  width: 100%; height: 0; padding-bottom: 100%; margin-top: -50%;
+  transform: rotateX(57deg); transform-origin: 50% 50%;
+  border-radius: 50%; z-index: 2;
+  /* the iron, and what is under it: the holes are cut clean through, so the
+     dark of the shadow under the top shows in every gap between roses */
+  /* the top is drawn, not photographed: the iron and the shade under it are in
+     the svg, so this only carries the thickness and the shadow on the floor */
+  background: #e7d9bd;
+  box-shadow:
+    0 46px 34px -30px rgba(58, 40, 18, 0.6),
+    0 16px 22px -18px rgba(58, 40, 18, 0.45),
+    0 3px 0 -1px #f7f1e1,
+    0 5px 0 -3px rgba(120, 96, 66, 0.28);
+}
+.table-plate .table-face {
+  position: absolute; left: 0; top: 0; width: 100%; height: auto;
+  pointer-events: none; user-select: none;
+}
+/* light falls on the back of the top and leaves the near edge in shade, which
+   is the one cue that says the surface is round, not flat */
+.table-sheen {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    linear-gradient(180deg,
+      rgba(255, 253, 244, 0.42) 0%,
+      rgba(255, 253, 244, 0.06) 34%,
+      rgba(72, 50, 24, 0.05) 62%,
+      rgba(72, 50, 24, 0.22) 100%);
+  box-shadow:
+    inset 0 3px 10px rgba(255, 255, 255, 0.5),
+    inset 0 -8px 16px rgba(70, 48, 22, 0.22),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+/* the shadow the whole thing drops on the floor, under the legs */
+.table-top::after {
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: -3.1rem; height: 1.1rem;
+  border-radius: 50%; z-index: 0;
+  background: radial-gradient(ellipse at center, rgba(64, 46, 22, 0.3), rgba(64, 46, 22, 0) 70%);
+  filter: blur(5px);
+}
+
+/* Three legs, only the near ones: they start under the front of the top and
+   go down out of the frame. That short run of iron is what says the round
+   surface is a table standing on the floor and not a tray on the page. */
+.table-legs {
+  position: absolute; left: 0; right: 0; bottom: -1.9rem; height: 2.3rem;
+  z-index: 1; pointer-events: none;
+}
+.table-legs i {
+  position: absolute; top: 0; width: 0.32rem; height: 2.2rem;
+  border-radius: 0 0 0.18rem 0.18rem;
+  background: linear-gradient(180deg, #f6efdf 0%, #e2d5bb 52%, #c3b093 100%);
+  box-shadow: 0.07rem 0 0.22rem rgba(70, 48, 22, 0.3);
+  transform-origin: top center;
+}
+.table-legs i:nth-child(1) { left: 27%; transform: rotate(10deg); }
+.table-legs i:nth-child(2) { left: 50%; transform: rotate(-1deg) scaleY(0.82); }
+.table-legs i:nth-child(3) { left: 71%; transform: rotate(-11deg); }
+/* On the plate, not above it: the far rim of a circle tilted back sits about a
+   sixth of the way down the box, so the faces start there and are pulled up by
+   a little more than half their height. The plate is painted over their chins
+   (z-index 2 against 1), which is what makes them sit at the table instead of
+   hover behind it. */
+.table-sits {
+  /* 31.4cqw is the drawn far rim (y = 314 of the 1000-wide box); -82% of a face
+     puts its chin just behind the top instead of its nose. */
+  position: absolute; z-index: 1; top: 31.4cqw; left: 0; right: 0;
+  transform: translateY(-82%);
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: clamp(0.2rem, 1.1vw, 0.7rem);
+  /* the row stays on the thin part of the rim: past ~0.4 of the semi-axis the
+     edge is no longer a rim but the table's sloping shoulder, and faces there
+     are half swallowed by it */
+  padding: 0 12%;
+  /* The more chairs are taken, the tighter the faces pack along the far edge,
+     and no face is ever wider than a seventh of the table: on a phone the plate
+     is small, so fixed pixels made three heads wider than the tabletop they
+     were supposed to be sitting at. */
+  /* three caps, whichever is smallest: a face that stays a face on a desktop
+     (88px), a face that is never more than a fifth of the table, and a face that
+     lets n of them fit the 64% of the table the far edge actually gives (18% is
+     off each side). Without the third, six heads on a phone ran past the frame. */
+  --av: min(clamp(36px, calc(104px - var(--n, 3) * 8px), 88px), 20cqw, calc(58cqw / var(--n, 3)));
+}
+/* Each chair sits as low as the rim is at its own place on the ellipse (--drop
+   comes from the table, 0 in the middle, 1 at the edge of a full table). The
+   depth it moves is a share of the table's own half-height, so a small plate
+   moves its side chairs less than a big one. */
+.table-sit {
+  position: relative; display: block; border-radius: 50%;
+  transform: translateY(calc(var(--drop, 0) * var(--rim, 17.2) * 1cqw));
+}
+.table-sit .avatar {
+  width: var(--av); height: var(--av); border-radius: 50%;
+  box-shadow: 0 10px 18px -12px rgba(52, 36, 18, 0.6);
+  transition: transform 0.25s cubic-bezier(.2, .7, .2, 1);
+}
+.table-sit:hover .avatar, .table-sit:focus-visible .avatar { transform: translateY(-4px) scale(1.05); }
+.table-sit:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* The book keeps its own component; here it only has somewhere to lie. It sits
+   over the table, not inside it, so the shelf it opens is never clipped. */
+.desk-pen, .desk-cup { display: none; }
+.desk-book {
+  position: absolute; left: 50%; top: 26%; transform: translateX(-50%);
+  width: 40%; z-index: 3;
+}
+.desk-book .table-book { margin: 0; width: 100%; align-items: center; }
+.desk-book .table-book > button { width: 100%; }
+
+/* ---------- the book, lying open ----------
+   Two pages, a board standing a hair proud of them all round, the block of
+   leaves at the near edge, and the gutter sunk between the pages. The passage
+   is really set: small type, ragged right, a folio at the foot of the page.
+   It is tipped back a little so it lies on the table instead of standing on
+   it — and only a little, because the words still have to be words. */
+.openbook {
+  position: relative; display: flex; align-items: stretch;
+  perspective: 40rem;
+  width: 100%; aspect-ratio: 16 / 10.2; padding: 0; border: 0;
+  background: none; cursor: pointer; color: inherit;
+  transform: perspective(52rem) rotateX(26deg);
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(.2, .7, .2, 1);
+}
+.openbook:hover { transform: perspective(52rem) rotateX(22deg) translateY(-2px); }
+.openbook:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* the board: the cloth cover, showing as a dark edge round the paper */
+.ob-board {
+  position: absolute; inset: -2px -3px -4px; border-radius: 2px 2px 4px 4px;
+  background: var(--c, #8a6a52);
+  box-shadow:
+    0 22px 26px -16px rgba(44, 30, 14, 0.6),
+    0 6px 10px -6px rgba(44, 30, 14, 0.45);
+}
+.ob-page {
+  position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
+  padding: 0.34rem 0.42rem 0.6rem;
+  background: linear-gradient(180deg, #fbf5e6, #f2e8d4);
+}
+.ob-page.left {
+  border-radius: 2px 0 0 3px; padding-right: 0.45rem;
+  transform: rotateY(4deg); transform-origin: right center;
+}
+.ob-page.right {
+  border-radius: 0 2px 3px 0; padding-left: 0.5rem;
+  transform: rotateY(-4deg); transform-origin: left center;
+}
+/* the fore-edge shadow: the pages fall away at the outer margins */
+.ob-page.left { box-shadow: inset 0.5rem 0 0.5rem -0.6rem rgba(90, 62, 30, 0.5); }
+.ob-page.right { box-shadow: inset -0.5rem 0 0.5rem -0.6rem rgba(90, 62, 30, 0.5); }
+/* the crease of the gutter, darker on both sides of it */
+.ob-gutter {
+  flex: none; width: 0.5rem;
+  background:
+    linear-gradient(90deg,
+      rgba(84, 56, 26, 0.22),
+      rgba(249, 242, 226, 0.9) 40%,
+      rgba(255, 253, 246, 0.95) 50%,
+      rgba(249, 242, 226, 0.9) 60%,
+      rgba(84, 56, 26, 0.2));
+}
+/* the block of leaves at the near edge: paper, then the board under it */
+.ob-block {
+  position: absolute; left: 1.5%; right: 1.5%; bottom: -0.2rem; height: 0.22rem;
+  border-radius: 0 0 3px 3px;
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255, 253, 246, 0.95) 0 1px,
+      rgba(206, 192, 168, 0.95) 1px 2px);
+  box-shadow: 0 0.16rem 0.26rem -0.16rem rgba(44, 30, 14, 0.5);
+}
+.openbook.blank .ob-page { background: linear-gradient(180deg, #fdfaf0, #f5eedd); }
+.openbook.blank .ob-page::after { content: none; }
+.ob-plus {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 1rem; color: var(--ink-soft); opacity: 0.45;
+}
+/* the folio, at the foot of the right-hand page */
+.ob-folio {
+  position: absolute; left: 0; right: 0; bottom: 0.16rem;
+  text-align: center; font-size: 0.34rem; color: #9a8d76; text-indent: 0;
+}
+
+.desk-book .book-hint {
+  font-size: 0.6rem; white-space: nowrap; margin-top: 0.4rem;
+  padding: 0.06rem 0.4rem; border-radius: 2px;
+  background: #f9f3e3; color: var(--ink-soft); letter-spacing: 0.02em;
+  box-shadow: 0 1px 3px -1px rgba(60, 42, 20, 0.3);
+}
+.desk-book .book-swap { margin-left: 0.5rem; }
+
+/* Two objects on the table, both small: a pen put down, a coffee cup. Porcelain
+   on white iron still needs its own shadow, or it disappears. */
+.desk-pen {
+  position: absolute; left: 22%; top: 62%; width: 4.2rem; height: 3px;
+  background: linear-gradient(90deg, #34302a 0 18%, #4b453c 18% 100%);
+  border-radius: 2px; transform: rotate(-8deg);
+  box-shadow: 0 3px 4px -2px rgba(40, 26, 12, 0.5);
+}
+.desk-cup {
+  position: absolute; right: 19%; top: 55%;
+  width: 3.3rem; height: 2.4rem;
+  background: linear-gradient(180deg, #ffffff, #f0e9dc);
+  border-radius: 8px 8px 46% 46% / 8px 8px 34% 34%;
+  box-shadow:
+    0 7px 9px -6px rgba(40, 26, 12, 0.55),
+    inset 0 -3px 5px rgba(84, 60, 34, 0.18),
+    inset 0 1px 0 #fff;
+}
+.desk-cup::before {
+  content: ""; position: absolute; left: 50%; top: 0.16rem; transform: translateX(-50%);
+  width: 2.75rem; height: 1.25rem; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #d8c7a8 0 40%, #7d5232 78%, #5e3b21 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+.desk-cup::after {
+  content: ""; position: absolute; left: 50%; bottom: -0.22rem; transform: translateX(-50%);
+  width: 4rem; height: 0.5rem; border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff, #e8dfcd);
+  box-shadow: 0 4px 6px -4px rgba(40, 26, 12, 0.45);
+}
+
+.works { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.6rem; }
+.work {
+  padding: 0.4rem 0.95rem; border: 1px solid var(--line); border-radius: 99px;
+  font-family: var(--font-text); font-size: 0.98rem; background: color-mix(in srgb, var(--paper) 70%, white);
+  transition: border-color 0.2s, background 0.2s;
+}
+.work:hover { border-color: var(--ink); }
+.work[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.work:focus-visible, .composer button:focus-visible, .composer textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.thread {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 1rem;
+  margin-bottom: 1rem; padding-right: 0.3rem;
+}
+.topic-line { font-family: var(--font-text); font-style: italic; color: var(--ink-soft); font-size: 0.95rem; }
+
+/* The person's first line: a card at the mouth of the room, not a chat bubble.
+   The original stays a half-step larger than its translations; the source is
+   the only thing smaller than the room's body text. */
+.opening-card {
+  margin: 0.15rem 0 0.9rem; padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 2px solid var(--accent-soft);
+}
+.opening-line {
+  font-family: var(--font-quote); line-height: 1.5;
+  overflow-wrap: anywhere; text-wrap: pretty;
+}
+/* A quoted line is a serif in both editions, whatever the body is set in:
+   the Latin serif keeps French and English apostrophes from opening a gap. */
+.opening-line[lang='de'], .opening-line[lang='fr'], .opening-line[lang='ru'],
+.opening-line[lang='es'], .opening-line[lang='it'], .opening-line[lang='en'] {
+  font-family: var(--font-quote);
+}
+.opening-line.original { font-size: 1.08rem; color: var(--ink); }
+.opening-line.translation { margin-top: 0.22rem; font-size: 0.98rem; color: var(--ink-soft); }
+.opening-meta {
+  margin: 0.35rem 0 0; font-size: 0.66rem; letter-spacing: 0.04em;
+  color: var(--ink-soft); opacity: 0.75;
+}
+
+.opening-source {
+  margin-top: 0.55rem; font-size: 0.74rem; letter-spacing: 0.02em; color: var(--ink-soft);
+}
+.person-guide { margin-top: 0.45rem; }
+.person-guide summary {
+  font-size: 0.72rem; color: var(--ink-soft); cursor: pointer;
+  list-style: none; letter-spacing: 0.03em;
+}
+.person-guide summary::-webkit-details-marker { display: none; }
+/* The caret is drawn, never typed: one hairline chevron, a half turn when the
+   line is open. A glyph changes its weight and its seat on the baseline with
+   the font size, which is how ⌄, ▾ and + ended up as three different marks. */
+.person-guide summary::before,
+.turn-basis summary::before,
+.book-strip summary::before {
+  content: ''; display: inline-block;
+  width: 0.36em; height: 0.36em; margin-right: 0.5em; vertical-align: 0.16em;
+  border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
+  transform: rotate(45deg); transition: transform 0.2s ease;
+}
+.person-guide[open] summary::before,
+.turn-basis[open] summary::before,
+.book-strip[open] summary::before { transform: rotate(225deg); }
+.person-guide-kicker { opacity: 0.7; }
+.person-guide p {
+  margin: 0.35rem 0 0; max-width: 34rem;
+  font-size: 0.8rem; line-height: 1.6; color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.turn { max-width: 88%; }
+.turn.you { align-self: flex-end; text-align: right; }
+.turn-who { font-size: 0.75rem; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 0.2rem; }
+.turn-text {
+  font-family: var(--font-text); font-size: 1.08rem; line-height: 1.55; padding: 0.7rem 1rem;
+  border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--paper) 60%, white);
+  white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
+}
+.turn.you .turn-text { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.turn.them .turn-text { font-style: italic; color: var(--ink-soft); }
+.turn.writing { font-family: var(--font-text); font-style: italic; color: var(--ink-soft); font-size: 0.95rem; }
+
+/* Pinned by the flex layout above; no sticky needed now that the thread scrolls. */
+.composer { display: flex; gap: 0.6rem; align-items: flex-end; flex: none; }
+.composer textarea {
+  flex: 1; resize: none; padding: 0.6rem 0.15rem; font: inherit; font-family: var(--font-text); font-size: 1.05rem;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink);
+  /* The box grows with what is in it and stops at five lines, where it scrolls
+     inside: fixed at two lines it cut the third line in half at the window's
+     edge, which reads as a broken field rather than as a long question. */
+  field-sizing: content; max-height: 9rem; overflow-y: auto;
+}
+.composer textarea:focus { border-bottom-color: var(--ink); outline: none; }
+.composer button {
+  padding: 0.6rem 0.15rem; border-radius: 0; background: none; color: var(--ink);
+  border-bottom: 1px solid var(--ink); font-family: var(--font-text); font-size: 0.95rem;
+}
+.composer button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.composer button:disabled { opacity: 0.35; cursor: default; }
+
+/* Phones: tighter head and chips so the thread gets the room; text stays ≥16px
+   so iOS does not zoom the page when the input is focused. */
+@media (max-width: 640px) {
+  .person-head { gap: 0.9rem; margin-bottom: 1rem; }
+  .person-head .avatar { width: 64px; height: 64px; }
+  .table-face .avatar { width: 52px; height: 52px; }
+  .person-head .native { font-size: 0.85rem; }
+  .work { padding: 0.32rem 0.75rem; font-size: 0.9rem; }
+  .works { margin-bottom: 1rem; }
+  .turn { max-width: 94%; }
+  .turn-text { font-size: 1rem; padding: 0.6rem 0.85rem; }
+  .composer textarea { font-size: 1rem; }
+  .composer button { padding: 0.65rem 1rem; }
+}
+
+/* ---------- seats: who, which book, where ---------- */
+.seats { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 1.2rem; }
+.seat {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.32rem 0.85rem; border: 1px solid var(--line); border-radius: 99px;
+  font-size: 0.9rem; background: color-mix(in srgb, var(--paper) 70%, white);
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.seat:hover { border-color: var(--ink); }
+.seat[aria-expanded='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.seat .avatar { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+/* A drawn chevron, not a glyph: at this size ▾ sat on the baseline like a full
+   stop after the name. Same hairline and same 0.36em turn as the folds. */
+.seat .caret {
+  width: 0.36em; height: 0.36em; margin-left: 0.3rem; opacity: 0.65;
+  border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
+  transform: translateY(-0.12em) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.seat[aria-expanded='true'] .caret { transform: translateY(0.06em) rotate(225deg); }
+
+/* One chevron for the letter writer's own fold, so it turns like the others. */
+.chev { display: inline-block; width: 0.36em; height: 0.36em;
+  border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
+  transform: translateY(-0.12em) rotate(45deg); transition: transform 0.2s ease; }
+[aria-expanded='true'] > .chev { transform: translateY(0.06em) rotate(225deg); }
+/* The table's row of heads: faces only, and each one lifts when the pointer
+   passes over it — the same small motion the pins in the hall keep. */
+.seat-faces { padding-inline: 0.55rem; gap: 0.26rem; }
+.seat-faces .seat-face {
+  display: inline-flex; border-radius: 50%;
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.seat-faces .seat-face:hover { transform: translateY(-3px) rotate(-4deg); }
+.seat-faces .avatar { width: 26px; height: 26px; }
+.seat-faces .seat-empty { padding-inline: 0.2rem; }
+.seat-reset {
+  margin-left: auto; font-size: 0.8rem; color: var(--ink-soft);
+  text-decoration: underline; text-underline-offset: 0.2em;
+}
+.seat-reset:hover { color: var(--ink); }
+/* The bar and the list it opens are one block. The list hangs under the bar as a
+   layer: in the flow it pushed the table, the passage and the composer down by
+   its own height and pulled them back up again on close. */
+.seat-block { position: relative; width: 100%; max-width: 44rem; margin-inline: auto; }
+/* The list covers what is under it, so the page steps back while it is open:
+   half a heading peeking out from behind a card reads as a mistake, not as a
+   layer. A click anywhere else closes it. */
+.seat-veil {
+  position: fixed; inset: 0; z-index: 15;
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  backdrop-filter: blur(1.2px);
+}
+.seat-panel {
+  position: absolute; left: 0; right: 0; top: calc(100% - 0.9rem); z-index: 20;
+  display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; align-content: flex-start;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line); border-radius: 3px;
+  background: color-mix(in srgb, var(--paper) 92%, white);
+  box-shadow: 0 18px 32px -26px rgba(60, 42, 20, 0.6), 0 2px 8px -6px rgba(60, 42, 20, 0.4);
+  max-height: min(42dvh, 22rem); overflow-y: auto; overscroll-behavior: contain;
+}
+.seat-panel .works { margin: 0; }
+.seat-panel .note { width: 100%; font-size: 0.8rem; color: var(--ink-soft); }
+.person-pick {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.24rem 0.75rem 0.24rem 0.26rem;
+  border: 1px solid var(--line); border-radius: 99px;
+  font-size: 0.92rem; background: color-mix(in srgb, var(--paper) 70%, white);
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.person-pick:hover { border-color: var(--ink); }
+.person-pick .avatar { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+.person-pick[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.person-pick:focus-visible, .seat:focus-visible, .seat-reset:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---------- the book on the table ---------- */
+.table-book { display: flex; flex-direction: column; align-items: flex-start; margin: 0.2rem 0 1.2rem; }
+.table-book > .book-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+  background: none; border: 0; padding: 0; cursor: pointer; color: inherit;
+}
+.book-outline {
+  width: 7rem; height: 9.9rem; display: grid; place-items: center;
+  border: 1px dashed var(--line); border-radius: 3px 7px 7px 3px;
+  background: color-mix(in srgb, var(--paper) 55%, white);
+  color: var(--ink-soft); transition: border-color 0.2s, transform 0.2s;
+}
+.table-book > .book-empty:hover .book-outline { border-color: var(--ink); transform: translateY(-2px); }
+.book-plus { font-size: 1.05rem; opacity: 0.55; }
+
+/* The book on the table lies open: two pages, a gutter, the cloth board
+   showing at the bottom edge. The type on the pages is lines, not words — at
+   this size a sentence is unreadable ink, and the words live in the passage. */
+.spread {
+  position: relative; display: flex; align-items: stretch;
+  width: 13rem; height: 8.4rem;
+  background: #f7f1e0;
+  border-radius: 2px 2px 4px 4px;
+  box-shadow:
+    0 16px 22px -18px rgba(42, 38, 34, 0.55),
+    0 2px 0 -1px color-mix(in srgb, var(--ink) 16%, transparent),
+    inset 0 0 0 1px rgba(120, 90, 60, 0.12);
+  transform: perspective(46rem) rotateX(7deg);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+.table-book .book-on:hover .spread { transform: perspective(46rem) rotateX(3deg) translateY(-2px); }
+/* the board of the binding, a hair proud of the paper at the foot of the page */
+.spread-board {
+  position: absolute; inset: auto 0 -3px 0; height: 3px;
+  background: var(--c); border-radius: 0 0 3px 3px;
+  box-shadow: 0 2px 4px -3px rgba(40, 26, 14, 0.7);
+}
+.spread-page {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; gap: 0.32rem;
+  padding: 0.85rem 0.7rem 0.6rem;
+}
+.spread-page.left { background-image: linear-gradient(90deg, rgba(90, 60, 30, 0.10), rgba(90, 60, 30, 0) 26%); }
+.spread-page.right { background-image: linear-gradient(270deg, rgba(90, 60, 30, 0.10), rgba(90, 60, 30, 0) 26%); }
+/* the crease: a shadow either side of a lighter strip */
+.spread-gutter {
+  flex: none; width: 12px;
+  background:
+    linear-gradient(90deg,
+      rgba(52, 34, 18, 0.20) 0,
+      rgba(255, 255, 255, 0.55) 46%,
+      rgba(52, 34, 18, 0.18) 100%);
+  box-shadow: inset 0 0 6px rgba(60, 40, 22, 0.18);
+}
+/* a line of type, from a distance: the width varies like a ragged right edge */
+.spread-line {
+  height: 2px; flex: none; border-radius: 1px;
+  background: rgba(58, 44, 30, 0.38);
+}
+.spread-page.left .spread-line:nth-child(1),
+.spread-page.right .spread-line:nth-child(1) { margin-top: 0.15rem; }
+.spread.no-text { opacity: 0.86; }
+.spread.no-text .spread-line { background: rgba(58, 44, 30, 0.22); }
+
+/* A cover is a solid object: one colour, an inner rule, the title standing on
+   it. No photographic covers — the colour is the recognition. */
+.cover {
+  position: relative; width: 7rem; height: 9.9rem; padding: 1rem 0.8rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem;
+  border-radius: 3px 7px 7px 3px; color: #f7f0e1; text-align: center;
+  background-image:
+    repeating-linear-gradient(90deg,
+      rgba(255, 255, 255, 0.045) 0 1px,
+      rgba(0, 0, 0, 0.03) 1px 3px),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.12));
+  box-shadow: 0 14px 22px -16px rgba(42, 38, 34, 0.6), inset -3px 0 0 rgba(0, 0, 0, 0.16);
+}
+.cover-rule {
+  position: absolute; inset: 5px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, currentColor 42%, transparent); border-radius: 2px 5px 5px 2px;
+}
+.cover-title {
+  font-family: var(--font-name); font-size: 0.85rem; line-height: 1.32;
+  word-break: keep-all;   /* never break a Chinese title in the middle of a word */
+}
+.cover-title.long { font-size: 0.66rem; letter-spacing: 0.01em; }
+.cover-author { font-family: var(--font-text); font-size: 0.66rem; opacity: 0.82; }
+.cover.small { width: 4.4rem; height: 6.2rem; padding: 0.5rem 0.4rem; gap: 0.2rem; border-radius: 2px 5px 5px 2px; }
+.cover.small .cover-title { font-size: 0.6rem; line-height: 1.28; }
+.cover.small .cover-title.long { font-size: 0.46rem; }
+.cover.small .cover-author { font-size: 0.52rem; }
+
+.book-on .spread { animation: book-land 0.32s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+@keyframes book-land {
+  from { transform: translateY(-16px) scale(0.96); opacity: 0.5; }
+  to { transform: none; opacity: 1; }
+}
+.book-hint { font-family: var(--font-text); font-size: 0.78rem; color: var(--ink-soft); }
+.book-swap { margin-left: 0.5rem; font-size: 0.68rem; opacity: 0.7; border-bottom: 1px solid transparent; }
+.table-book .book-on:hover .book-swap { border-bottom-color: var(--line); }
+.book-note { font-family: var(--font-text); font-size: 0.74rem; color: var(--ink-soft); opacity: 0.8; }
+/* No passages uploaded: the cover is still on the shelf, just quieter. */
+.cover.no-text { opacity: 0.82; }
+.cover.no-text .cover-rule { border-style: dashed; }
+
+.shelf {
+  width: min(100%, 40rem); margin-top: 1rem; padding-top: 0.8rem;
+  border-top: 1px solid var(--line); animation: note-in 0.26s ease both;
+}
+.shelf-lede { font-family: var(--font-text); font-size: 0.8rem; color: var(--ink-soft); margin: 0 0 0.65rem; }
+.shelf-row {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(4.15rem, 1fr));
+  gap: 0.7rem; align-items: end; max-height: 13.4rem; overflow-y: auto;
+  padding: 0.1rem 0.4rem 0.2rem 0.1rem; scrollbar-width: thin;
+}
+.shelf-book { background: none; border: 0; padding: 0; cursor: pointer; transition: transform 0.2s; }
+.shelf-book:hover { transform: translateY(-4px); }
+.shelf-book[aria-pressed='true'] { outline: 1px solid var(--ink); outline-offset: 4px; }
+.shelf-none {
+  margin-top: 0.9rem;
+  padding: 0.42rem 0.9rem; border: 1px solid var(--line); border-radius: 99px;
+  font-size: 0.85rem; color: var(--ink-soft); background: none;
+}
+.shelf-none[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); }
+
+/* ---------- the study: a writer's own page ---------- */
+/* One person, one column. The quote and the three first-person lines are the
+   page; the composer at the bottom is a threshold, not a second thread. */
+.writer-page { max-width: 54rem; }
+.writer-page .person-head { align-items: flex-start; margin-bottom: 2rem; }
+.writer-head .avatar { width: 8rem; height: 8rem; }
+.writer-label {
+  font-family: var(--font-ui); font-size: 0.66rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-soft); opacity: 0.85;
+}
+.writer-page h1 { margin-top: 0.35rem; }
+.writer-quote .opening-card { margin: 0.5rem 0 0; }
+.writer-words { max-width: 40rem; margin-top: 2rem; }
+.writer-words p {
+  margin-top: 0.6rem; font-family: var(--font-text); font-size: 1.02rem;
+  line-height: 1.75; color: var(--ink); text-wrap: pretty;
+}
+.writer-words p em { font-style: italic; }
+.writer-shelf { margin-top: 1.7rem; }
+.writer-shelf ul {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: 0.45rem;
+  list-style: none; font-family: var(--font-text); font-size: 0.92rem; color: var(--ink-soft);
+}
+.writer-shelf li { white-space: nowrap; }
+.writer-shelf li time {
+  margin-left: 0.6em; font-size: 0.78em; letter-spacing: 0.08em;
+  font-style: normal; opacity: 0.62;
+}
+.writer-talk {
+  max-width: 40rem; margin-top: 2.2rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+.writer-threshold {
+  margin-top: 0.35rem; font-family: var(--font-text); font-style: italic;
+  font-size: 0.88rem; color: var(--ink-soft);
+}
+.writer-composer { margin-top: 0.8rem; }
+.writer-enter {
+  display: inline-block; margin-top: 0.8rem; font-size: 0.78rem;
+  color: var(--ink-soft); border-bottom: 1px solid var(--accent-soft);
+}
+.writer-enter:hover { color: var(--ink); }
+.study-link {
+  display: inline-block; margin-top: 0.55rem; font-size: 0.68rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+  border-bottom: 1px solid var(--accent-soft);
+}
+.study-link:hover { color: var(--ink); }
+
+/* A short window closes the study up: the quote, the three lines and the
+   composer are one page, so the composer has to stay on it without scrolling. */
+@media (max-height: 820px) {
+  .writer-page { padding-bottom: 1rem; }
+  .writer-page .person-head { margin-bottom: 1rem; }
+  .writer-words { margin-top: 1.1rem; }
+  .writer-shelf { margin-top: 1rem; }
+  .writer-talk { margin-top: 1.1rem; padding-top: .8rem; }
+  .writer-enter { margin-top: .5rem; }
+}
+
+@media (max-height: 740px) {
+  .writer-page .person-head { margin-bottom: .5rem; }
+  .writer-head .avatar { width: 5.5rem; height: 5.5rem; }
+  .writer-words { margin-top: .8rem; }
+  .writer-shelf { margin-top: .8rem; }
+  .writer-talk { margin-top: .8rem; padding-top: .6rem; }
+  .writer-enter { margin-top: .35rem; }
+}
+
+@media (max-width: 640px) {
+  .writer-page .person-head .avatar { width: 84px; height: 84px; }
+  .writer-page .person-head { gap: 0.9rem; margin-bottom: 1.2rem; }
+  .writer-words { margin-top: 1.4rem; }
+  .writer-words p { font-size: 1rem; }
+  .writer-talk { margin-top: 1.5rem; }
+} 
+
+/* ---- The generated half of a reply ------------------------------------
+   Section 6 of the plan: a generated line is 引申, and it must say so on
+   screen. The label is part of the turn, not a tooltip; the basis opens
+   underneath with the paragraphs it was reading. */
+.turn-who { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+.turn.them .turn-who .avatar { margin-right: 0.1rem; }
+.turn-reply { font-size: 0.7rem; color: var(--ink-soft); opacity: 0.8; }
+.turn-tag,
+.turn-check {
+  font-family: var(--font-ui); font-size: 0.62rem; letter-spacing: 0.12em;
+  text-transform: uppercase; line-height: 1;
+  padding: 0.22rem 0.4rem; border-radius: 3px;
+  border: 1px solid var(--accent-soft); color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.turn-tag.off { border-color: var(--line); color: var(--ink-soft); background: none; }
+.turn-check.kept { border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); color: var(--ink-soft); background: none; }
+.turn-check.dropped { border-style: dashed; color: var(--ink-soft); background: none; }
+
+.turn-basis { margin-top: 0.35rem; }
+.turn-basis summary {
+  font-family: var(--font-ui); font-size: 0.66rem; letter-spacing: 0.04em;
+  color: var(--ink-soft); cursor: pointer; list-style: none; display: inline-block;
+}
+.turn-basis summary::-webkit-details-marker { display: none; }
+.turn-basis[open] summary { color: var(--ink); }
+.basis-body { margin-top: 0.4rem; padding-left: 0.65rem; border-left: 1px solid var(--line); }
+.basis-note { font-size: 0.72rem; color: var(--ink-soft); font-family: var(--font-text); font-style: italic; }
+.basis-passage {
+  display: flex; gap: 0.5rem; margin: 0.3rem 0;
+  font-family: var(--font-quote); font-size: 0.86rem; line-height: 1.6; color: var(--ink-soft);
+}
+.basis-passage .basis-num {
+  flex: none; font-family: var(--font-ui); font-size: 0.62rem; color: var(--ink-soft);
+  opacity: 0.7; padding-top: 0.18rem; min-width: 1.1rem;
+}
+.turn-reason {
+  margin-top: 0.3rem; font-size: 0.7rem; line-height: 1.5;
+  color: var(--ink-soft); font-family: var(--font-text); font-style: italic;
+}
+
+/* One reply, taken out of the room on its own. It sits at half strength so it
+   can be found without being asked for, and comes forward when the turn is under
+   the cursor: keeping a line should feel like a decision, not a prompt. */
+.turn-keep {
+  display: inline-block; margin-top: 0.35rem;
+  font-family: var(--font-ui); font-size: 0.64rem; letter-spacing: 0.1em;
+  color: var(--ink-soft); text-decoration: none;
+  opacity: 0.45; transition: opacity 0.18s ease, color 0.18s ease;
+  border-bottom: 1px solid transparent;
+}
+.turn:hover .turn-keep, .turn-keep:focus-visible { opacity: 1; }
+.turn-keep:hover { color: var(--accent); border-bottom-color: var(--accent); }
+@media (hover: none) { .turn-keep { opacity: 0.7; } }
+
+/* The row under a line: copy, pass it on, keep it. It sits quiet until the
+   pointer comes near, the way the rest of the page behaves — a room should not
+   look like a toolbar. The quiet count on the right is the time it was said. */
+.turn-act {
+  display: flex; align-items: center; gap: 0.55rem;
+  margin-top: 0.45rem; opacity: 0.4;
+  transition: opacity 0.18s ease;
+}
+.turn:hover .turn-act, .turn-act:focus-within { opacity: 1; }
+@media (hover: none) { .turn-act { opacity: 0.75; } }
+.turn-act button, .turn-act-link {
+  display: grid; place-items: center; width: 1.55rem; height: 1.55rem;
+  padding: 0; border: 0; background: none; color: var(--ink-soft);
+  cursor: pointer; border-radius: 50%;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+.turn-act svg {
+  width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor;
+  stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round;
+}
+.turn-act button:hover, .turn-act-link:hover { color: var(--ink); background: color-mix(in srgb, var(--line) 40%, transparent); }
+.turn-act button:focus-visible, .turn-act-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Kept: the bookmark fills in and stays filled, the one mark that survives the
+   hover. */
+.turn-act button.on { color: var(--accent); opacity: 1; }
+.turn-act button.on svg path { fill: color-mix(in srgb, var(--accent) 22%, transparent); }
+.turn-act time {
+  margin-left: 0.15rem; font-family: var(--font-ui); font-size: 0.62rem;
+  letter-spacing: 0.08em; color: var(--ink-soft);
+}
+.turn.writing.text, .turn.writing.generate, .turn.writing.request { color: var(--accent); }
+
+/* The opening passage stays on the page after the talk starts: folded to a
+   single line, opened when the reader wants the line the room was built on. */
+.book-strip {
+  border-top: 1px dashed var(--line); padding: 0.35rem 0 0.2rem;
+  margin-bottom: 0.4rem;
+}
+.book-strip summary {
+  font-family: var(--font-ui); font-size: 0.68rem; letter-spacing: 0.05em;
+  color: var(--ink-soft); cursor: pointer; list-style: none;
+}
+.book-strip summary::-webkit-details-marker { display: none; }
+.book-strip[open] { margin-bottom: 0.9rem; }
+.book-strip[open] .opening-line { margin-top: 0.5rem; font-size: 0.98rem; }
+
+/* A lighter hand for the reader's own line: a ruled edge, not a black slab. */
+.turn.you .turn-text { background: color-mix(in srgb, var(--paper) 55%, white); color: var(--ink); border-color: var(--line); }
+
+/* The thread reads like a column on a page, not a stripe across the screen.
+   It keeps a floor of height: in a short window the room scrolls rather than
+   squeezing the conversation to nothing, which is what it used to do. */
+.thread { width: 100%; max-width: 44rem; margin-inline: auto; min-height: 11rem; flex: 1 1 auto; }
+/* Under the table the passage is a column the width of the table, not a page
+   running past it on both sides: type that starts wider than the table reads as
+   if it were tucked under the rim. */
+.person-room:has(.table-stage) .thread,
+.person-room:has(.table-stage) .composer { max-width: 33rem; }
+.person-room { overflow-y: auto; }
+.person-head, .composer { max-width: 44rem; margin-inline: auto; }
+/* The head is a block of the column, not a shrink-wrapped label: auto margins
+   on a flex item make it size to its content, which left the portrait floating
+   in the middle of the page while the thread below started at the left edge. */
+.person-head { width: 100%; }
+/* One column for the whole room: the head, the desk, the chips and the thread
+   all start on the same line, instead of the desk floating left under a
+   centred title. */
+/* Same trap as the head: a flex item with auto margins shrinks to its content
+   and floats to the middle, so the row of seats sat centred over a passage that
+   started at the left edge. */
+.person-room .seats { width: 100%; max-width: 44rem; margin-inline: auto; }
+.composer { width: 100%; }
+
+/* In Room One the book is one object on a table, not a spread laid across the
+   page. At full width it became a blank white wall taller than the window, and
+   the talk it was supposed to start sat below the fold. It is now the size of a
+   book you could pick up, standing in the middle of the column. */
+.person-room > .table-book {
+  width: min(100%, 24rem);
+  margin: 0.2rem auto 0.9rem;
+  align-items: center;
+}
+.person-room > .table-book .book-hint { text-align: center; }
+
+/* The first page is a look into the book, not the book itself: four lines, then
+   the book above is the way to the rest. Unclamped it ran to the foot of the
+   window, was cut mid-line by the thread's own edge, and read as a wall of type
+   rather than as a page someone had opened. */
+.person-room .book-opening .opening-line {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* One writer, one book, and nothing else standing in the room: below the table
+   the excerpt gives way to two lines, and the paragraph count goes. The book is
+   the page; what fills the room here is meant to be the silence before you ask.
+   The table keeps its full opening page — there the passage is the subject. */
+.person-room:not(:has(.table-stage)) .book-opening .opening-line { -webkit-line-clamp: 2; }
+.person-room:not(:has(.table-stage)) .book-opening .opening-meta { display: none; }
+
+.head-links { display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: baseline; }
+.stage-switch {
+  margin-left: auto; font-family: var(--font-ui); font-size: 0.72rem;
+  letter-spacing: 0.04em; color: var(--ink-soft); text-decoration: none;
+  border-bottom: 1px solid transparent; align-self: center;
+}
+.stage-switch:hover { color: var(--ink); border-bottom-color: var(--line); }
+
+/* ---- The person page: two layers --------------------------------------- */
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem; margin-top: 2rem; align-items: start; }
+.layer h2 {
+  font-family: var(--font-name); font-size: 1.15rem; font-weight: 400;
+  margin-bottom: 0.3rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line);
+}
+.layer-lede { font-size: 0.78rem; line-height: 1.6; color: var(--ink-soft); margin-bottom: 1rem; }
+.layer dl { display: grid; gap: 0.35rem 0.8rem; }
+.layer dt {
+  font-family: var(--font-ui); font-size: 0.66rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-soft); margin-top: 0.6rem;
+}
+.layer dd { font-family: var(--font-text); font-size: 0.88rem; line-height: 1.6; text-wrap: pretty; }
+.layer h3 { font-family: var(--font-name); font-weight: 400; font-size: 0.95rem; margin: 1.6rem 0 0.5rem; }
+.work-list { list-style: none; display: grid; gap: 0.2rem; }
+.work-list li { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-text); font-size: 0.86rem; }
+.work-year { color: var(--ink-soft); font-family: var(--font-text); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.layer-note { margin-top: 1rem; font-size: 0.7rem; line-height: 1.55; color: var(--ink-soft); font-style: italic; }
+.layer.living { border-left: 1px solid var(--line); padding-left: 2.2rem; }
+.layer-count { font-size: 0.72rem; color: var(--ink-soft); margin-bottom: 1rem; letter-spacing: 0.03em; }
+.memory-version { margin-bottom: 1.4rem; }
+.memory-head { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.memory-v { font-family: var(--font-ui); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--accent); }
+.memory-count { font-size: 0.68rem; color: var(--ink-soft); }
+.memory-head button {
+  margin-left: auto; font-size: 0.66rem; font-family: var(--font-ui);
+  background: none; border: 1px solid var(--line); border-radius: 99px;
+  padding: 0.2rem 0.6rem; color: var(--ink-soft); cursor: pointer;
+}
+.memory-head button:hover { border-color: var(--ink); color: var(--ink); }
+.memory-item {
+  font-family: var(--font-text); font-size: 0.86rem; line-height: 1.6;
+  padding: 0.5rem 0 0.5rem 0.8rem; border-left: 2px solid var(--paper-deep);
+  margin-bottom: 0.3rem; text-wrap: pretty;
+}
+.memory-item.dropped { border-left-style: dashed; color: var(--ink-soft); }
+.memory-reason { display: block; margin-top: 0.3rem; font-size: 0.7rem; color: var(--ink-soft); font-style: italic; }
+.memory-dropped { margin-top: 0.6rem; }
+.memory-dropped summary { font-size: 0.7rem; color: var(--ink-soft); cursor: pointer; }
+.stub.small { font-size: 0.8rem; }
+
+@media (max-width: 900px) {
+  .layers { grid-template-columns: 1fr; gap: 2.4rem; }
+  .layer.living { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1.4rem; }
+  .person-head { flex-direction: column; align-items: flex-start; }
+  /* On a narrow screen the room's head keeps the desk arrangement: portrait at
+     the left, name beside it. It used to become a centred column that shrank to
+     the width of the longest word, which read as a badge rather than a person. */
+  .person-room .person-head {
+    width: 100%; flex-direction: row; align-items: flex-start; gap: 0.95rem;
+  }
+  .person-room .person-head .avatar { width: 74px; height: 74px; }
+  .person-room .person-head h1 { font-size: clamp(1.75rem, 7.2vw, 2.1rem); }
+  .person-room .head-links { gap: 0.75rem; }
+  .person-room .study-link { font-size: 0.75rem; }
+  /* The desk of a phone room is not an object standing in the middle of a
+     spread: the invitation to put a book on it starts on the same line as
+     everything else. */
+  .person-room > .table-book { margin-inline: 0; align-items: flex-start; }
+  .person-room > .table-book .book-hint { text-align: left; }
+}
+
+.thread-trim { font-size: 0.68rem; color: var(--ink-soft); font-style: italic; text-align: center; }
+
+/* ---------- the book, as an object (Book3D) ---------- */
+/* On the table it lies closed and small: a board with the page block showing.
+   A specific selector, because book3d.css sets --w on `.b3` itself. */
+.b3.table-book-3d {
+  --w: 7.6rem;
+  --h: 10.6rem;
+  margin-top: 0.1rem;
+}
+.b3.table-book-3d .b3-cover-title { font-size: 0.76rem; letter-spacing: 0.18em; line-height: 1.5; }
+.b3.table-book-3d .b3-cover-title::after { width: 1.3rem; margin-top: 0.42rem; opacity: 0.34; }
+.b3.table-book-3d .b3-cover-author { font-size: 0.52rem; letter-spacing: 0.1em; opacity: 0.62; }
+.b3.table-book-3d .b3-cover-face.out { padding: 1rem 0.7rem; gap: 0.3rem; }
+.b3.table-book-3d .b3-blind { inset: 6px; border-color: rgba(255, 255, 255, 0.2); opacity: 0.5; }
+.b3.table-book-3d .b3-shadow { bottom: -0.9rem; height: 1.4rem; }
+.b3.table-book-3d .b3-block { transform: translate3d(3px, 2px, -5px); }
+
+.table-book .book-hint { margin: 0.75rem 0 0; }
+/* the swap control is a word, not a button: the room has no chrome */
+button.book-swap {
+  margin-left: 0.5rem; padding: 0; border: 0; background: none;
+  font-family: var(--font-text); font-size: 0.68rem; color: var(--ink-soft);
+  opacity: 0.75; cursor: pointer; border-bottom: 1px solid transparent;
+}
+button.book-swap:hover { border-bottom-color: var(--line); opacity: 1; }
+
+/* ---------- reading: the book, up close ---------- */
+/* A layer over the room, not a page: the table stays behind the scrim, so
+   closing the book puts you back in the same conversation. */
+.reading {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1.6rem; padding: 1.5rem;
+}
+.reading-scrim {
+  position: absolute; inset: 0; padding: 0; border: 0; cursor: default;
+  background: rgba(34, 27, 20, 0.52);
+  backdrop-filter: blur(3px) saturate(0.9);
+  animation: reading-in 0.24s ease both;
+}
+@keyframes reading-in { from { opacity: 0; } to { opacity: 1; } }
+
+.reading-stage {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  animation: reading-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes reading-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+/* An open book is two pages wide but keeps its hinge at the centre of `.b3`,
+   so half a page hangs off to the left. Nudge it back, or it sits off-centre. */
+/* Everything about the open book is measured from one number — the width of a
+   page — so the book can grow with the window and the type grow with the book.
+   A page is ~13 characters wide and ~9 lines deep at any size. */
+.reading-stage .b3 {
+  /* a spread wide enough to actually read a whole book in, not a postcard */
+  --w: clamp(10rem, 33vw, 20.5rem);
+  --h: calc(var(--w) * 1.39);
+}
+.reading-stage .b3.open { margin-left: calc(var(--w) / 2); }
+.reading-stage .b3-page {
+  font-size: calc(var(--w) / 13);
+  line-height: 1.9;
+  padding: calc(var(--w) / 13) calc(var(--w) / 14);
+  /* whole lines only: a page never ends with half a row of type. Eight lines
+     is what a page holds at every size, because the type is measured from the
+     page: ~11 glyphs wide, 8 rows deep, 76 characters a leaf. */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden;
+}
+.reading-stage .b3-half.right .b3-page { padding-left: calc(var(--w) / 11); }
+.reading-stage .b3-half.left .b3-page { padding-right: calc(var(--w) / 11); }
+.reading-stage .b3-title { font-size: calc(var(--w) / 12); }
+.reading-stage .b3-author { font-size: calc(var(--w) / 20); }
+.reading-stage .b3-cover-title { font-size: calc(var(--w) / 15); letter-spacing: 0.14em; }
+.reading-stage .b3-cover-author { font-size: calc(var(--w) / 24); letter-spacing: 0.1em; }
+
+
+.reading-bar {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-ui); font-size: 0.7rem; letter-spacing: 0.04em;
+  color: rgba(246, 238, 222, 0.72);
+}
+.reading-close {
+  padding: 0.28rem 0.75rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(246, 238, 222, 0.3);
+  background: rgba(246, 238, 222, 0.06);
+  color: rgba(246, 238, 222, 0.92);
+  font-family: inherit; font-size: inherit;
+}
+.reading-close:hover { background: rgba(246, 238, 222, 0.14); }
+.reading-count { letter-spacing: 0.12em; color: rgba(246, 238, 222, 0.9); }
+
+@media (max-width: 720px) {
+  .reading-scrim { backdrop-filter: none; }
+  .reading-hint { display: none; }
+}
+
+/* Titles with a text on file open directly from the bibliography. */
+.read-work { display: inline; text-align: left; font: inherit; white-space: normal; }
+.read-work > span { display: inline-block; width: .28em; height: .98em; border-radius: 1px; margin-right: .3em; vertical-align: -.06em; }
+.read-work small { margin-left: .4em; font: .75rem var(--font-ui); color: #953d26; white-space: nowrap; }
+.read-work:hover small { text-decoration: underline; }
+.writer-shelf li { white-space: normal; }
+.book-invite { padding: .7rem 1.3rem; background: #fbf6e8; border: 1px solid var(--line); border-radius: 2rem; font: .92rem var(--font-name); }
+.book-invite:hover { border-color: var(--ink); }
+.person-room > .table-book:has(.table-shelf) { width: 100%; }
+.person-room > .table-book > .openbook { width: min(15rem, 62vw); }
+.openbook { container-type: inline-size; }
+.ob-page.left { display: flex; flex-direction: column; justify-content: center; gap: 5%; }
+.ob-page b { font: 600 5.5cqw/1.5 var(--font-name); overflow-wrap: anywhere; }
+.ob-page i { font: 3.9cqw var(--font-text); color: var(--ink-soft); }
+.ob-page.right span { display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; text-align: justify; font: 3.65cqw/1.72 var(--font-quote); }
+.table-book .book-hint { margin-top: .4rem; font-size: .84rem; }
+.table-book .book-swap { font-size: .82rem; margin-left: 1rem; opacity: 1; }
+.table-book .book-hint button:hover { text-decoration: underline; }
+
+/* ---------- the empty table, finished --------------------------------------
+   An invitation is not a control pasted on the lace. The table with no book
+   shows the place a book would lie: two pages, a gutter, a dashed edge — the
+   same language as the empty slot at the end of the shelf — with the words set
+   under them at reading size, on one line. One thing to press, and it reads as
+   part of the table rather than a card floating over it. */
+.table-book .book-invite {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.42rem;
+  width: min(15rem, 60vw); aspect-ratio: 16 / 10.2;
+  padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--ink-soft); cursor: pointer;
+  font: 0.78rem/1.3 var(--font-ui); letter-spacing: 0.02em; white-space: nowrap;
+  transform: perspective(52rem) rotateX(26deg);
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+/* the leaf: two pages with a crease between them, no fill worth noticing */
+.table-book .book-invite::before {
+  content: ""; position: absolute; inset: 0; border-radius: 2px;
+  border: 1px dashed rgba(74, 54, 30, 0.24);
+  background:
+    linear-gradient(90deg,
+      rgba(255, 253, 246, 0.34) 0 49.2%,
+      rgba(86, 60, 30, 0.10) 49.6% 50.4%,
+      rgba(255, 253, 246, 0.34) 50.8% 100%);
+}
+.table-book .book-invite span {
+  font-size: 0.9rem; line-height: 1; opacity: 0.6;
+  transition: opacity 0.25s ease;
+}
+.table-book .book-invite:hover,
+.table-book .book-invite:focus-visible { color: var(--ink); transform: perspective(52rem) rotateX(22deg); }
+.table-book .book-invite:hover span { opacity: 1; }
+.table-book .book-invite:hover::before { border-color: rgba(74, 54, 30, 0.45); }
+
+/* The stage's own width is capped by the window's height where it is defined,
+   above; nothing here overrides it. */
+
+/* The lace is busy: an empty sheet on it has to be paper, not a tint. */
+.table-book .book-invite::before {
+  border-color: rgba(74, 54, 30, 0.34);
+  background:
+    linear-gradient(90deg,
+      rgba(252, 248, 238, 0.86) 0 49.2%,
+      rgba(86, 60, 30, 0.16) 49.6% 50.4%,
+      rgba(252, 248, 238, 0.86) 50.8% 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+.table-book .book-invite { color: var(--ink); font-size: 0.8rem; }
+.table-book .book-invite span { opacity: 0.55; font-size: 0.95rem; }
+
+/* The sheet is the paper; the words are written on it, not buried under it. */
+.table-book .book-invite { z-index: 0; }
+.table-book .book-invite::before {
+  z-index: -1;
+  border-color: rgba(74, 54, 30, 0.28);
+  background:
+    linear-gradient(90deg,
+      rgba(253, 249, 240, 0.72) 0 49.2%,
+      rgba(86, 60, 30, 0.14) 49.6% 50.4%,
+      rgba(253, 249, 240, 0.72) 50.8% 100%);
+}
+/* The two chips are one thought — who is here, on what — so they sit together
+   over the table instead of one of them hanging off the left of the column. */
+.person-room:has(.table-stage) .seats { max-width: 33rem; justify-content: center; }
+
+/* Paper lies on iron, so it is paper: warm, opaque enough to be a surface, and
+   lifted by its own edge rather than the table's. */
+.table-book .book-invite::before {
+  border-color: rgba(74, 54, 30, 0.30);
+  background:
+    linear-gradient(90deg,
+      rgba(251, 245, 233, 0.94) 0 49.2%,
+      rgba(86, 60, 30, 0.18) 49.6% 50.4%,
+      rgba(251, 245, 233, 0.94) 50.8% 100%);
+  box-shadow: 0 2px 7px rgba(60, 40, 20, 0.10);
+}
+.table-book .book-invite span { font-size: 1.05rem; opacity: 0.5; }
+.table-book .book-invite { gap: 0.5rem; }
+
+/* The mark that says "here, this is a place you can put something" — small, in
+   the ink's own colour, and never louder than the words under it. */
+.table-book .book-invite span { opacity: 0.75; color: var(--ink-soft); font-weight: 400; }
+.table-book .book-invite::before { border-radius: 3px; }
+
+/* The words go on the left page, not across the crease: a note written on one
+   page of an open book, which is what this is. */
+.table-book .book-invite { padding: 0 50% 0 0; }
+
+/* One light falls on the table, so it falls on the sheet too: a little brighter
+   at the far edge, a shade gathered at the two outer margins. */
+.table-book .book-invite::before {
+  background-color: rgba(251, 245, 233, 0.94);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(122, 92, 52, 0.07)),
+    linear-gradient(90deg,
+      rgba(122, 92, 52, 0.10) 0, rgba(122, 92, 52, 0) 7%,
+      rgba(122, 92, 52, 0) 93%, rgba(122, 92, 52, 0.10) 100%),
+    linear-gradient(90deg,
+      rgba(122, 92, 52, 0) 0 49.2%,
+      rgba(86, 60, 30, 0.20) 49.6% 50.4%,
+      rgba(122, 92, 52, 0) 50.8% 100%);
+}
+
+/* On a phone the sheet is 143px wide, so the left page is 71: the words have to
+   come down with the page or they run into the crease. */
+.table-book .book-invite { font-size: min(0.8rem, 3vw); }
+
+/* ---------- the table, plain ----------------------------------------------
+   One cream top, its thickness, two legs, one shadow. The table is the place
+   things happen, not a picture of its own: nothing on it but the book. */
+.table-flat { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; }
+/* the drawn table carries its own shadow, and its own legs */
+.table-top::after { content: none; }
+/* The book lies on the surface, well inside its edges: at 40% of the stage it
+   was taller than the visible depth of the table, so it ran off the front rim
+   and its caption hung in the air below the table. */
+.table-book, .desk-book { top: 33%; }
+
+/* The invite is a page of the book that isn't there yet: its words have to stay
+   inside the left page, so at narrow widths they wrap rather than run across
+   the crease. */
+.table-book .book-invite { white-space: normal; line-height: 1.32; text-wrap: balance; }
+
+/* Faces sit at the far edge of the drawn top (y=210 of 820), half of them behind
+   it; the book lies over the middle of the surface. */
+.table-sits { top: 26%; }
+.table-book, .desk-book { top: 36%; }
+/* The line under the book — read this, swap it — belongs under the table, not
+   across its front edge where it read as a label stuck on the furniture. */
+.desk-book .book-hint { margin-top: 1.9rem; }
+
+/* The empty page carries its words on the left leaf, centred, and nothing else:
+   a lone mark above them read as a stray cross rather than an invitation. */
+.table-book .book-invite { text-align: center; justify-content: center; gap: 0; }
+
+/* One line, on the left leaf, and actually in the middle of it: centring the
+   text across the crease put half of every word on each page, and a text node in
+   a column flex is only as wide as its own words, so it hung off the outer edge.
+   A row flex with the right half padded away is the simple truth of it. */
+.table-book .book-invite {
+  flex-direction: row;
+  padding: 0 50% 0 0;
+  justify-content: center;
+  align-items: center;
+  white-space: normal;
+}
+
+/* A second, quieter thread out of the hall: the record of what was said. */
+.hall-said {
+  display: inline-block; margin-top: clamp(0.3rem, 1.4vh, 1rem);
+  color: var(--ink-soft); font: .78rem var(--font-ui); letter-spacing: .02em;
+}
+.hall-said:hover { color: var(--ink); }
+
+/* ---------- room two: the table on the left, the talk on the right ---------- */
+/* Same reading as the third room: what is in the room stands on one side, and
+   the conversation keeps its own column with the transcript scrolling inside
+   it. One column under the table put the door and the composer below the fold. */
+.table-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(22rem, 33vw, 34rem);
+  gap: clamp(1.2rem, 2.6vw, 2.6rem);
+  align-items: stretch;
+  flex: 1 1 auto; min-height: 0;
+}
+/* The table holds its place while the transcript moves under it. */
+.table-side {
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  align-self: start; position: sticky; top: 0;
+  /* The shelf that takes the table's place is taller than a short window: it
+     scrolls inside its own column rather than running under the fold. */
+  max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+}
+/* The right column is the one fixed column of the room: the thread takes what
+   is left and scrolls there, the door and the composer stay at its foot. */
+.talk-side {
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+}
+.talk-side > .thread { flex: 1 1 auto; }
+.talk-side > .composer { flex: none; }
+
+@media (max-width: 900px) {
+  /* A phone has no second column: the table goes on top, the talk under it, and
+     the thread keeps its own scroll so the composer is still at the foot. */
+  .table-spread {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+  .table-side { position: static; }
+  .table-side .table-stage { width: min(100%, 21rem, 34vh); padding-top: 1.2rem; }
+  .talk-side .thread { min-height: 8rem; }
+}
+
+/* The table owns the left column, so the two chips that bracket it sit on the
+   table's own width rather than on the column's. */
+.table-side .seats { width: 100%; max-width: min(100%, 34rem); margin-inline: auto; }
+.table-side .table-stage { width: min(100%, 36rem, 58vh); }
+
+@media (max-width: 640px) {
+  .table-side .table-stage { width: min(100%, 19rem, 31vh); }
+}
+
+/* A phone's table is small enough that the open page is a texture, not a text:
+   the opening passage at that width overlapped itself, so the page stays blank
+   and the words stay in the thread where they can be read. */
+@media (max-width: 640px) {
+  .table-side .ob-page.right span { display: none; }
+}
+
+/* The talk runs from the top, the way room three's does: the transcript takes
+   what it needs up to a cap and scrolls there, then the door, then the field.
+   A transcript that grew to fill the column left a lake of paper between the
+   last line and the door, and pinned the door to the foot of the window. */
+.talk-side > .thread { flex: 0 1 auto; min-height: 7rem; max-height: min(26rem, 46dvh); }
+
+/* ---------- one room, one column -------------------------------------------
+   Between a phone and a really wide window there is no second column to be had:
+   984px gave the table 311px and the talk 352px, so the table — the thing the
+   room is — was the smaller of the two, and the composer hung under the right
+   half only. Under 1100px the room goes back to one 33rem column: table, the
+   two chips, the talk, the composer, all the same width, all the same edges. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .table-spread {
+    display: flex; flex-direction: column;
+    gap: 0.7rem;
+    width: min(100%, 33rem); margin-inline: auto;
+    flex: 1 1 auto; min-height: 0;
+  }
+  .table-side { position: static; align-self: stretch; }
+  .table-side .table-stage {
+    width: min(100%, 33rem, 52vh);
+    margin-inline: auto; padding-top: 1.4rem;
+  }
+  .table-side .seats { width: 100%; max-width: 100%; justify-content: center; }
+  .talk-side { width: 100%; min-height: 0; }
+  .talk-side > .thread,
+  .talk-side > .composer { width: 100%; max-width: 100%; }
+  .talk-side > .thread { min-height: 6rem; }
+}
+
+/* Truly wide: two columns again, but the table's side gets the room it needs and
+   the talk keeps a reading measure instead of stretching. */
+@media (min-width: 1101px) {
+  .table-spread { grid-template-columns: minmax(0, 1fr) clamp(20rem, 29vw, 30rem); }
+  .table-side .table-stage { width: min(100%, 40rem, 58vh); }
+  .table-side .seats { max-width: min(100%, 40rem); }
+  .talk-side > .thread,
+  .talk-side > .composer { max-width: 100%; }
+}
+
+/* The words on that sheet have to fit the left page at every size, so they are
+   measured against the sheet (container) rather than the window: 1cqw is one
+   percent of the book's slot, and a page is about half of it. */
+.desk-book { container-type: inline-size; }
+.table-book .book-invite { font-size: min(0.8rem, 7.2cqw); }
+
+/* Two things on the book were wrong at every size: the reading hint straddled the
+   table's front lip (a pill half on the tabletop, half off), and the passage on
+   the right page ran flush into the gutter and straight off the foot of the page.
+   The hint now hangs below the lip, clear of it; the passage gets a real margin
+   and one fewer line so the foot of the page can breathe. */
+.table-top { position: relative; }
+.desk-book .book-hint {
+  position: absolute; left: 50%; top: 74%; transform: translateX(-50%);
+  margin: 0; padding: 0; background: none; box-shadow: none;
+  letter-spacing: 0.04em; white-space: nowrap; color: var(--ink-soft);
+}
+.ob-page { padding: 0.55rem 0.42rem 0.5rem 0.46rem; }
+.ob-page.left { padding-right: 0.5rem; padding-left: 0.5rem; }
+.ob-page.right { padding-left: 0.62rem; padding-right: 0.46rem; }
+.ob-page.right span {
+  -webkit-line-clamp: 7; text-align: start; hyphens: none;
+}
+
+/* The book was sitting at the front lip with half the tabletop empty behind it,
+   and it read as a rectangle pasted on a converging plane: no foreshortening, no
+   margins. It moves to the middle of the surface (33% + 39.9% still lands on the
+   0.729 lip, so the hint keeps its anchor), and the camera comes close enough
+   that its far edge is visibly narrower than its near one. */
+.openbook {
+  transform: perspective(17rem) rotateX(38deg);
+  transform-origin: 50% 50%;
+}
+.openbook:hover { transform: perspective(17rem) rotateX(34deg) translateY(-2px); }
+
+/* Page margins have to scale with the book the way the type does: the padding was
+   in rem while the passage was in cqw, so on a small book the margin ate the page
+   and the last line ran into the foot. 1cqw = 1% of the open book. */
+.ob-page { padding: 6.5cqw 4cqw 6cqw 4.5cqw; }
+.ob-page.left { padding-left: 4.5cqw; padding-right: 4cqw; }
+.ob-page.right { padding-left: 5.5cqw; padding-right: 4.2cqw; }
+
+/* "读原文 · ¶ 1" and "换一本" are one line of small print: space them by one gap,
+   not by a stray margin on the second button. */
+.desk-book .book-hint { display: flex; align-items: baseline; gap: 0.6rem; }
+.desk-book .book-hint .book-swap { margin-left: 0; }
+/* The room is one column now (the spread wrapper is gone), but its blocks were
+   still on four different measures at 1440 — bar 206–1234, chips 368–1072, talk
+   456–984, table 488–952 — which reads as a funnel. One column, one measure:
+   everything sits on 33rem, and the table is centred inside it. */
+.person-room:has(.table-stage) .room-nav,
+.person-room:has(.table-stage) .seat-block { width: min(100%, 33rem); max-width: 33rem; margin-inline: auto; }
+
+/* The spine was translucent, so the jacket colour came through it: on 局外人 the
+   gutter read as a dark green bar instead of a crease in paper. Opaque paper,
+   a hair narrower. And the board now shows the same width all round instead of
+   only at the near edge, where it looked like a slab sliding out. */
+.ob-gutter {
+  width: 0.42rem;
+  background: linear-gradient(90deg,
+    #e6dbc3, #f7efdd 32%, #fffdf7 50%, #f7efdd 68%, #e4d8bf);
+}
+.ob-board { inset: -3px; }
+
+/* The two pages were tipped ±9° and, under the book's perspective, that left a
+   gap on each side of the spine wide enough for the jacket to show through it —
+   a teal band where the crease should be. At this size the tip adds nothing but
+   the gap, so the pages lie flat and meet the spine. */
+.ob-page.left, .ob-page.right { transform: none; }
+
+/* A page of a small book cannot hold seven lines: at 124px wide the passage ran
+   to the foot and stopped mid-line. The number of lines follows the book. */
+@container (max-width: 190px) { .ob-page.right span { -webkit-line-clamp: 5; } }
+@container (max-width: 140px) { .ob-page.right span { -webkit-line-clamp: 4; } }
+
+/* ---------- the table, round ----------
+   Taken from the reference the room was drawn from: a round table seen from a
+   chair at it. The top is an ellipse, its thickness shows under the near rim
+   only, the guests stand along the far arc with the top in front of their
+   chins, and the book lies small in the middle with surface on all four sides
+   of it. The trapezoid before this put a slab across the faces. */
+.table-stage {
+  width: min(100%, 38rem, 62vh);
+  padding-top: 1.2rem;
+  padding-bottom: 0;
+}
+.table-top { aspect-ratio: 100 / 78; }
+/* the drawn table carries its own shade now, not a CSS pool under the legs */
+.table-top::after { content: none; }
+.desk-book .book-hint {
+  top: calc(100% + 1.1rem); bottom: auto;
+  left: 50%; transform: translateX(-50%); white-space: nowrap;
+}
+
+/* On the round top the empty state's card was 30% wide with the words at 7px — a
+   stamp with microprint. The card is the one thing in the room before a book
+   arrives, so it keeps a size a card can carry, sits a little further back, and
+   its type stops shrinking below 0.72rem. */
+.desk-book:has(.book-invite) { top: 42%; width: 44%; }
+.table-book .book-invite { font-size: max(0.72rem, min(0.78rem, 6.8cqw)); }
+
+/* Two things on the table beside the book, the way the reference has a cup and
+   a pot around the middle: the surface was a bare cream field in front of the
+   faces, and one cup is enough to say people have been sitting here. */
+.desk-pen, .desk-cup { display: block; }
+.desk-pen, .desk-cup { z-index: 4; }
+.desk-pen { left: 13%; top: 64%; width: 2.5rem; opacity: 0.85; }
+.desk-cup { right: 13%; top: 58%; width: 1.9rem; height: 1.4rem; }
+.desk-cup::before { width: 1.55rem; height: 0.72rem; top: 0.1rem; }
+.desk-cup::after { width: 2.3rem; height: 0.3rem; bottom: -0.14rem; }
+
+/* ---------- the table, flat (the reference's own shape) ---------------------
+   Read against TableTop.tsx, which draws one 1000 x 780 box, so one cqw is ten
+   of its units and the numbers below are just its coordinates over ten:
+     far edge      330 -> 33cqw   (the row of faces hangs from this line)
+     far span      180..820       (the row keeps half a face inside each end)
+     near edge     600 -> 60cqw   (the book's slot runs 40cqw..60cqw)
+     apron bottom  672 -> 67.2cqw (the line under the book starts past this,
+                                   which is why the slot is 28.8cqw tall)
+   Change the drawing and these three numbers are what has to move with it. */
+/* -67%, not -80: the row is lifted by a share of its own height, and at 80 only
+   the smallest faces (six around a phone) still reached the wood — the rest
+   floated a finger's width above it. 67 leaves a fifth of every face behind the
+   top whatever its size. */
+.table-sits { top: 33cqw; transform: translateY(-67%); padding: 0 19cqw; }
+.desk-book,
+.desk-book:not(:has(.book-invite)),
+.desk-book:has(.book-invite) {
+  top: 35cqw; left: 50%; width: 37cqw; height: 23.6cqw;
+  transform: translateX(-50%);
+}
+/* the empty state's card is not the book that will land in the slot: a size up,
+   a little further back, so its foot still clears the near edge */
+.desk-book:has(.book-invite) { top: 36cqw; width: 40cqw; }
+/* the slot already ends at the apron's foot, so 100% is the lip of the wood and
+   a few pixels puts the line on the bare page below it */
+.desk-book .book-hint { top: 155%; bottom: auto; }
+.book-hint .book-back { opacity: 0.62; }
+.book-hint .book-back:hover { opacity: 1; }
+
+/* A line lifted from the book, waiting above the field with the reader's next
+   sentence. It is set as a quotation in the same serif the guests speak in, so
+   it reads as borrowed rather than as something the reader wrote. */
+.composer-quote {
+  display: flex; align-items: flex-start; gap: .6rem; margin-bottom: .5rem;
+  padding: .5rem .7rem; border-left: 2px solid var(--accent-soft);
+  background: color-mix(in srgb, var(--paper) 55%, white);
+  color: var(--ink-soft); font-family: var(--font-quote); font-size: .95rem; line-height: 1.5;
+}
+.composer-quote span { flex: 1; min-width: 0; }
+.composer-quote button { flex: none; color: var(--ink-soft); font-size: 1rem; line-height: 1; padding: 0 .1rem; }
+.composer-quote button:hover { color: var(--ink); }
+
+/* ---------- faces are never cut by the wood ----------
+   Read last, on purpose: every version of this table so far has sat the row of
+   heads 18–20% behind the far edge, which eats a chin at this size and — with
+   the top's own shadow falling there — makes it look as if the table is in
+   front of the people rather than under them. Two lines fix it whatever the
+   drawing above does: lift the circle so it clears the edge, and put the row
+   in a layer above the top so no shadow or future path can cover a mouth.
+   −92 rather than −96: at 96 the row was a hair off the wood and twelve faces
+   read as coins standing on end; four pixels on the edge reads as sitting. */
+.table-sits { z-index: 3; transform: translateY(-92%); }
+/* The far edge is a straight line only from x = 251 to 749 and then dives into
+   the rounded shoulders. The two end chairs are past that, over air, so they
+   drop a little — the row's own shallow arc, in two steps, no measuring. */
+.table-sit:first-child, .table-sit:last-child { margin-top: clamp(6px, 1.7cqw, 15px); }
+
+/* The invitation is lettering on the two pages, not a sentence that has to fit
+   them: one line at whatever the table's width allows, so a narrow window no
+   longer breaks 放一本书上来 across the crease. */
+.table-book .book-invite {
+  font-size: max(0.74rem, min(0.86rem, 3.4cqw));
+  line-height: 1.2; white-space: nowrap; text-wrap: nowrap;
+}
+.table-book .book-invite span { font-size: 1rem; }
+
+/* The cup and the pen go too: the table holds the book, and only the book. */
+.desk-pen, .desk-cup { display: none; }
+/* the invitation's line of lettering sits on the middle of the two pages */
+.table-book .book-invite { text-align: center; }
+.desk-book:has(.book-invite) { width: 36cqw; top: 37cqw; }
+.table-book .book-invite { display: grid; place-items: center; grid-auto-flow: row; }
+.table-book .book-invite { padding-inline: 0.55rem; }
+
+
+/* ---------- the book, made -------------------------------------------------
+   The open book is the one object this room is about, and it was drawn as a flat
+   card: a tan border around two pages the same colour as the border. What a real
+   open book shows at this size is the cloth board standing proud of the leaves,
+   the block of leaves at the near edge, the gutter sunk between the pages, and a
+   ribbon. Those four are what the eye reads as "a book" before a word does. */
+.openbook {
+  filter:
+    drop-shadow(0 2px 2px rgba(58, 40, 18, 0.16))
+    drop-shadow(0 10px 9px rgba(58, 40, 18, 0.18));
+}
+
+.ob-board {
+  inset: -2px -4px -7px;
+  border-radius: 3px 3px 5px 5px;
+  background-color: var(--c, #8a6a52);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.055) 1px 2.5px),
+    linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.1) 8%, rgba(0,0,0,.3));
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.22),
+    inset 0 -3px 0 rgba(0,0,0,.18),
+    0 18px 22px -14px rgba(44, 30, 14, .6),
+    0 3px 6px -4px rgba(44, 30, 14, .45);
+}
+
+/* paper, a shade off the wood, with the two bands where it turns away */
+.ob-page { background: linear-gradient(180deg, #fffdf7, #fdf7e9 46%, #f6ecd7); }
+.ob-page::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(120, 92, 52, .13), rgba(120, 92, 52, 0) 15%),
+    linear-gradient(0deg, rgba(120, 92, 52, .17), rgba(120, 92, 52, 0) 13%);
+}
+.openbook.blank .ob-page::after { content: ''; }
+/* the outer margins fall away into the board */
+.ob-page.left {
+  box-shadow:
+    inset .8rem 0 .6rem -.75rem rgba(70, 46, 20, .55),
+    inset -.55rem 0 .5rem -.45rem rgba(70, 46, 20, .38),
+    inset .55rem 0 .6rem -.5rem rgba(120, 92, 58, .28),
+    inset 0 .45rem .5rem -.42rem rgba(120, 92, 58, .22),
+    inset 0 0 0 1px rgba(160, 130, 90, .18);
+}
+.ob-page.right {
+  box-shadow:
+    inset -.8rem 0 .6rem -.75rem rgba(70, 46, 20, .55),
+    inset .55rem 0 .5rem -.45rem rgba(70, 46, 20, .38),
+    inset -.55rem 0 .6rem -.5rem rgba(120, 92, 58, .28),
+    inset 0 .45rem .5rem -.42rem rgba(120, 92, 58, .22),
+    inset 0 0 0 1px rgba(160, 130, 90, .18);
+}
+.ob-gutter {
+  width: .58rem;
+  margin: 0 -.2rem;
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(90deg,
+    rgba(255, 253, 246, 0) 0%,
+    rgba(120, 88, 48, .35) 38%,
+    rgba(58, 38, 16, .62) 50%,
+    rgba(120, 88, 48, .35) 62%,
+    rgba(255, 253, 246, 0) 100%);
+}
+
+/* the block of leaves: three thicknesses of paper under the pages */
+.ob-block {
+  left: 1%; right: 1%; bottom: -.32rem; height: .3rem; border-radius: 0 0 4px 4px;
+  background: repeating-linear-gradient(180deg, #f8f0dc 0 1px, #d3c3a2 1px 2.4px);
+  box-shadow: 0 .1rem .3rem -.14rem rgba(44, 30, 14, .5);
+}
+
+/* the ribbon, out of the gutter and over the near edge: thin, hanging past the
+   page block, its end cut in the V a ribbon is cut in */
+.ob-ribbon {
+  position: absolute; left: 50%; bottom: -.95rem; width: .34rem; height: 1.5rem;
+  transform: translateX(-50%) rotate(-3deg);
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 76%, #000));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  border-radius: 1px 1px 0 0;
+  box-shadow: 0 2px 5px -2px rgba(44, 30, 14, .55);
+}
+
+/* the leaves: a title page on the left, set passage on the right. The author
+   line was set wide enough to break "巴尔加斯·略萨" across two lines inside a
+   64% column — a name cut in half is the fastest way to make a book look fake,
+   so it gets the full measure and almost no tracking. */
+.ob-page.left { justify-content: center; gap: .34rem; text-align: center; }
+.ob-page.left b { font: 600 6.2cqw/1.4 var(--font-name); letter-spacing: .02em; }
+.ob-page.left i {
+  display: block; margin: 0 auto; width: 100%; padding-top: .55rem;
+  font: 3.4cqw/1.6 var(--font-text); letter-spacing: .05em; color: #6d5e48;
+  border-top: 1px solid rgba(120, 92, 52, .22);
+  white-space: nowrap;
+}
+/* a first line set in from the margin, the way a page of prose opens. Chrome
+   drops text-indent inside -webkit-box, so the indent is a spacer that takes up
+   the first line's room instead. */
+.ob-page.right span { font-size: 3.5cqw; line-height: 1.7; }
+.ob-page.right span::before { content: ''; display: inline-block; width: 1.2em; }
+
+/* the names under the table: one line, set small and wide, close enough to the
+   wood that it belongs to the table and not to the page */
+.table-who {
+  margin: .3rem 0 .6rem; text-align: center;
+  font: .74rem/1.7 var(--font-text); letter-spacing: .12em; color: var(--ink-soft);
+  opacity: .85;
+}
+@media (max-width: 40rem) { .table-who { font-size: .7rem; letter-spacing: .06em; } }
+
+/* ---------- the bookmark in the gutter -------------------------------------
+   The spread already draws a red ribbon falling out of the binding. It was
+   decoration; now it is the way back to everything said at these tables. The
+   whole face of the book is still one press (read), and the ribbon sits on top
+   of that press as its own small door. */
+.openbook { position: relative; }
+.openbook-hit {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: stretch;
+  padding: 0; border: 0; background: none; cursor: pointer; color: inherit;
+}
+.openbook-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.openbook-mark {
+  position: absolute; left: 43.5%; top: 74%; width: 14%; height: 28%;
+  z-index: 3; display: block; border-radius: 2px;
+  text-decoration: none;
+}
+.openbook-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Nothing drawn on the ribbon itself: the paper under it lifts a little and the
+   thread brightens, which is how a thing on a book says it can be pulled. */
+.openbook:has(.openbook-mark:hover) .leaf-art { filter: brightness(1.04); }
+.openbook-mark:hover ~ .leaf-art { filter: brightness(1.08) saturate(1.1); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* On a phone the rail keeps its type size but a finger is not a cursor: every
+   quiet link in the bar and every way back carries an invisible apron of
+   itself, drawn as a pseudo-element so nothing on the page moves. */
+@media (max-width: 42rem) {
+  .bar a, .bar button, a.back, .room-nav a, .room-nav button,
+  .said-back, .album-back, .stage-switch { position: relative; }
+  .bar a::after, .bar button::after, a.back::after, .room-nav a::after,
+  .room-nav button::after, .said-back::after, .album-back::after,
+  .stage-switch::after {
+    content: '';
+    position: absolute;
+    inset: -0.55rem -0.3rem;
+  }
+}
