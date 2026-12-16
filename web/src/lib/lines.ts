@@ -16,7 +16,7 @@ export type Sheet = {
   title: string;
   rows: Passage[];
 };
-export type Edition = { id: string; style: number; pages: Sheet[] };
+export type Edition = { id: string; style: number; pages: Sheet[]; sample?: true };
 
 const isId = (id: unknown): id is string => typeof id === 'string' && /^[a-z][a-z0-9-]{0,49}$/.test(id);
 const maxFragment = 32000;
@@ -42,6 +42,7 @@ export function parseEdition(search: string, hash: string): Edition | null {
       const data: Edition = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(
         Uint8Array.from(binary, c => c.charCodeAt(0))));
       if (!isId(data.id) || ![0,1,2].includes(data.style) || !Array.isArray(data.pages) || !data.pages.length) return null;
+      if (data.sample !== undefined && data.sample !== true) return null;
       for (const p of data.pages) {
         if (!['talk','entry','cover','back','index','bio'].includes(p.kind) || typeof p.title !== 'string'
             || !Array.isArray(p.rows) || (!p.rows.length && p.kind !== 'cover' && p.kind !== 'back')) return null;

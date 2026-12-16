@@ -17,10 +17,10 @@
 .print-exits { margin-top:1.25rem; font-size:.76rem; }
 .print-actions button, .print-pager button, .print-options button, .print-trim button { min-height:40px; }
 .print-actions button:hover, .print-exits a:hover, .print-pager button:hover, .print-options button:hover, .print-trim button:hover { color:var(--print); }
-.print-actions .print-copy, .print-dialog footer button, .print-trim button:last-child {
+.print-actions .print-primary, .print-dialog footer button, .print-trim button:last-child {
   color:#fffaf2; padding:.6rem 1.2rem; background:var(--print); border-radius:2px;
 }
-.print-actions .print-copy:hover { color:white; filter:brightness(1.14); }
+.print-actions .print-primary:hover { color:white; filter:brightness(1.14); }
 .print-pager { margin:-.6rem auto .9rem; font-size:.8rem; }
 .print-pager select { max-width:40vw; font:inherit; color:var(--print); background:none; border:0; }
 .print-dialog button:disabled, .print-reader button:disabled { opacity:.4; cursor:default; }
@@ -64,7 +64,7 @@ body:has(.print-dialog[open]) { overflow:hidden; }
 @media(max-width:520px) {
   .line-page { padding:.5rem .8rem 2rem; }
   .print-actions,.print-pager { font-size:.8rem; gap:.25rem .9rem; }
-  .print-actions .print-copy { padding:.5rem .8rem; }
+  .print-actions .print-primary { padding:.5rem .8rem; }
   .print-exits { font-size:.72rem; }
   .print-dialog>div { padding-inline:.8rem; }
 }

@@ -27,7 +27,7 @@ export function LinePage() {
     {!bare && <nav className="print-exits">
       {(edition.pages.length>1 || edition.pages[0].rows.length>1) && <ShareButton
         id={person.id} people={people} label={lang==='zh'?'从中摘选':'Select passages'}
-        sheets={()=>edition.pages}/>}
+        sheets={()=>edition.pages} sample={edition.sample}/>}
       <Link to={'/people/'+person.id}>{lang==='zh'?'翻开人物册':'Open the book'} ↗</Link>
       <Link to={'/one/'+person.id}>{t.lineTalk}</Link>
       <Link to="/">{t.backHall}</Link>
@@ -60,6 +60,10 @@ function Reader({ data, person, people, bare=false }: {
     ...data,style,pages:cut?[{...first,rows:[{...first.rows[0],text:cut}]}]:data.pages,
   }),[data,style,cut,first]);
   const href = useMemo(()=>editionHref(edition),[edition]);
+  // The downloaded sheet travels; a URL on this machine does not.
+  const localOrigin = import.meta.env.DEV || location.protocol !== 'https:' ||
+    /^(?:localhost|127(?:\.\d+){0,3}|\[::1\])$|\.(?:localhost|local)$/i.test(location.hostname);
+  const canCopy = !localOrigin && Boolean(href);
 
   useEffect(()=>{
     let live=true;
@@ -91,7 +95,7 @@ function Reader({ data, person, people, bare=false }: {
   }
   const [manual,setManual] = useState('');
   async function copy() {
-    if (!href) return;
+    if (!canCopy || !href) return;
     const url = new URL(href,location.origin).href;
     try { await navigator.clipboard.writeText(url); setMessage(t.lineCopied); }
     catch { setManual(url); }
@@ -115,11 +119,11 @@ function Reader({ data, person, people, bare=false }: {
     </nav>}
     {!bare && <>
       <div className="print-actions">
+        <button className="print-primary" disabled={!run||saving||editing} onClick={()=>save(false)}>{zh?'保存书页（PNG）':'Save page (PNG)'}</button>
+        <button disabled={!run||saving||editing} onClick={()=>save(true)}>{saving?'…':zh?(count>1?'保存整份（PDF）':'保存书页（PDF）'):(count>1?'Save all (PDF)':'Save page (PDF)')}</button>
         {original && <button onClick={()=>{setEditing(!editing);}}>{editing?(zh?'取消':'Cancel'):(zh?'摘选文字':'Excerpt')}</button>}
         {!board && !run?.proofs[page].board && <button onClick={()=>{retainPage.current=page;setStyle((style+1)%3);}}>{zh?'换个排版':'Restyle'}</button>}
-        <button disabled={!run||saving||editing} onClick={()=>save(false)}>{zh?count>1?'保存本页':'保存图片':'Save PNG'}</button>
-        {count>1 && <button disabled={saving||editing} onClick={()=>save(true)}>{saving?'…':zh?'整份 PDF':'Save PDF'}</button>}
-        {href && <button className="print-copy" disabled={!run||editing} onClick={copy}>{message===t.lineCopied?t.lineCopied:count>1?(zh?'复制整份链接':'Copy full link'):t.lineCopy}</button>}
+        {canCopy && <button className="print-copy" disabled={!run||editing} onClick={copy}>{message===t.lineCopied?t.lineCopied:count>1?(zh?'复制整份链接':'Copy full link'):t.lineCopy}</button>}
       </div>
       {editing && <div className="print-trim">
         <label>{zh?'划选要留下的文字':'Select the passage to keep'}
@@ -134,9 +138,11 @@ function Reader({ data, person, people, bare=false }: {
           canvas.current?.scrollIntoView({block:'center'});
         }}>{zh?'只印选段':'Print selection'}</button>
       </div>}
-      {manual && manual.endsWith(href??'!') && <input className="print-url" readOnly aria-label={t.lineCopy}
+      {canCopy && manual && manual.endsWith(href??'!') && <input className="print-url" readOnly aria-label={t.lineCopy}
         value={manual} onFocus={e=>e.target.select()} />}
-      {!href && <small>{zh?'篇幅较长，请下载文件分享。':'For this length, share the downloaded file.'}</small>}
+      {!canCopy && <small>{localOrigin
+        ? (zh ? '当前地址不能生成对外分享链接。保存书页后，把文件发给对方。' : 'A public link isn’t available here. To share, send the saved page.')
+        : (zh ? '篇幅较长，请下载文件分享。' : 'For this length, share the downloaded file.')}</small>}
       <span role="status">{message!==t.lineCopied && message}</span>
     </>}
   </section>;
@@ -157,8 +163,8 @@ export function ShareConversation({people,id}:{people:Person[]|null;id?:string})
 
 // Prepare the snapshot only on demand. Selection state never enters the link.
 export type Choice = Sheet & { current?: boolean };
-export function ShareButton({ id, sheets, people, book=false, label }: {
-  id:string; sheets:()=>Choice[]; people:Person[]|null; book?:boolean; label?:string;
+export function ShareButton({ id, sheets, people, book=false, label, sample }: {
+  id:string; sheets:()=>Choice[]; people:Person[]|null; book?:boolean; label?:string; sample?:true;
 }) {
   const { lang } = useLang();
   const [source,setSource] = useState<Choice[]>();
@@ -167,13 +173,13 @@ export function ShareButton({ id, sheets, people, book=false, label }: {
     <button type="button" className="share-open" onClick={()=>setSource(sheets())}>
       {label??(lang==='zh'?'分享':'Share')}
     </button>
-    {source && createPortal(<Picker source={source} id={id} people={people} book={book}
+    {source && createPortal(<Picker source={source} id={id} people={people} book={book} sample={sample}
       close={()=>setSource(undefined)}/>,document.body)}
   </>;
 }
 
-function Picker({ source,id,people,book,close }: {
-  source:Choice[]; id:string; people:Person[]; book:boolean; close:()=>void;
+function Picker({ source,id,people,book,close,sample }: {
+  source:Choice[]; id:string; people:Person[]; book:boolean; close:()=>void; sample?:true;
 }) {
   const { lang }=useLang();
   const zh=lang==='zh';
@@ -214,7 +220,7 @@ function Picker({ source,id,people,book,close }: {
           <h2>{zh?'想分享哪一段？':'What would you like to share?'}</h2>}
         <button aria-label={zh?'关闭':'Close'} onClick={close}>×</button>
       </header>
-      {preview?<Reader data={{id:editionId,pages,style:0}} people={people} person={person}/>:
+      {preview?<Reader data={{id:editionId,pages,style:0,sample}} people={people} person={person}/>:
         <>
           <nav className="print-options">
             {book && <button onClick={()=>select('here')}>{zh?'当前页':'Current page'}</button>}

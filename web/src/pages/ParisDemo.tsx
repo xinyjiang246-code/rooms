@@ -43,7 +43,7 @@ export function ParisDemo({ live }: { live: boolean }) {
   const { lang } = useLang();
   const words = LINES[lang];
   const paper = editionHref({
-    id: 'camus', style: 0,
+    id: 'camus', style: 0, sample: true,
     pages: [{
       kind: 'talk', title: words.label,
       rows: words.lines.map((text, i) => ({

@@ -254,13 +254,15 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
     loadImage('/jackets/'+person.id+'.jpg'),
     pages.some(p=>p.kind==='cover') ? loadImage(coverOf(person.id)) : null,
     ...[...new Set([serif,sans,face,roman,script,pen])].map(f=>document.fonts.load(font(20,f),
-      (f===serif?text+headings:f===sans?headings:'')+person.nameEn+person.nameZh+(NATIVE[person.id]?.name??'')+'Rooms 我模拟对谈人物册︐︒︖')),
+      (f===serif?text+headings:f===sans?headings:'')+person.nameEn+person.nameZh+(NATIVE[person.id]?.name??'')+'Rooms 我模拟对谈人物册预写示例︐︒︖')),
   ]);
   const first = pages[0], single = first.rows[0];
   const excerpt = pages.length===1 && first.kind==='talk' && first.rows.length===1 && single.speaker===person.id;
   const measure = document.createElement('canvas').getContext('2d')!;
   measure.font = font(17,serif);
-  const note = zh?'AI 模拟对谈':'AI conversation';
+  const note = edition.sample
+    ? (zh ? '预写示例 · 模拟对谈' : 'Scripted sample conversation')
+    : (zh ? 'AI 模拟对谈' : 'AI conversation');
   const proofs: Proof[] = [];
   if (excerpt && [...single.text].length<=72 && !single.text.includes('\n') &&
       measure.measureText(single.text).width <= 17*48 && wrap(measure,single.text,144).length<=11) {

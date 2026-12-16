@@ -34,3 +34,25 @@ test('oversized snapshots fall back to file export without cutting lines', () =>
   assert.equal(editionHref({id:'camus',style:0,pages:[{kind:'talk',title:'',rows:[{text}]}]}),null);
   assert.equal(open(lineHref({personId:'camus',room:'one',text})).pages[0].rows[0].text,text);
 });
+
+test('a sample label survives a share link and only selected text travels', () => {
+  const edition = {
+    id: 'camus', style: 0, sample: true,
+    pages: [{ kind: 'talk', title: '示例对谈 · 巴黎', rows: [
+      { speaker: 'camus', text: '下午的阳光原来落在哪一张桌子上？' },
+    ] }],
+  };
+  const url = new URL(editionHref(edition), 'https://rooms.example');
+  assert.equal(url.pathname, '/line');
+  assert.deepEqual(parseEdition(url.search, url.hash), edition);
+  assert.equal(url.search, '?skip=1');
+});
+
+test('an ordinary excerpt remains distinct from a sample', () => {
+  const edition = {
+    id: 'camus', style: 0,
+    pages: [{ kind: 'talk', title: '', rows: [{ speaker: 'camus', text: 'An ordinary excerpt.' }] }],
+  };
+  const url = new URL(editionHref(edition), 'https://rooms.example');
+  assert.equal(parseEdition(url.search, url.hash).sample, undefined);
+});
