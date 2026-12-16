@@ -1,3 +1,4 @@
+import { portraitSourceLens, portraitTableBoundary } from './portrait-turn.ts';
 import type { Persona } from './persona.ts';
 import type { MemoryNotes } from './living.ts';
 
@@ -110,10 +111,11 @@ function personaNotes(persona: Persona): string[] {
 
 export function buildTableSystem(
   guests: { person: PersonRow; persona: Persona }[], place: string, lang: Lang, mode: TableMode,
-  book?: BookRef, addressedTo?: string, memoryByGuest?: Record<string, MemoryNotes>,
+  book?: BookRef, addressedTo?: string, memoryByGuest?: Record<string, MemoryNotes>, readingAttention?: string,
 ): string {
   return [
     ...(book ? bookNotes(book, lang) : []),
+    ...(readingAttention ? [portraitTableBoundary(lang), '各在座者只可以使用自己名下的本人材料；仅在与眼前原文有关时使用。'] : []),
     `写发生在${place}的一小段虚构同席谈话。用${lang === 'zh' ? '中文' : 'English'}写。`,
     mode === 'listen'
       ? '读者在桌边听，没有新增发言。选一处在座人物之间还可以追问的细节，让他们继续彼此说话。记录空白时，由一人从场景或议题提出一个具体观察，另一人接住。只允许人物互相说话，或面向全桌。'
@@ -137,7 +139,8 @@ export function buildTableSystem(
     '',
     ...guests.flatMap(({ person: p, persona }) => [
       `${p.id} | ${p.name_zh}（${p.name_en}），知识截止 ${persona.cutoff ?? p.died} 年。`,
-      ...personaNotes(persona),
+      ...personaNotes(readingAttention ? { ...persona, details: [] } : persona),
+      ...(readingAttention ? [portraitSourceLens(p.id, lang, readingAttention, persona.cutoff ?? p.died ?? 0)].filter(Boolean) : []),
       ...memoryNotes(memoryByGuest?.[p.id], (who) => lang === 'zh' ? who : guests.find((g) => g.person.name_zh === who)?.person.name_en ?? who),
       ...(persona.narrator ? [`叙述者：${persona.narrator}`] : []),
       ...(DEATH_RULE.has(p.id) ? ['不主动提起他的死。读者问起时也不渲染。'] : []),

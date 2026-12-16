@@ -27,6 +27,7 @@ import { DrawRoom } from './pages/draw';
 import { LinePage } from './pages/line';
 import { WriterRoom } from './pages/writers';
 import { PersonPage } from './pages/people';
+import { PortraitPerspectives } from './pages/PortraitPerspectives';
 import { PeopleShelf } from './pages/shelf';
 import { SaidIndex, SaidSession } from './pages/said';
 import { PARIS_DEMO_HREF, ParisDemo } from './pages/ParisDemo';
@@ -71,6 +72,7 @@ function App() {
               <Route path="writers/:personId" element={<WriterRoom />} />
               <Route path="people" element={<PeopleShelf />} />
               <Route path="people/:personId" element={<PersonPage />} />
+              <Route path="people/:personId/perspectives" element={<PortraitPerspectives />} />
               <Route path="cast" element={<Navigate to="/one/pick" replace />} />
               <Route path="table" element={liveRoom(<TableRoom />)} />
               <Route path="table/reading-demo" element={<ReadingDemo />} />
