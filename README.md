@@ -49,11 +49,18 @@ MINIMAX_REGION=cn
 
 `MODEL_PROVIDER=placeholder` 时不调用任何模型，页面和离线占位回复照常可用。
 
+### 只读试玩
+
+门厅和「说过的话」里的「示例对谈 · 巴黎」可在不填写模型密钥时观看；这是预写场景，不记录为个人会话。通过书页可以保存 PNG／PDF。本机地址只适合本机访问，分享时发送下载的文件。
+
+设置 `ROOMS_PUBLIC_DEMO=1` 后启动（`NODE_ENV=production` 下也默认启用）。试玩用独立的内存数据库，只读预置资料，不会打开本机的 `rooms.db`，不允许实时对话、上传或写入记忆。要给别人试玩，用这个模式，不要把本机开发服务原样公开；实时多人聊天不是这个模式的能力。
+
 ### 其他脚本
 
 ```bash
 npm run build       # 构建 web
 npm run typecheck   # 检查 web 与 server 的类型
+node --test web/test/share.test.mjs server/test/public-demo.test.mjs
 ```
 
 ## 目录

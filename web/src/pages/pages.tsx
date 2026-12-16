@@ -18,7 +18,7 @@ const DEFAULT_CITY = 'paris';
 // The hall: one line of what this is, then three doors. The cast is a floor
 // below, not a strip across this page: each of the first two doors opens on the
 // wall where you choose who you sit with, and only then on the room itself.
-export function Home() {
+export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
   const { t, lang } = useLang();
   const { session } = useSession();
   const { data: people } = usePeople();
@@ -83,7 +83,9 @@ export function Home() {
         <Link to="/said" className="hall-said" onClick={() => play('paper')}>{t.said} <span aria-hidden="true">→</span></Link>
       </section>
 
-      <section className="rooms">
+      {publicDemo ? (
+        <p className="hall-note">{lang === 'zh' ? '公开试玩只展示预写示例，不开启或保存实时聊天。' : 'This public preview shows scripted scenes and does not run or save live chats.'}</p>
+      ) : <section className="rooms">
         <Link to="/one" className="room" onClick={() => play('chair')}>
           <div className="room-head">
             <div className="room-num">{t.room1.num}</div>
@@ -117,7 +119,7 @@ export function Home() {
           </div>
           <div className="room-art bleed"><CityArt id={city} /></div>
         </Link>
-      </section>
+      </section>}
     </main>
   );
 }

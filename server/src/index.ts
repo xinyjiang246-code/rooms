@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
-import { db } from './db.ts';
+import { db, publicDemo } from './db.ts';
 import { chat } from './chat/route.ts';
 import { loadPersona, PersonaError } from './chat/persona.ts';
 import { getProvider, ProviderError } from './chat/model.ts';
@@ -9,6 +9,15 @@ import type { CardKind } from './cards.ts';
 import { allPassages, countPassages, hasExcerpts, isExcerpt, readAt, removeExcerpts, writeExcerpts } from './books.ts';
 
 const app = new Hono();
+app.use('/api/*', async (c, next) => {
+  c.header('Cache-Control', 'no-store');
+  // The demo can read its seeded catalog, but it cannot run a live turn,
+  // write memory, or accept uploads, even if a model key is present.
+  if (publicDemo && c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+    return c.json({ layer: 'request', error: 'Public Rooms preview is read-only.' }, 403);
+  }
+  await next();
+});
 app.route('/api', chat);
 
 type PersonRow = {
@@ -39,7 +48,7 @@ const cardsFor = () => new Map(
 
 app.get('/api/health', (c) => {
   const n = (db.prepare('SELECT COUNT(*) AS n FROM person').get() as { n: number }).n;
-  return c.json({ ok: true, people: n, time: new Date().toISOString() });
+  return c.json({ ok: true, people: n, publicDemo, time: new Date().toISOString() });
 });
 
 // ?maxBatch=1 returns philosophers plus the first batch of writers.

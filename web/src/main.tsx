@@ -29,7 +29,9 @@ import { WriterRoom } from './pages/writers';
 import { PersonPage } from './pages/people';
 import { PeopleShelf } from './pages/shelf';
 import { SaidIndex, SaidSession } from './pages/said';
-import { ParisDemo } from './pages/ParisDemo';
+import { PARIS_DEMO_HREF, ParisDemo } from './pages/ParisDemo';
+import { useHealth } from './lib/hooks';
+import type { ReactElement } from 'react';
 
 // Every load comes in through the door, a reload too: the face and the line are
 // the first thing the site says, and three seconds of them is the price of
@@ -43,6 +45,12 @@ function App() {
     return params.has(SKIP);
   });
   const done = useCallback(() => setReady(true), []);
+  const { data: health, loading } = useHealth();
+  // Until the server confirms local mode, do not mount a live room or load
+  // the previous conversation from browser storage.
+  const local = health?.publicDemo === false;
+  const liveRoom = (room: ReactElement, redirect = PARIS_DEMO_HREF) => loading
+    ? null : local ? room : <Navigate to={redirect} replace />;
   // The hall's doors come in one after another once the entrance is over; the
   // flag lives on the body so the rooms can read it without a prop.
   useEffect(() => {
@@ -50,30 +58,30 @@ function App() {
   }, [ready]);
   return (
     <LangProvider>
-      <SessionProvider>
+      <SessionProvider key={local ? 'local' : 'preview'} persistent={local}>
         {!ready && <Loader onDone={done} />}
         <BrowserRouter>
           <Routes>
             <Route element={<Shell />}>
-              <Route index element={<Home />} />
-              <Route path="one" element={<OneRoom />} />
-              <Route path="one/pick" element={<PickWall />} />
-              <Route path="one/:personId" element={<PersonRoom />} />
+              <Route index element={<Home publicDemo={!local && !loading} />} />
+              <Route path="one" element={liveRoom(<OneRoom />)} />
+              <Route path="one/pick" element={liveRoom(<PickWall />)} />
+              <Route path="one/:personId" element={liveRoom(<PersonRoom />)} />
               <Route path="writers/:personId" element={<WriterRoom />} />
               <Route path="people" element={<PeopleShelf />} />
               <Route path="people/:personId" element={<PersonPage />} />
               <Route path="cast" element={<Navigate to="/one/pick" replace />} />
-              <Route path="table" element={<TableRoom />} />
-              <Route path="table/draw" element={<DrawRoom mode="table" />} />
-              <Route path="table/pick" element={<PickWall mode="table" />} />
-              <Route path="cities" element={<CityList />} />
-              <Route path="cities/draw" element={<DrawRoom mode="city" />} />
-              <Route path="cities/paris/demo" element={<ParisDemo live />} />
-              <Route path="cities/:cityId" element={<CityRoom />} />
-              <Route path="cities/:cityId/stage" element={<StageRoom />} />
+              <Route path="table" element={liveRoom(<TableRoom />)} />
+              <Route path="table/draw" element={liveRoom(<DrawRoom mode="table" />)} />
+              <Route path="table/pick" element={liveRoom(<PickWall mode="table" />)} />
+              <Route path="cities" element={liveRoom(<CityList />)} />
+              <Route path="cities/draw" element={liveRoom(<DrawRoom mode="city" />)} />
+              <Route path="cities/paris/demo" element={<ParisDemo live={local} />} />
+              <Route path="cities/:cityId" element={liveRoom(<CityRoom />)} />
+              <Route path="cities/:cityId/stage" element={liveRoom(<StageRoom />)} />
               <Route path="line" element={<LinePage />} />
-              <Route path="said" element={<SaidIndex />} />
-              <Route path="said/:sessionId" element={<SaidSession />} />
+              <Route path="said" element={loading ? null : <SaidIndex publicDemo={!local} />} />
+              <Route path="said/:sessionId" element={liveRoom(<SaidSession />, '/said')} />
               <Route path="*" element={<NoSuchRoom />} />
             </Route>
           </Routes>

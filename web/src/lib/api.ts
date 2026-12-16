@@ -276,6 +276,7 @@ export type SearchResults = {
 };
 
 export const api = {
+  health: () => get<{ publicDemo: boolean }>('/api/health'),
   people: (maxBatch = 2) => get<Person[]>(`/api/people?maxBatch=${maxBatch}`),
   works: (personId: string) => get<Work[]>(`/api/people/${encodeURIComponent(personId)}/works`),
   allWorks: () => get<Work[]>('/api/works'),

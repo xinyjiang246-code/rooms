@@ -20,6 +20,7 @@ function useFetch<T>(load: () => Promise<T>, deps: unknown[] = []): State<T> {
   return s;
 }
 
+export const useHealth = () => useFetch(() => api.health());
 export const usePeople = () => useFetch<Person[]>(() => api.people(2));
 export const useCities = () => useFetch<City[]>(() => api.cities());
 // An empty seat has no works to show; asking the API for one would 404.

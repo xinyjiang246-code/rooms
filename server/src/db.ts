@@ -7,9 +7,12 @@ import { CARDS } from './cards.ts';
 // Local-only for now. The tables follow section 8 of 对话间-方案.md so the
 // move to Postgres later is a driver swap, not a redesign.
 const dir = join(import.meta.dirname, '..', 'data');
-mkdirSync(dir, { recursive: true });
+// Production is always a curated preview until there are per-reader accounts.
+// It must never open an existing owner's SQLite database.
+export const publicDemo = process.env.NODE_ENV === 'production' || process.env.ROOMS_PUBLIC_DEMO === '1';
+if (!publicDemo) mkdirSync(dir, { recursive: true });
 
-export const db = new DatabaseSync(join(dir, 'rooms.db'));
+export const db = new DatabaseSync(publicDemo ? ':memory:' : join(dir, 'rooms.db'));
 db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
 
 db.exec(`
