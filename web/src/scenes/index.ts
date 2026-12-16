@@ -104,4 +104,100 @@ export const SCENES: Record<string, ReturnType<typeof street>> = {
     stand('lane', 55, 66, '巷心', 'Mid-lane'),
     stand('lantern', 82, 42, '灯笼下', 'Under the lantern'),
   ]),
+
+  "shanghai": street("shanghai", "晒衣服的弄堂", "The lane with the laundry", [
+    spot("laundry", 77, 34, "晾衣杆", "有哪件衣服，你每次把它晾起来，都会想起同一个夏天？",
+      "Laundry pole", "What piece of clothing takes you back to the same summer every time you hang it out?", "cloth"),
+    spot("gate", 32, 48, "石库门", "有哪扇门，你以前推门就进，现在却会先敲一下？",
+      "Shikumen gateway", "What door did you once push open without thinking, but would knock on now?", "wood"),
+    spot("stool", 63, 79, "竹凳", "门口那张小凳子，通常是谁坐？你小时候有偷偷坐过吗？",
+      "Bamboo stool", "Who usually took the little stool outside? Did you ever sneak a turn on it as a child?", "wood"),
+    spot("basin", 83, 79, "搪瓷盆", "家里有没有一件东西，邻居借来借去，后来没人记得是谁的？",
+      "Enamel basin", "What thing passed between neighbours until nobody remembered who owned it?", "ceramic"),
+  ], [
+    place(13, 83, 1.04, -1.5),
+    place(40, 81, 1, 1.1),
+    place(50, 70, 0.91, -1.3),
+    place(64, 58, 0.85, 1.5),
+    place(75, 93, 1.06, -1.5),
+    place(93, 71, 0.86, 1.4),
+  ], {
+    zhangailing: 0, luxun: 1, woolf: 2, benjamin: 3, kawabata: 4, austen: 5,
+  }, place(43, 93, 1, -2), [
+    stand("at-gate", 32, 51, "门洞里", "In the gateway"),
+    stand("under-laundry", 73, 40, "晾衣杆下", "Under the laundry"),
+    stand("at-threshold", 73, 75, "门槛旁", "By the threshold"),
+  ]),
+
+  "buenos-aires": street("buenos-aires", "巴勒莫的街角", "A Palermo street corner", [
+    spot("mate", 41, 83, "马黛茶杯", "轮到你递杯子了。你会递给刚到的人，还是一直没开口的那位？",
+      "Mate gourd", "It’s your turn to pass the mate. Who gets it: the newcomer, or the one who hasn’t spoken?", "ceramic"),
+    spot("book", 23, 90, "翻开的书", "如果只能给一条街留下一页，又不能写街名，你会写哪一幕？",
+      "Open book", "If you could leave one page about a street without naming it, what scene would you write?", "paper"),
+    spot("street-plate", 73, 25, "蓝搪瓷街牌", "你记得最牢的那个路口，街牌换了，你还会认得吗？",
+      "Blue street plaque", "Would you know the corner you remember best if someone changed the street sign?", "metal"),
+    spot("threshold", 88, 84, "花砖门槛", "有哪次走到别人家门口，你差一点没进去？后来是什么让你迈了过去？",
+      "Tiled doorstep", "When did you almost turn away at someone’s door? What got you over the threshold?", "ceramic"),
+  ], [
+    place(14, 71, 0.98, -1.6),
+    place(33, 66, 0.96, 1.5),
+    place(55, 78, 0.95, -1.3),
+    place(70, 65, 0.86, 1.6),
+    place(80, 91, 1.01, -1.5),
+    place(94, 73, 0.9, 1.1),
+  ], {
+    borges: 0, marquez: 1, calvino: 2, poe: 3, woolf: 4, camus: 5,
+  }, place(51, 93, 1, -2), [
+    stand("at-table", 30, 80, "桌前", "By the table"),
+    stand("at-corner", 62, 43, "街角", "On the corner"),
+    stand("at-door", 84, 67, "门前", "At the door"),
+  ]),
+
+  "new-york": street("new-york", "散场后的电影院", "The cinema after the show", [
+    spot("marquee", 34, 38, "电影灯牌", "有哪场电影你早就忘了情节，却记得散场以后是跟谁一起走的？",
+      "Cinema marquee", "What film have you forgotten the plot of, even though you remember who walked home with you afterward?", "metal"),
+    spot("newspaper", 15, 85, "一叠晚报", "有没有哪条小新闻，让你突然觉得自己熟悉的这座城已经变了？",
+      "Stack of evening papers", "Has a small item in the paper ever made you realise a city you knew had changed?", "paper"),
+    spot("coffee", 36.6, 85, "外带咖啡", "你上一次捧着还烫的咖啡走得很慢，是哪一天？",
+      "Takeaway coffee", "When did you last walk slowly while your coffee was still too hot to drink?", "paper"),
+    spot("cab", 77.5, 56.5, "黄色出租车", "如果拦下这辆车，你会先说一个地址，还是先说自己想离开哪里？",
+      "Yellow cab", "If you hailed this cab, would you give an address first, or say what you wanted to get away from?", "metal"),
+  ], [
+    place(15, 71, 0.92, -1.5),
+    place(27, 73, 0.94, 1.3),
+    place(48, 91, 1.06, -1.5),
+    place(59, 79, 0.94, 1.2),
+    place(74, 85, 0.96, -1.8),
+    place(89, 71, 0.88, 1.7),
+  ], {
+    sontag: 0, arendt: 1, hemingway: 2, benjamin: 3, woolf: 4, camus: 5,
+  }, place(61, 94, 1, -2), [
+    stand("at-kiosk", 22, 70, "报摊旁", "By the newsstand"),
+    stand("at-cinema", 35, 56, "灯牌下", "Under the marquee"),
+    stand("at-curb", 78, 75, "街沿上", "At the curb"),
+  ]),
+
+  "prague": street("prague", "冬夜的电车站", "The tram stop on a winter night", [
+    spot("tram", 78, 64, "红白电车", "哪条路你坐过太多次，后来有一天却突然不认得窗外？",
+      "Red-and-cream tram", "What route did you ride so often that one day you were surprised not to recognise the view?", "metal"),
+    spot("lamp", 26.5, 18, "站灯", "你在哪一盏灯下面等过一个人，后来经过那里还会抬头看？",
+      "Tram stop lamp", "Is there a lamp where you once waited for someone, and still look up whenever you pass?", "metal"),
+    spot("timetable", 25, 61.5, "时刻表", "你哪一次看着时刻表，突然决定不赶下一班了？",
+      "Timetable", "When did you look at a timetable and decide you didn’t have to catch the next one?", "paper"),
+    spot("rails", 59, 87, "弯进街里的铁轨", "你有没有跟着一条很熟的路走，走到一半才决定改个方向？",
+      "Bend in the tracks", "Have you started down a familiar route and changed your mind halfway there?", "metal"),
+  ], [
+    place(14, 84, 0.98, -1.6),
+    place(26, 76, 0.94, 1.4),
+    place(40, 84, 1, -1.3),
+    place(50, 70, 0.88, 1.2),
+    place(67, 75, 0.93, -1.5),
+    place(90, 87, 0.96, 1.5),
+  ], {
+    kafka: 0, benjamin: 1, dostoevsky: 2, camus: 3, nietzsche: 4, calvino: 5,
+  }, place(44, 94, 1, -2), [
+    stand("under-lamp", 25, 53, "站灯下", "Under the lamp"),
+    stand("at-timetable", 44, 66, "站牌边", "Beside the stop"),
+    stand("at-bend", 76, 70, "转弯处", "At the bend"),
+  ]),
 };

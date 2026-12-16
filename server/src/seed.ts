@@ -58,11 +58,15 @@ export const PEOPLE: Person[] = [
   p('zhangailing', '张爱玲', 'Eileen Chang', 1920, 1995, 'cn', 'writer', 2),
 ];
 
-// One person per country for now. A person does not have to have lived in the city.
+// The person on the city door is a suggested guest, not an automatically assigned seat.
 export const CITIES: City[] = [
   { id: 'paris', nameZh: '巴黎', nameEn: 'Paris', country: 'fr', personId: 'camus' },
   { id: 'beijing', nameZh: '北京', nameEn: 'Beijing', country: 'cn', personId: 'luxun' },
   { id: 'tokyo', nameZh: '东京', nameEn: 'Tokyo', country: 'jp', personId: 'kawabata' },
+  { id: 'shanghai', nameZh: "上海", nameEn: "Shanghai", country: 'cn', personId: 'zhangailing' },
+  { id: 'buenos-aires', nameZh: "布宜诺斯艾利斯", nameEn: "Buenos Aires", country: 'ar', personId: 'borges' },
+  { id: 'new-york', nameZh: "纽约", nameEn: "New York", country: 'us', personId: 'sontag' },
+  { id: 'prague', nameZh: "布拉格", nameEn: "Prague", country: 'cz', personId: 'kafka' },
 ];
 
 // Works carry the year of first publication. That year is the era filter of

@@ -4,6 +4,7 @@ export const COUNTRY: Record<string, { zh: string; en: string }> = {
   ar: { zh: '阿根廷', en: 'Argentina' },
   cn: { zh: '中国', en: 'China' },
   co: { zh: '哥伦比亚', en: 'Colombia' },
+  cz: { zh: '捷克', en: 'Czechia' },
   de: { zh: '德国', en: 'Germany' },
   fr: { zh: '法国', en: 'France' },
   gb: { zh: '英国', en: 'Britain' },

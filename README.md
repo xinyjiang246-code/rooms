@@ -8,7 +8,7 @@
 
 - **第一间 · 一对一** — 只请一个人，一人一句，慢慢谈下去；从 TA 的开篇、书房和人物卡开始。
 - **第二间 · 一桌客** — 一张桌，最多六个人。桌上有台灯、咖啡、书、笔记本和面包；可以抽一桌，也可以自己选座。桌上摊着一本书，从这一页读起。
-- **第三间 · 城市** — 巴黎的街角咖啡馆、北京的冬日胡同口、东京雨停后的小巷。点亮街景里的一个物件，从它聊起；可以“站起来看”舞台版，也可以坐到明信片那桌听他们说话、接一句。
+- **第三间 · 城市** — 巴黎街角、北京胡同、东京雨巷、上海弄堂、布宜诺斯艾利斯的巴勒莫、纽约散场后的电影院、布拉格冬夜的电车站。点亮街景里的一个物件，从它聊起；可以“站起来看”舞台版，也可以坐到明信片那桌听他们说话、接一句。
 
 另外还有：
 
@@ -79,4 +79,4 @@ docs/              人物设定、城市设定等文档
 
 ## English
 
-**Rooms** is a bilingual (Chinese / English) reading-and-talking site: sit at a table with 27 writers and philosophers and talk to them one line at a time. Room one is a one-to-one conversation; room two is a table of up to six guests with a book, a lamp, a cup of coffee and a notebook on it; room three is a city street (Paris, Beijing, Tokyo) where you talk with whoever is sitting at the table. Everything said is kept in "What was said" and can be searched, revisited and shared as a printed page. Built with React 19 + Vite and Hono + `node:sqlite`; run `npm install && npm run dev`, put your model key in `server/.env` to enable real replies.
+**Rooms** is a bilingual (Chinese / English) reading-and-talking site: sit at a table with 27 writers and philosophers and talk to them one line at a time. Room one is a one-to-one conversation; room two is a table of up to six guests with a book, a lamp, a cup of coffee and a notebook on it; room three is a city street (Paris, Beijing, Tokyo, Shanghai, Buenos Aires, New York, or Prague) where you talk with whoever is sitting at the table. Everything said is kept in "What was said" and can be searched, revisited and shared as a printed page. Built with React 19 + Vite and Hono + `node:sqlite`; run `npm install && npm run dev`, put your model key in `server/.env` to enable real replies.

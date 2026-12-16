@@ -15,6 +15,7 @@ import {
   isSwapped,
   markSwapped,
   newDrawSeed,
+  newCityDrawSeed,
 } from '../lib/draw';
 
 // Copy lives here rather than in the main dictionary because it is the voice of
@@ -210,7 +211,7 @@ export function CityDraw() {
 
   function draw() {
     play('paper');
-    write(newDrawSeed());
+    write(newCityDrawSeed());
   }
 
   function again() {

@@ -230,10 +230,65 @@ export const CITY_CARDS: CityCard[] = [
       en: 'This city is not especially gentle to anyone.',
     },
   },
+  {
+    id: 'shanghai',
+    weather: { zh: "太阳往弄堂里斜了一截，湿衣服还在滴水。", en: "The sun cuts across the lane; the washing is still dripping." },
+    stops: [
+      { id: 'laundry', zh: "晾衣杆", en: "Laundry pole" },
+      { id: 'gate', zh: "石库门", en: "Shikumen gateway" },
+      { id: 'basin', zh: "搪瓷盆", en: "Enamel basin" },
+    ],
+    firstStop: 'laundry',
+    note: { zh: "一张凳子搬到门外，就有了邻居。", en: "Move a stool outside the door and you have neighbours." },
+  },
+  {
+    id: 'buenos-aires',
+    weather: { zh: "太阳已经拐过街角，石板还留着热气。", en: "The sun has gone round the corner; the stones are still warm." },
+    stops: [
+      { id: 'mate', zh: "马黛茶杯", en: "Mate gourd" },
+      { id: 'book', zh: "翻开的书", en: "Open book" },
+      { id: 'street-plate', zh: "蓝搪瓷街牌", en: "Blue street plaque" },
+    ],
+    firstStop: 'mate',
+    note: { zh: "下一条街只有两分钟远，但今晚谁也不急着走。", en: "The next street is two minutes away. Nobody is in a hurry to get there tonight." },
+  },
+  {
+    id: 'new-york',
+    weather: { zh: "散场了，门口的灯还亮着。", en: "The show is over, but the lights outside are still on." },
+    stops: [
+      { id: 'marquee', zh: "电影灯牌", en: "Cinema marquee" },
+      { id: 'newspaper', zh: "一叠晚报", en: "Stack of evening papers" },
+      { id: 'cab', zh: "黄色出租车", en: "Yellow cab" },
+    ],
+    firstStop: 'marquee',
+    note: { zh: "屋里最后一个人还没走出来，路边的车已经在等。", en: "The last person hasn’t come out yet. A cab is already waiting." },
+  },
+  {
+    id: 'prague',
+    weather: { zh: "还没看到车，弯道上已经亮了。", en: "The tram isn’t in sight yet, but the bend has lit up." },
+    stops: [
+      { id: 'lamp', zh: "站灯", en: "Tram stop lamp" },
+      { id: 'timetable', zh: "时刻表", en: "Timetable" },
+      { id: 'tram', zh: "红白电车", en: "Red-and-cream tram" },
+    ],
+    firstStop: 'lamp',
+    note: { zh: "不必看牌子，住久的人听轮子过弯就知道是哪一站。", en: "After a while you don’t have to look at the sign. The sound on the bend tells you which stop it is." },
+  },
 ];
 
 export function newDrawSeed(): string {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+// Preserve the door named in city-draw links shared before the city list grew.
+export function newCityDrawSeed(): string {
+  return `city-v2:${newDrawSeed()}`;
+}
+
+const CITY_V1 = new Set(['paris', 'beijing', 'tokyo']);
+function cityCardsFor(seed: string): CityCard[] {
+  return CITY_CARDS.filter((c) => (seed.startsWith('city-v2:') || CITY_V1.has(c.id)) &&
+    c.stops.length === 3 && c.stops.some((s) => s.id === c.firstStop));
 }
 
 function seedNumber(seed: string): number {
@@ -263,9 +318,8 @@ export function drawTable(seed = newDrawSeed()): TableCard {
   return pick(valid, seed);
 }
 
-export function drawCity(seed = newDrawSeed()): CityCard {
-  const valid = CITY_CARDS.filter((c) => c.stops.length === 3 && c.stops.some((s) => s.id === c.firstStop));
-  return pick(valid, seed);
+export function drawCity(seed = newCityDrawSeed()): CityCard {
+  return pick(cityCardsFor(seed), seed);
 }
 
 // A swap is settled when the seed is made, not when the card is read: we keep
@@ -284,14 +338,13 @@ export function drawTableOther(currentId: string): { seed: string; card: TableCa
 }
 
 export function drawCityOther(currentId: string): { seed: string; card: CityCard } {
-  const valid = CITY_CARDS.filter((c) => c.stops.length === 3 && c.stops.some((s) => s.id === c.firstStop));
   for (let i = 0; i < 24; i += 1) {
-    const seed = newDrawSeed();
-    const card = pick(valid, seed);
+    const seed = newCityDrawSeed();
+    const card = drawCity(seed);
     if (card.id !== currentId) return { seed, card };
   }
-  const seed = newDrawSeed();
-  return { seed, card: pick(valid, seed) };
+  const seed = newCityDrawSeed();
+  return { seed, card: drawCity(seed) };
 }
 
 // The one change belongs to this visit, not to the card and not to the link.
