@@ -1,0 +1,14 @@
+.paris-demo { max-width: 44rem; margin-inline: auto; }
+.paris-demo header { margin-block: 1.35rem 1rem; }
+.paris-demo h1 { margin: .25rem 0 .55rem; }
+.paris-demo-label { margin: 0; color: var(--accent, #933f38); font-size: .9rem; }
+.paris-demo-note, .paris-demo-place { margin: 0; color: var(--ink); line-height: 1.65; }
+.paris-demo-picture { overflow: hidden; aspect-ratio: 2.5; border: 1px solid var(--line); }
+.paris-demo-picture :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
+.paris-demo-place { margin-block: .8rem; }
+.paris-demo-lines { list-style: none; margin: 1rem 0; padding: 0; }
+.paris-demo-lines li { border-block-start: 1px solid var(--line); padding-block: .85rem; }
+.paris-demo-lines li p { margin: .25rem 0 0; line-height: 1.65; }
+.paris-demo-actions { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; }
+.paris-demo :is(a, .paris-demo-actions a) { display: inline-flex; align-items: center; min-height: 2.25rem; }
+@media (max-width: 36rem) { .paris-demo-picture { aspect-ratio: 1.85; } }

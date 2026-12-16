@@ -9,6 +9,7 @@ import { Avatar } from '../components/Avatar';
 import { CityArt } from '../components/CityArt';
 import { play } from '../lib/audio';
 import type { Person } from '../lib/api';
+import { PARIS_DEMO_HREF } from './ParisDemo';
 
 // Who is waiting behind each door, if nobody has changed it yet.
 const DEFAULT_TABLE = ['camus', 'sartre', 'beauvoir'];
@@ -76,6 +77,9 @@ export function Home() {
         </Link>
         {/* The other way back into the past: what was said, rather than who
             said it. It sits under the album, not beside the three doors. */}
+        <Link to={PARIS_DEMO_HREF} className="hall-said" onClick={() => play('paper')}>
+          {lang === 'zh' ? '先看示例对谈 · 巴黎' : 'Start with a sample · Paris'} <span aria-hidden="true">→</span>
+        </Link>
         <Link to="/said" className="hall-said" onClick={() => play('paper')}>{t.said} <span aria-hidden="true">→</span></Link>
       </section>
 

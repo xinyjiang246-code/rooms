@@ -29,6 +29,7 @@ import { WriterRoom } from './pages/writers';
 import { PersonPage } from './pages/people';
 import { PeopleShelf } from './pages/shelf';
 import { SaidIndex, SaidSession } from './pages/said';
+import { ParisDemo } from './pages/ParisDemo';
 
 // Every load comes in through the door, a reload too: the face and the line are
 // the first thing the site says, and three seconds of them is the price of
@@ -67,6 +68,7 @@ function App() {
               <Route path="table/pick" element={<PickWall mode="table" />} />
               <Route path="cities" element={<CityList />} />
               <Route path="cities/draw" element={<DrawRoom mode="city" />} />
+              <Route path="cities/paris/demo" element={<ParisDemo live />} />
               <Route path="cities/:cityId" element={<CityRoom />} />
               <Route path="cities/:cityId/stage" element={<StageRoom />} />
               <Route path="line" element={<LinePage />} />
