@@ -1,3 +1,4 @@
+import { leafForCursor } from '../lib/readingCursor';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '../lib/api';
@@ -123,7 +124,11 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
   // Where the reader is, and the passage they actually put a hand on. The
   // position moves on its own as pages turn; the anchor is only ever set by a
   // deliberate press, so an opened book shows clean type until you choose one.
-  const [at, setAt] = useState(from);
+  const [cursor, setCursor] = useState({ paragraph: from, offset: 0 });
+  const at = cursor.paragraph;
+  function setAt(paragraph: number, offset = 0) {
+    setCursor({ paragraph, offset });
+  }
   const [anchor, setAnchor] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   // One page unless two columns can each still hold a readable line: a phone, a
@@ -142,7 +147,7 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
   const spread = useRef<HTMLDivElement>(null);
   const guess = useMemo(() => leaves(text), [text]);
   const nav = pages.length && (pages.at(-1)?.at(-1)?.i ?? 0) < text.length ? pages : guess;
-  const page = Math.max(0, nav.findIndex(p => p.some(x => x.i === at)));
+  const page = leafForCursor(nav, cursor);
   const start = single ? page : page - page % 2;
   const stride = single ? 1 : 2;
   const needle = query.trim().toLowerCase();
@@ -198,7 +203,7 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
       if (!live) return;
       setExcerpt(isExcerpt);
       setText(passages);
-      setAt(i => passages[i] ? i : 0);
+      setCursor(position => passages[position.paragraph] ? position : { paragraph: 0, offset: 0 });
       setError(!passages.length);
     }).catch(() => { if (live) setError(true); });
     return () => { live = false; };
@@ -350,7 +355,7 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
   }, [text, size, single, face]);
   function turn(direction: number) {
     const next = nav[start + stride * direction];
-    if (next) { setAt(next[0].i); setAnchor(null); play('paper'); }
+    if (next) { setAt(next[0].i, next[0].s); setAnchor(null); play('paper'); }
   }
   function find() {
     if (!matches.length) return;
@@ -532,7 +537,7 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
                   <p key={part.i + ':' + part.s} className="para" data-i={part.i} data-s={part.s}
                     aria-current={anchor === part.i}
                     onClick={() => {
-                      if (window.getSelection()?.isCollapsed) { setAt(part.i); setAnchor(part.i); }
+                      if (window.getSelection()?.isCollapsed) { setAt(part.i, part.s); setAnchor(part.i); }
                     }}>
                     {paragraph(part)}
                   </p>
@@ -570,7 +575,7 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
               : <ol>{inks.map(k => (
                 <li key={`${k.i}:${k.s}:${k.c}`}>
                   <button className="margin-row" onClick={() => {
-                    setAt(k.i); setAnchor(k.i); setMargin(false);
+                    setAt(k.i, k.s); setAnchor(k.i); setMargin(false);
                   }}>
                     <i className={'pen pen-' + k.c} />
                     <span>{text[k.i]?.slice(k.s, k.e)}</span>

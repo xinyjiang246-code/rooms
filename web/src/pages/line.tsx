@@ -6,7 +6,7 @@ import { usePeople } from '../lib/hooks';
 import { fullConversation } from '../lib/record';
 import { useSession } from '../lib/session';
 import type { Person } from '../lib/api';
-import { editionHref, parseEdition, type Edition, type Sheet } from '../lib/lines';
+import { editionHref, parseEdition, printableSheets, type Edition, type Sheet } from '../lib/lines';
 import { renderProof, saveProof, typeset, type PrintRun } from '../share/print';
 import { jacketStyle } from './Jacket';
 import './line.css';
@@ -23,11 +23,9 @@ export function LinePage() {
   </main>;
   if (!people || !person) return <main className="line-page">{t.loading}</main>;
   return <main className={'line-page'+(bare?' line-page--card':'')} style={jacketStyle(person.id)}>
-    <Reader key={hash+search} data={edition} person={person} people={people} bare={bare}/>
+    <Reader key={hash+search} data={edition} person={person} people={people} bare={bare}
+      canReselect={edition.pages.length>1 || edition.pages[0].rows.length>1}/>
     {!bare && <nav className="print-exits">
-      {(edition.pages.length>1 || edition.pages[0].rows.length>1) && <ShareButton
-        id={person.id} people={people} label={lang==='zh'?'从中摘选':'Select passages'}
-        sheets={()=>edition.pages} sample={edition.sample}/>}
       <Link to={'/people/'+person.id}>{lang==='zh'?'翻开人物册':'Open the book'} ↗</Link>
       <Link to={'/one/'+person.id}>{t.lineTalk}</Link>
       <Link to="/">{t.backHall}</Link>
@@ -35,8 +33,8 @@ export function LinePage() {
   </main>;
 }
 
-export function Reader({ data, person, people, bare=false, downloadsOnly=false }: {
-  data: Edition; person: Person; people: Person[]; bare?: boolean; downloadsOnly?: boolean;
+export function Reader({ data, person, people, bare=false, downloadsOnly=false, canReselect=false }: {
+  data: Edition; person: Person; people: Person[]; bare?: boolean; downloadsOnly?: boolean; canReselect?: boolean;
 }) {
   const { lang,t } = useLang();
   const zh = lang==='zh';
@@ -55,9 +53,9 @@ export function Reader({ data, person, people, bare=false, downloadsOnly=false }
   const [run,setRun] = useState<PrintRun>();
   const canvas = useRef<HTMLCanvasElement>(null);
   const first = data.pages[0];
-  const original = data.pages.length===1 && first.rows.length===1 ? first.rows[0].text : '';
+  const original = data.pages.length===1 && first?.rows.length===1 ? first.rows[0].text : '';
   const edition = useMemo(()=>({
-    ...data,style,pages:cut?[{...first,rows:[{...first.rows[0],text:cut}]}]:data.pages,
+    ...data,style,pages:printableSheets(cut?[{...first,rows:[{...first.rows[0],text:cut}]}]:data.pages),
   }),[data,style,cut,first]);
   const href = useMemo(()=>editionHref(edition),[edition]);
   // The downloaded sheet travels; a URL on this machine does not.
@@ -101,30 +99,44 @@ export function Reader({ data, person, people, bare=false, downloadsOnly=false }
     catch { setManual(url); }
   }
   const count=run?.proofs.length??0;
-  const board = ['cover','back'].includes(first.kind) && data.pages.length===1;
-  return <section className="print-reader">
-    {failed ? <p role="alert">{zh?'暂时无法排印，请重试。':'Unable to render this page.'}</p> :
-      <div className={'print-proof '+(run?.bookmark?'print-pair':'print-leaf')} style={{visibility:run?'visible':'hidden'}}>
-        <canvas ref={canvas} width="1500" height="2100" role="img" aria-label={run?.proofs[page].alt}/>
-        {run?.proofs[page].chapters?.map(ch=>ch.target>=0 &&
-          <button key={ch.y} className="print-jump" aria-label={ch.title} onClick={()=>setPage(ch.target)}
-            style={{top:(ch.y-35)/7+'%'}} />)}
-      </div>}
-    {count>1 && <nav className="print-pager">
+  const board = !!first && ['cover','back'].includes(first.kind) && data.pages.length===1;
+  return <section className="print-reader" aria-label={zh?'书页预览':'Book preview'}>
+    {!bare && <div className="print-header">
+      <div className="print-intro">
+        <p className="print-kicker">{zh?'分享与导出':'Share & export'}</p>
+        <h2>{zh?'预览要带走的书页':'Preview the pages to keep'}</h2>
+        <p>{zh?'PNG 保存当前页，PDF 将所选书页按顺序放在一起。':'PNG saves this page. PDF keeps all selected pages together in order.'}</p>
+      </div>
+      <div className="print-actions">
+        <button className={count>1?'print-primary':undefined} disabled={!run||saving||editing} onClick={()=>save(true)}>
+          {saving?'…':zh?(count>1?'保存整册（PDF）':'保存书页（PDF）'):(count>1?'Save booklet (PDF)':'Save page (PDF)')}
+        </button>
+        <button className={count>1?undefined:'print-primary'} disabled={!run||saving||editing} onClick={()=>save(false)}>
+          {zh?'保存当前页（PNG）':'Save current page (PNG)'}</button>
+        {original && <button onClick={()=>{setEditing(!editing);}}>{editing?(zh?'取消':'Cancel'):(zh?'摘选文字':'Excerpt')}</button>}
+        {canReselect && <ShareButton id={person.id} people={people} label={zh?'从中摘选':'Select passages'}
+          sheets={()=>data.pages} sample={data.sample} downloadsOnly={downloadsOnly}/>}
+        {!board && run && !run.proofs[page]?.board && <button onClick={()=>{retainPage.current=page;setStyle((style+1)%3);}}>{zh?'换个排版':'Restyle'}</button>}
+        {canCopy && <button className="print-copy" disabled={!run||editing} onClick={copy}>{message===t.lineCopied?t.lineCopied:count>1?(zh?'复制整份链接':'Copy full link'):t.lineCopy}</button>}
+      </div>
+    </div>}
+    {count>1 && <nav className="print-pager" aria-label={zh?'整册翻页':'Booklet pages'}>
       <button disabled={!page} onClick={()=>setPage(page-1)}>← {zh?'上一页':'Previous'}</button>
       <select value={page} aria-label={zh?'目录':'Contents'} onChange={e=>setPage(Number(e.target.value))}>
         {run!.proofs.map((p,i)=><option key={i} value={i}>{i+1} / {count}　{p.title}</option>)}
       </select>
       <button disabled={page+1===count} onClick={()=>setPage(page+1)}>{zh?'下一页':'Next'} →</button>
     </nav>}
+    {failed
+      ? <p role="alert">{zh?'这份预览没有可排印的书页，或暂时无法排印。':'There are no printable pages in this preview, or they could not be rendered.'}</p>
+      : !run ? <p className="print-loading" role="status">{zh?'正在排印书页…':'Preparing the pages…'}</p>
+        : <div className={'print-proof '+(run.bookmark?'print-pair':'print-leaf')}>
+          <canvas ref={canvas} width="1500" height="2100" role="img" aria-label={run.proofs[page]?.alt}/>
+          {run.proofs[page]?.chapters?.map(ch=>ch.target>=0 &&
+            <button key={ch.y} className="print-jump" aria-label={ch.title} onClick={()=>setPage(ch.target)}
+              style={{top:(ch.y-35)/7+'%'}} />)}
+        </div>}
     {!bare && <>
-      <div className="print-actions">
-        <button className="print-primary" disabled={!run||saving||editing} onClick={()=>save(false)}>{zh?'保存书页（PNG）':'Save page (PNG)'}</button>
-        <button disabled={!run||saving||editing} onClick={()=>save(true)}>{saving?'…':zh?(count>1?'保存整份（PDF）':'保存书页（PDF）'):(count>1?'Save all (PDF)':'Save page (PDF)')}</button>
-        {original && <button onClick={()=>{setEditing(!editing);}}>{editing?(zh?'取消':'Cancel'):(zh?'摘选文字':'Excerpt')}</button>}
-        {!board && !run?.proofs[page].board && <button onClick={()=>{retainPage.current=page;setStyle((style+1)%3);}}>{zh?'换个排版':'Restyle'}</button>}
-        {canCopy && <button className="print-copy" disabled={!run||editing} onClick={copy}>{message===t.lineCopied?t.lineCopied:count>1?(zh?'复制整份链接':'Copy full link'):t.lineCopy}</button>}
-      </div>
       {editing && <div className="print-trim">
         <label>{zh?'划选要留下的文字':'Select the passage to keep'}
           <textarea ref={field} readOnly value={original} rows={4}/>
@@ -185,16 +197,13 @@ function Picker({ source,id,people,book,close,sample,downloadsOnly }: {
   const zh=lang==='zh';
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{ const d=ref.current!; d.showModal(); return ()=>d.close(); },[]);
-  useEffect(()=>{
-    if (book) ref.current?.querySelector('.print-current')?.scrollIntoView({block:'nearest'});
-  },[book]);
-  const [chosen,setChosen]=useState(()=>source.map(p=>p.rows.map(()=>!!p.current)));
-  const [boards,setBoards]=useState(()=>source.map(p=>!!p.current));
+  const [chosen,setChosen]=useState(()=>source.map(p=>p.rows.map(()=>!book&&!!p.current)));
+  const [boards,setBoards]=useState(()=>source.map(p=>!book&&!!p.current));
   const [preview,setPreview]=useState(!book && source.length===1 && !!source[0].current);
-  const picked:Sheet[]=source.flatMap(({kind,title,rows},i)=>{
+  const picked:Sheet[]=printableSheets(source.flatMap(({kind,title,rows},i)=>{
     const selected=rows.filter((_,j)=>chosen[i][j]);
     return (rows.length?selected.length:boards[i])?[{kind,title,rows:selected}]:[];
-  });
+  }));
   const sections = new Set(picked.filter(p=>!['cover','back','index'].includes(p.kind)).map(p=>p.title));
   const pages = sections.size ? picked.flatMap(p=>{
     if (p.kind!=='index') return [p];
@@ -217,16 +226,17 @@ function Picker({ source,id,people,book,close,sample,downloadsOnly }: {
     <div>
       <header>
         {preview?<button onClick={()=>setPreview(false)}>← {zh?'重新选择':'Choose again'}</button>:
-          <h2>{zh?'想分享哪一段？':'What would you like to share?'}</h2>}
+          <h2>{zh?'先选想带走的内容':'First, choose what to keep'}</h2>}
         <button aria-label={zh?'关闭':'Close'} onClick={close}>×</button>
       </header>
-      {preview?<Reader data={{id:editionId,pages,style:0,sample}} people={people} person={person} downloadsOnly={downloadsOnly}/>:
+      {preview&&pages.length>0?<Reader data={{id:editionId,pages,style:0,sample}} people={people} person={person} downloadsOnly={downloadsOnly}/>:
         <>
           <nav className="print-options">
             {book && <button onClick={()=>select('here')}>{zh?'当前页':'Current page'}</button>}
             <button onClick={()=>select('all')}>{book?(zh?'整本书':'Whole book'):source.length>1?(zh?'全部页面':'All pages'):(zh?'整场谈话':'Full conversation')}</button>
             <button onClick={()=>select('none')}>{zh?'清空选择':'Clear selection'}</button>
           </nav>
+          <p className="print-pick-note">{zh?'只会导出你勾选的书页和段落。预览不会发送给任何人。':'Only checked pages and passages are included. Previewing does not send anything.'}</p>
           <div className="print-list">
             {source.map((p,i)=>{
               const checked=p.rows.length?chosen[i].every(Boolean):boards[i];
@@ -253,7 +263,7 @@ function Picker({ source,id,people,book,close,sample,downloadsOnly }: {
           </div>
           <footer>
             <small>{zh?'已选 '+selectedCount+' 项。':selectedCount+' selected. '}{hasMe?(zh?'已包含你说的话。':'Includes your own words. '):''}
-              {zh?'拿到链接的人都能读到所选内容。':'Anyone with the link can read your selection.'}</small>
+              {zh?'确认后可以保存图片或整册。':'Review your selection before saving an image or booklet.'}</small>
             <button disabled={!pages.length} onClick={()=>{setPreview(true);ref.current?.scrollTo(0,0);}}>
               {zh?'预览':'Preview'} →
             </button>

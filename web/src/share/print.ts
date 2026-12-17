@@ -1,9 +1,10 @@
 import type { Person } from '../lib/api';
-import type { Edition } from '../lib/lines';
+import { printableSheets, type Edition } from '../lib/lines';
 import { coverOf } from '../lib/covers';
 import { NATIVE } from '../lib/native';
 
 type Context = CanvasRenderingContext2D;
+type PlateImage = HTMLImageElement | HTMLCanvasElement;
 const serif = '"EB Garamond","Noto Serif SC",serif';
 const sans = '"Instrument Sans Variable","Noto Sans SC",sans-serif';
 const script = '"Great Vibes"';
@@ -62,7 +63,7 @@ function rule(c: Context, x: number, y: number, w: number, color: string, weight
   c.fillStyle = color;
   c.fillRect(x,y,w,weight);
 }
-function crop(c: Context, img: HTMLImageElement, x: number, y: number, w: number, h: number, focus: number) {
+function crop(c: Context, img: PlateImage, x: number, y: number, w: number, h: number, focus: number) {
   const scale = Math.max(w / img.width,h / img.height);
   const sw = w / scale, sh = h / scale;
   c.drawImage(img,(img.width-sw)*focus,(img.height-sh)*.78,sw,sh,x,y,w,h);
@@ -91,7 +92,7 @@ function grain(c: Context,x: number,y: number,w: number,h: number) {
   c.restore();
 }
 
-function post(c: Context, img: HTMLImageElement, focus: number, ink: string, x: number, y: number) {
+function post(c: Context, img: PlateImage, focus: number, ink: string, x: number, y: number) {
   c.save();
   c.translate(x,y);
   c.rotate(-.087);
@@ -137,7 +138,7 @@ function thread(c: Context, ink: string, flip: number) {
   c.restore();
 }
 
-function nameplate(c: Context, p: Person, img: HTMLImageElement, b: Binding) {
+function nameplate(c: Context, p: Person, img: PlateImage, b: Binding) {
   const [focus,letter,,face,roman,form] = b;
   const native = NATIVE[p.id];
   const name = native?.lang === 'ru' ? native.name : p.nameEn;
@@ -235,14 +236,31 @@ type Proof = { board?: boolean; chapters?: Chapter[]; title: string; alt: string
 export type PrintRun = { bookmark: boolean; proofs: Proof[] };
 
 async function loadImage(src: string) {
-  const img = new Image();
-  img.src = src;
-  await img.decode();
-  return img;
+  if (!src) return null;
+  try {
+    const img = new Image();
+    img.src = import.meta.env.BASE_URL+src.replace(/^\//,'');
+    await img.decode();
+    return img;
+  } catch { return null; }
+}
+
+function fallbackPlate(ink:string):HTMLCanvasElement {
+  const canvas=document.createElement('canvas');
+  canvas.width=500; canvas.height=700;
+  const c=canvas.getContext('2d')!;
+  const wash=c.createLinearGradient(0,0,500,700);
+  wash.addColorStop(0,'#d6c1a7');wash.addColorStop(1,ink);
+  c.fillStyle=wash;c.fillRect(0,0,500,700);
+  c.strokeStyle='#f7e9cc99';
+  for(let i=0;i<4;i++)c.strokeRect(26+8*i,26+8*i,448-16*i,648-16*i);
+  return canvas;
 }
 
 export async function typeset(edition: Edition, person: Person, people: Person[], zh: boolean): Promise<PrintRun> {
-  const { pages, style } = edition;
+  const {style}=edition;
+  const pages=printableSheets(edition.pages);
+  if (!pages.length) throw new Error('No pages to print');
   const binding = bindings[person.id] ?? bindings.kant;
   const [focus,,ink,face,roman,form] = binding;
   const names = new Map(people.map(p => [p.id,zh?p.nameZh:p.nameEn]));
@@ -250,12 +268,13 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
   const name = names.get(person.id)!;
   const text = [...new Set(pages.flatMap(p => [p.title,...p.rows.map(r => (r.label??'')+r.text)]).join(''))].join('');
   const headings = pages.flatMap(p=>[p.title,...p.rows.map(r=>r.label||names.get(r.speaker??'')||'')]).join('');
-  const [img,cover] = await Promise.all([
-    loadImage(import.meta.env.BASE_URL+'jackets/'+person.id+'.jpg'),
+  const [jacket,cover] = await Promise.all([
+    loadImage('jackets/'+person.id+'.jpg'),
     pages.some(p=>p.kind==='cover') ? loadImage(coverOf(person.id)) : null,
     ...[...new Set([serif,sans,face,roman,script,pen])].map(f=>document.fonts.load(font(20,f),
       (f===serif?text+headings:f===sans?headings:'')+person.nameEn+person.nameZh+(NATIVE[person.id]?.name??'')+'Rooms 我模拟对谈人物册预写示例︐︒︖')),
   ]);
+  const img=jacket??fallbackPlate(ink);
   const first = pages[0], single = first.rows[0];
   const excerpt = pages.length===1 && first.kind==='talk' && first.rows.length===1 && single.speaker===person.id;
   const measure = document.createElement('canvas').getContext('2d')!;
@@ -302,7 +321,16 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
   const sectionStarts = new Map<string,number>();
   for (const page of pages) {
     if (page.kind==='cover' || page.kind==='back') {
-      proofs.push({board:true,title:page.title,alt:name+' · '+page.title,draw:c=>c.drawImage(page.kind==='cover'?cover!:img,0,0,500,700)});
+      proofs.push({board:true,title:page.title,alt:name+' · '+page.title,draw(c) {
+        if(page.kind==='cover' && cover) {c.drawImage(cover,0,0,500,700);return;}
+        c.drawImage(img,0,0,500,700);
+        if(page.kind==='cover' || !jacket) {
+          rule(c,75,219,350,'#f7ead099',1);
+          write(c,name,250,270,42,serif,'#fff6df','center',350);
+          write(c,person.born+' – '+person.died,250,312,19,serif,'#fff6df','center',350);
+          write(c,'Rooms',250,576,34,script,'#fff6df','center');
+        }
+      }});
       continue;
     }
     const title = page.title || (zh?'谈话摘录':'Conversation');
@@ -349,7 +377,7 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
       const by = row.label || names.get(row.speaker??'');
       const head = !excerpt && by;
       measure.font=font(size,serif);
-      const lines=wrap(measure,row.text,width);
+      const lines=wrap(measure,row.text.trim().replace(/(?:\r?\n[ \t]*){3,}/g,'\n\n'),width);
       // Keep a short exchange intact; repeat the speaker on continuation pages.
       const height=(head?29:0)+(lines.length-1)*lineHeight;
       if (y+Math.min(height,408)>408) { blocks.push([]); y=0; }
@@ -364,7 +392,7 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
       }
       y+=17;
     }
-    blocks.forEach(lines=>proofs.push({ title,alt:[name,title,label,...lines.map(l=>l.text)].join('\n'),draw(c) {
+    blocks.filter(lines=>lines.some(l=>!l.heading&&l.text.trim())).forEach(lines=>proofs.push({ title,alt:[name,title,label,...lines.map(l=>l.text)].join('\n'),draw(c) {
       c.fillStyle='#fffaf0'; c.fillRect(0,0,500,700);
       c.fillStyle=ink+'08'; c.fillRect(0,0,500,700);
       if (style===1) {crop(c,img,0,0,34,700,focus);}
@@ -392,6 +420,7 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
   for (const proof of proofs) for (const ch of proof.chapters??[]) {
     ch.target=sectionStarts.get(ch.title)??-1;
   }
+  if (!proofs.length) throw new Error('No proofs to print');
   return {bookmark:false,proofs};
 }
 

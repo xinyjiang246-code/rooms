@@ -18,6 +18,14 @@ export type Sheet = {
 };
 export type Edition = { id: string; style: number; pages: Sheet[]; sample?: true };
 
+export function printableSheets(pages:readonly Sheet[]):Sheet[] {
+  return pages.flatMap(page=>{
+    if(page.kind==='cover'||page.kind==='back') return [{...page,rows:[]}];
+    const rows=page.rows.filter(row=>row.text.trim());
+    return rows.length?[{...page,rows}]:[];
+  });
+}
+
 const isId = (id: unknown): id is string => typeof id === 'string' && /^[a-z][a-z0-9-]{0,49}$/.test(id);
 const maxFragment = 32000;
 
