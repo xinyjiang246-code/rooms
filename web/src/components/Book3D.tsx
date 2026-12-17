@@ -1,6 +1,5 @@
 import './book3d.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { play } from '../lib/audio';
 import { useLang } from '../lib/i18n';
 
 // A book you actually open. The object on the table is closed — cloth board,
@@ -177,14 +176,12 @@ export function Book3D({ book, startOpen = false, className = '', onOpen, onClos
             aria-expanded={open}
             aria-label={open ? t.bookClose : t.bookOpen}
             onClick={() => {
-              play('paper');
               if (!open && onOpen) { onOpen(); return; }
               setOpen((v) => !v);
             }}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
               e.preventDefault();
-              play('paper');
               if (!open && onOpen) { onOpen(); return; }
               setOpen((v) => !v);
             }}

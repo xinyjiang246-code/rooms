@@ -8,7 +8,6 @@ import { OpeningCard } from './OpeningCard';
 import { BookOpening, BookStrip } from './BookOpening';
 import { TurnView } from './TurnView';
 import { Door } from './Door';
-import { play } from '../lib/audio';
 import { setQuote, useQuote } from '../lib/quote';
 import { lineHref } from '../lib/lines';
 
@@ -60,14 +59,6 @@ export function Conversation({
     if (!el || !stuck.current) return;
     el.scrollTop = el.scrollHeight;
   }, [session.turns.length, sending, notice]);
-
-  // A line landing in the thread is the page turning: the one sound the third
-  // room already had, now in every room, and only when something new arrived.
-  const landed = useRef(session.turns.length);
-  useEffect(() => {
-    if (session.turns.length > landed.current) play('paper');
-    landed.current = session.turns.length;
-  }, [session.turns.length]);
 
   // The book's length is only known once its text is fetched; keep it so the
   // session can tell when the table has read to the end.

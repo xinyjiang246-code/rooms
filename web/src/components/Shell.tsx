@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useLang } from '../lib/i18n';
 import { useCities, usePeople } from '../lib/hooks';
 import { useSession } from '../lib/session';
-import { SoundToggle } from './SoundToggle';
 import { Search } from './Search';
 
 export function Shell() {
@@ -29,7 +28,6 @@ export function Shell() {
             /
             <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
           </div>
-          <SoundToggle />
         </div>
       </header>
       <Outlet />

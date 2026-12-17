@@ -4,7 +4,6 @@ import { useLang } from '../lib/i18n';
 import { useCities, usePeople } from '../lib/hooks';
 import { useSession } from '../lib/session';
 import { Avatar } from './Avatar';
-import { play } from '../lib/audio';
 import {
   CITY_CARDS,
   TABLE_CARDS,
@@ -114,13 +113,11 @@ export function TableDraw({ onSit }: { onSit: () => void }) {
   };
 
   function draw() {
-    play('paper');
     write(newDrawSeed());
   }
 
   function again() {
     if (!card || rerolled) return;
-    play('paper');
     const next = drawTableOther(card.id);
     markSwapped('table', next.seed);
     write(next.seed, from || card.id);
@@ -128,7 +125,6 @@ export function TableDraw({ onSit }: { onSit: () => void }) {
 
   function sit() {
     if (!card) return;
-    play('chair');
     patch({
       guestIds: card.authors,
       workId: null,
@@ -210,13 +206,11 @@ export function CityDraw() {
   };
 
   function draw() {
-    play('paper');
     write(newCityDrawSeed());
   }
 
   function again() {
     if (!card || rerolled) return;
-    play('paper');
     const next = drawCityOther(card.id);
     markSwapped('city', next.seed);
     write(next.seed, from || card.id);
@@ -224,7 +218,6 @@ export function CityDraw() {
 
   function enter() {
     if (!card) return;
-    play('chair');
     navigate(`/cities/${card.id}?stop=${encodeURIComponent(card.firstStop)}`);
   }
 

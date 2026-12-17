@@ -10,7 +10,6 @@ import { GUIDES } from '../lib/guides';
 import { NATIVE } from '../lib/native';
 import { dropMemo, useMemos, type Memo } from '../lib/memo';
 import { journalPages, roundsFor } from '../lib/record';
-import { play } from '../lib/audio';
 import { Jacket, jacketStyle } from './Jacket';
 import { coverOf } from '../lib/covers';
 import { folioOpenings } from '../lib/folio-layout';
@@ -309,7 +308,6 @@ function Volume({ id }: { id: string }) {
   const pairAt=(p:number)=>p===0||openings[p-1]?.length===2;
   function turn(to: number) {
     if (to < first || to > last || to === page || from !== null) return;
-    play('paper');
     if (to > 0) setOpened(true);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches &&
         (narrow || pairAt(page)&&pairAt(to))) setFrom(page);
@@ -323,7 +321,6 @@ function Volume({ id }: { id: string }) {
   function lift() {
     if (page !== first) return;
     if (face !== 'back') { turn(0); return; }
-    play('paper');
     setFace('front');
     window.setTimeout(() => turn(0), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 470);
   }
@@ -414,7 +411,7 @@ function Volume({ id }: { id: string }) {
               page and lives only on the front. */}
           <div className="back-plate" style={{ backgroundImage: `url(/jackets/${profile!.id}.jpg)` }} aria-hidden="true"/>
           <button type="button" className="back-turn" aria-label={zh ? '翻回封面' : 'Turn to the front'}
-            onClick={() => { play('paper'); setFace('front'); }}/>
+            onClick={() => { setFace('front'); }}/>
         </div>
       </div>
     </>;
@@ -556,7 +553,7 @@ function Volume({ id }: { id: string }) {
     <nav className="folio-nav" aria-label={talk}>
         {page > first && <button onClick={() => turn(page-1)}>← {prev}</button>}
         {page === first && <Link to={'/one/' + id}>{enter}</Link>}
-        {page === first && <button type="button" onClick={() => { play('paper'); setFace(face === 'back' ? 'front' : 'back'); }}>
+        {page === first && <button type="button" onClick={() => { setFace(face === 'back' ? 'front' : 'back'); }}>
           {face === 'back' ? (zh ? '翻回封面' : 'Turn to the front') : (zh ? '翻到背面' : 'Turn it over')}
         </button>}
         {page === 0 && <Link to="/table">{t.upToTable}</Link>}

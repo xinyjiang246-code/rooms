@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, type SearchResults } from '../lib/api';
 import { useLang } from '../lib/i18n';
-import { play } from '../lib/audio';
 import './search.css';
 
 // One box for the whole site. A line somebody said, a person, a book, a city —
@@ -130,7 +129,6 @@ export function Search() {
 
   const go = (route: Route | undefined) => {
     if (!route) return;
-    play('paper');
     setOpen(false);
     setQ('');
     navigate(route.to);

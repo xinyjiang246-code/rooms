@@ -9,7 +9,6 @@ import { usePeople, useShelf } from '../lib/hooks';
 import { useSession } from '../lib/session';
 import { bindingFor, titleInkFor } from '../lib/bookLook';
 import { TakeBook, type TakeFlight } from './TakeBook';
-import { play } from '../lib/audio';
 
 const WORDS = {
   zh: {
@@ -273,7 +272,6 @@ export function TableShelf({ onDone, variant = 'entry', onClear }: Props) {
   ) => {
     if (flight) return;
     window.clearTimeout(hover.current);
-    play('paper');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || w.source === 'upload') {
       patch({ workId: w.id, bookAt: bookmark(w.id), bookTotal: 0 }); onDone(); return;
     }

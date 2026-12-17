@@ -6,7 +6,6 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { api, ApiError, type Basis, type CheckStatus, type CityMessage, type CityMode } from './api';
 import type { Lang } from './i18n';
 import { legacyRounds, roundOf } from './record';
-import { play } from './audio';
 import { roomRequestGate, applyToOriginRoom } from './roomRequest';
 
 export type Turn = {
@@ -372,7 +371,6 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   async function send(text: string, lang: Lang, opts?: SendOptions) {
     const content = text.trim();
     if (!content || session.guestIds.length === 0) return;
-    play('tick');
     if (requests.current) {
       if (requests.current.mode !== 'listen' || !opts?.cityId) return;
       requests.cancel();

@@ -16,7 +16,6 @@ import './styles.css';
 import { LangProvider, useLang } from './lib/i18n';
 import { SessionProvider } from './lib/session';
 import { Loader } from './components/Loader';
-import { arm } from './lib/audio';
 import { Shell } from './components/Shell';
 import { Home } from './pages/pages';
 import { PickWall } from './pages/wall';

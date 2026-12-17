@@ -7,7 +7,6 @@ import { usePeople, useCities } from '../lib/hooks';
 import { useSession } from '../lib/session';
 import { Avatar } from '../components/Avatar';
 import { CityArt } from '../components/CityArt';
-import { play } from '../lib/audio';
 import type { Person } from '../lib/api';
 import { READING_DEMO_HREF } from './ReadingDemo';
 
@@ -64,7 +63,7 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
         {/* The cast has its own door, and it stands in the hall before the three
             rooms do: a handful of faces pinned up, the rest a step behind them.
             It is the one way to see everybody without going through a room. */}
-        <Link to="/people" className="hall-wall" onClick={() => play('paper')}>
+        <Link to="/people" className="hall-wall">
           <span className="pins" aria-hidden="true">
             {pins.map((p, i) => (
               <span className="pin" key={p.id} style={{ '--tilt': `${[-7, 5, -3, 8][i] ?? 0}deg`, '--stack': String(i) } as CSSProperties}>
@@ -76,16 +75,16 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
         </Link>
         {/* The other way back into the past: what was said, rather than who
             said it. It sits under the album, not beside the three doors. */}
-        <Link to={READING_DEMO_HREF} className="hall-said" onClick={() => play('paper')}>
+        <Link to={READING_DEMO_HREF} className="hall-said">
           {lang === 'zh' ? '同读短场 · 《浮士德》' : 'Reading table · Faust'} <span aria-hidden="true">→</span>
         </Link>
-        <Link to="/said" className="hall-said" onClick={() => play('paper')}>{t.said} <span aria-hidden="true">→</span></Link>
+        <Link to="/said" className="hall-said">{t.said} <span aria-hidden="true">→</span></Link>
       </section>
 
       {publicDemo ? (
         <p className="hall-note">{lang === 'zh' ? '公开试玩只展示预写示例，不开启或保存实时聊天。' : 'This public preview shows scripted scenes and does not run or save live chats.'}</p>
       ) : <section className="rooms">
-        <Link to="/one" className="room" onClick={() => play('chair')}>
+        <Link to="/one" className="room">
           <div className="room-head">
             <div className="room-num">{t.room1.num}</div>
             <div className="room-title">{t.room1.title}</div>
@@ -96,7 +95,7 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
           </div>
           <div className="room-art bleed"><img className="city-art" src="/rooms/one-books.jpg" width="1672" height="941" style={{ height: 'auto' }} alt="" /></div>
         </Link>
-        <Link to="/table?sat=1" className="room" onClick={() => play('chair')}>
+        <Link to="/table?sat=1" className="room">
           <div className="room-head">
             <div className="room-num">{t.room2.num}</div>
             <div className="room-title">{t.room2.title}</div>
@@ -107,7 +106,7 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
           </div>
           <div className="room-art bleed"><img className="city-art" src="/rooms/table-cast.jpg" width="1672" height="941" style={{ height: 'auto' }} alt="" /></div>
         </Link>
-        <Link to="/cities" className="room" onClick={() => play('chair')}>
+        <Link to="/cities" className="room">
           <div className="room-head">
             <div className="room-num">{t.room3.num}</div>
             <div className="room-title">{t.room3.title}</div>

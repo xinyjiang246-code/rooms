@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { play } from '../lib/audio';
 import { useLang } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { PortraitButton } from './Avatar';
@@ -39,7 +38,6 @@ export function TableStage({ guests, onSwap, recipient, onAddress }: Props) {
     setLit((on) => {
       const next = !on;
       try { localStorage.setItem('rooms:lamp', next ? 'on' : 'off'); } catch { /* private mode */ }
-      play('tick');
       return next;
     });
   };
@@ -52,7 +50,6 @@ export function TableStage({ guests, onSwap, recipient, onAddress }: Props) {
     setSip((done) => {
       const next = !done;
       try { localStorage.setItem('rooms:cup', next ? 'sip' : 'full'); } catch { /* private mode */ }
-      play('ceramic');
       return next;
     });
   };
@@ -65,7 +62,7 @@ export function TableStage({ guests, onSwap, recipient, onAddress }: Props) {
   const shelf = zh ? '打开书架' : 'Browse books';
   const write = zh ? '写下问题' : 'Write a question';
   const focus = () => document.querySelector<HTMLTextAreaElement>('.salon-chat textarea')?.focus();
-  const writeSomething = () => { setWrites((n) => n + 1); play('pencil'); focus(); };
+  const writeSomething = () => { setWrites((n) => n + 1); focus(); };
   const speaking = sending ? session.turns.at(-1)?.addressedTo : undefined;
 
   return (

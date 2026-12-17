@@ -9,7 +9,6 @@ import { SalonWaiting, TableStage } from '../components/TableStage';
 import { TableShelf } from '../components/TableShelf';
 import { PickDrawer } from '../components/PickDrawer';
 import { Thread } from '../components/Thread';
-import { play } from '../lib/audio';
 
 // The first two rooms are the same thread with a different number of chairs.
 // Both open seated: /one with one person, /table with a table already around it.
@@ -117,12 +116,7 @@ function Room({ mode, personId }: { mode: 'one' | 'table'; personId?: string }) 
   const head = guests[0];
   const headId = head?.id;
 
-  // 加缪 lights a cigarette the moment he takes the chair, once per arrival.
-  useEffect(() => {
-    if (headId === 'camus') play('match');
-  }, [headId]);
-
-  const onPick = () => { play('tick'); setPicking(true); };
+  const onPick = () => { setPicking(true); };
   const drawer = <PickDrawer mode={mode} open={picking} onClose={() => setPicking(false)}
     onChosen={(ids) => {
       patch(mode === 'one' ? { guestIds: ids, workId: null } : { guestIds: ids });

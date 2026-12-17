@@ -4,7 +4,6 @@ import { useLang } from '../lib/i18n';
 import { usePeople } from '../lib/hooks';
 import { useSession } from '../lib/session';
 import { Avatar } from './Avatar';
-import { play } from '../lib/audio';
 import { nominateDoor, refusalLine, type DoorNomination } from '../lib/door';
 
 const MAX_GUESTS = 6;
@@ -97,7 +96,6 @@ export function Door({ topic = '', mode = 'table' }: { topic?: string; mode?: 't
   }, [mode, show, knockedNow, stamp, session.doorAt]);
 
   function close() {
-    play('tick');
     setHiddenAt(stamp);
     setResult(null);
     setStuck(false);
@@ -115,13 +113,11 @@ export function Door({ topic = '', mode = 'table' }: { topic?: string; mode?: 't
     if (enters && mode === 'table') {
       // Not a silent seat: the server writes the newcomer's first line against
       // the table's transcript, and the seat + line land together.
-      play('tick');
       setStuck(false);
       setOpeningId(id);
       const outcome = await knock(id, lang, { purpose: topic });
       setOpeningId(null);
       if (outcome === 'entered') {
-        play('chair');
         return;
       }
       if (outcome === 'offline' || outcome === 'failed') setStuck(true);
@@ -131,13 +127,11 @@ export function Door({ topic = '', mode = 'table' }: { topic?: string; mode?: 't
     setHiddenAt(stamp);
 
     if (enters) {
-      play('chair');
       patch((s) => ({ guestIds: [...s.guestIds, id] }));
       setResult({ kind: 'entered', personId: id });
       return;
     }
 
-    play('tick');
     // Each refusal moves down the person's own pool, so saying no twice in a
     // night does not replay the same sentence.
     setResult({ kind: 'refused', personId: id, line: refusalLine(person, lang, stamp) });

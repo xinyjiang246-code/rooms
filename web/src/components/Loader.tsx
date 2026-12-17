@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useLang } from '../lib/i18n';
 import { LOADER_SEATS } from '../lib/loading';
 import { Avatar } from './Avatar';
-import { SoundToggle } from './SoundToggle';
 
 // Opening is people arriving, not a progress bar: a hairline that races to the
 // edge says "installing", while somebody sitting down and saying what they are
@@ -62,7 +61,6 @@ export function Loader({ onDone }: { onDone: () => void }) {
           /
           <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
         </div>
-        <SoundToggle />
       </div>
       {/* The sitter holds still and stays at full colour; the name in the
           corner is what sharpens across the entrance, 0 to 100. */}

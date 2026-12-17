@@ -11,7 +11,6 @@ import { OpeningCard } from '../components/OpeningCard';
 import { TurnView } from '../components/TurnView';
 import { Door } from '../components/Door';
 import { SCENES } from '../scenes';
-import { play } from '../lib/audio';
 import { ShareConversation } from './line';
 import { lineHref } from '../lib/lines';
 
@@ -142,7 +141,6 @@ function Street({ cityId, preview, stop }: { cityId: string; preview: boolean; s
 
   function pickTopic(id: string) {
     const next = session.hotspotId === id ? null : id;
-    play('tick');
     patch({ hotspotId: next });
     if (!next || draft || preview) return;
     try {

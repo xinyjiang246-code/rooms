@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useLang } from '../lib/i18n';
 import { usePeople } from '../lib/hooks';
 import { Avatar } from './Avatar';
-import { play } from '../lib/audio';
 import { mix, jitter } from '../pages/pages';
 import './pick-drawer.css';
 
@@ -37,7 +36,7 @@ export function PickDrawer({ mode, open, onClose, onChosen }: Props) {
     if (!open) return;
     setChosen([]); setAwake(null); setArmed(null);
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); play('tick'); onClose(); }
+      if (e.key === 'Escape') { e.preventDefault(); onClose(); }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -50,7 +49,7 @@ export function PickDrawer({ mode, open, onClose, onChosen }: Props) {
   function tap(id: string, pointer: string) {
     if (pointer === 'touch' && armed !== id) { setArmed(id); setAwake(id); return; }
     setArmed(null);
-    if (mode === 'one') { play('tick'); onChosen([id]); return; }
+    if (mode === 'one') { onChosen([id]); return; }
     setChosen((cs) => (cs.includes(id)
       ? cs.filter((x) => x !== id)
       : cs.length >= MAX_SEATS ? cs : [...cs, id]));
@@ -60,14 +59,14 @@ export function PickDrawer({ mode, open, onClose, onChosen }: Props) {
 
   return createPortal(
     <div className="drawer-layer" role="dialog" aria-modal="true" aria-label={t.changePerson}>
-      <button type="button" className="drawer-scrim" onClick={() => { play('tick'); onClose(); }} aria-label={t.changePerson}/>
+      <button type="button" className="drawer-scrim" onClick={() => { onClose(); }} aria-label={t.changePerson}/>
       <div className="pick-drawer">
         <header className="drawer-bar">
           <b>{t.changePerson}</b>
           <span className="drawer-lede">
             {armed ? t.tapAgain : mode === 'table' ? `${chosen.length}/${MAX_SEATS}` : ''}
           </span>
-          <button type="button" className="drawer-close" onClick={() => { play('tick'); onClose(); }} aria-label={t.close}>
+          <button type="button" className="drawer-close" onClick={() => { onClose(); }} aria-label={t.close}>
             <span aria-hidden="true">×</span>
           </button>
         </header>
@@ -105,7 +104,7 @@ export function PickDrawer({ mode, open, onClose, onChosen }: Props) {
               {seats.length ? seats.map((p) => name(p!)).join(lang === 'zh' ? '、' : ', ') : t.seatEmpty}
             </span>
             <button type="button" className="pick-sit" disabled={!chosen.length}
-              onClick={() => { play('chair'); onChosen(chosen); }}>
+              onClick={() => { onChosen(chosen); }}>
               {t.sitDown}
             </button>
           </footer>

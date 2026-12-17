@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { ReactNode } from 'react';
 import type { Hotspot, Scene } from '../scenes/types';
 import { useLang } from '../lib/i18n';
-import { play } from '../lib/audio';
 
 // The picture is a window, not a poster, and the camera only moves when you do.
 // Nothing follows the pointer: the street holds still, and when you choose an
@@ -295,9 +294,6 @@ export function SceneView({
               onFocus={() => setActive(h.id)}
               onBlur={() => setActive(null)}
               onClick={() => {
-                // Touch the thing first, then take the question: the sound is the
-                // object answering, not a click on glass.
-                play(h.touch ?? 'tick');
                 onPick(h);
               }}
             >
@@ -323,7 +319,6 @@ export function SceneView({
                 onClick={() => {
                   // Standing where you already are is how you step back out of
                   // whatever you had stepped up to look at.
-                  play('paper');
                   onStop(s.id);
                 }}
               >

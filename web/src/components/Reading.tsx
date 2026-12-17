@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom';
 import { api } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { bindingFor } from '../lib/bookLook';
-import { play } from '../lib/audio';
 import { setQuote } from '../lib/quote';
 import './reading.css';
 
@@ -355,7 +354,7 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
   }, [text, size, single, face]);
   function turn(direction: number) {
     const next = nav[start + stride * direction];
-    if (next) { setAt(next[0].i, next[0].s); setAnchor(null); play('paper'); }
+    if (next) { setAt(next[0].i, next[0].s); setAnchor(null); }
   }
   function find() {
     if (!matches.length) return;
@@ -473,7 +472,6 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
     setInks(prev => [...cut(prev, i, s, e), { i, s, e, c }].sort((a, b) => a.i - b.i || a.s - b.s));
     window.getSelection()?.removeAllRanges();
     setChip(null);
-    play('pencil');
   }
 
   function unmark() {
@@ -511,7 +509,6 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
           <button onClick={() => setSize(n => Math.min(1.55, +(n + 0.06).toFixed(2)))}
             aria-label={zh ? '字号大一点' : 'Larger type'} title={zh ? '字号大一点' : 'Larger type'}>A+</button>
           <button className="reader-face" onClick={() => {
-            play('tick');
             setFace(f => FACES[(FACES.indexOf(f) + 1) % FACES.length]);
           }} aria-label={zh ? FACE_LABEL[face][2] : 'Typeface'} title={zh ? FACE_LABEL[face][2] : 'Typeface'}>
             <span>{zh ? FACE_LABEL[face][0] : FACE_LABEL[face][1]}</span>
@@ -521,7 +518,7 @@ export function Reading({ id, title, author, from = bookmark(id), onClose, onDis
               <button key={name} type="button" className={'swatch ' + name} aria-pressed={theme === name}
                 aria-label={zh ? { paper: '纸白', night: '夜黑', moss: '护眼绿' }[name] : { paper: 'Paper', night: 'Night', moss: 'Moss' }[name]}
                 title={zh ? { paper: '纸白', night: '夜黑', moss: '护眼绿' }[name] : { paper: 'Paper', night: 'Night', moss: 'Moss' }[name]}
-                onClick={() => { play('tick'); setTheme(name); }} />
+                onClick={() => { setTheme(name); }} />
             ))}
           </span>
           <button onClick={onClose}>{zh ? '合上' : 'Close'} ×</button>

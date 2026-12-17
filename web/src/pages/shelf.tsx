@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import type { Person } from '../lib/api';
 import { useLang } from '../lib/i18n';
 import { usePeople } from '../lib/hooks';
-import { play } from '../lib/audio';
 import { COUNTRY } from '../lib/country';
 import { jacketStyle } from './Jacket';
 import { coverOf } from '../lib/covers';
@@ -41,7 +40,6 @@ export function PeopleShelf() {
             // whose book it is for anyone reading the page with their ears.
             aria-label={name(p)}
             style={jacketStyle(p.id)}
-            onClick={() => play('paper')}
           >
             <span className="album-board">
               <img src={coverOf(p.id) || '/jackets/' + p.id + '.jpg'} alt="" loading="lazy" decoding="async" width={500} height={700} />

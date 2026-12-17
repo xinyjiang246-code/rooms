@@ -4,7 +4,6 @@ import { useLang } from '../lib/i18n';
 import { usePeople } from '../lib/hooks';
 import { useSession } from '../lib/session';
 import { Avatar } from '../components/Avatar';
-import { play } from '../lib/audio';
 import { mix, jitter } from './pages';
 
 // The wall: every person at once, on a screen of its own. None of the room is
@@ -50,7 +49,6 @@ export function PickWall({ mode = 'one' }: { mode?: 'one' | 'table' }) {
   function choose(id: string) {
     if (mode === 'one') {
       // Not straight into the room: their page first, then the chair on it.
-      play('tick');
       navigate(`/people/${id}`);
       return;
     }
@@ -60,7 +58,6 @@ export function PickWall({ mode = 'one' }: { mode?: 'one' | 'table' }) {
   }
 
   function sit() {
-    play('chair');
     patch({ guestIds: chosen, workId: null });
     navigate('/table');
   }

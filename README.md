@@ -68,7 +68,7 @@ npm test            # 跑 web 与 server 的全部测试
 ```
 web/src/pages      各个页面：门厅、第一间、第二间、城市、舞台、人物册、说过的话、分享页
 web/src/components 桌子、书、舞台、聊天、搜索、人物头像等
-web/src/lib        会话、i18n、搜索、分享、声音等
+web/src/lib        会话、i18n、搜索、分享等
 server/src/seed.ts 人物、城市、作品的种子数据
 server/src/chat/   提示词、单人与多人回合、模型 provider
 server/data/books  书摘原文（txt）
