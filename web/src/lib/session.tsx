@@ -7,6 +7,7 @@ import { api, ApiError, type Basis, type CheckStatus, type CityMessage, type Cit
 import type { Lang } from './i18n';
 import { legacyRounds, roundOf } from './record';
 import { play } from './audio';
+import { roomRequestGate, applyToOriginRoom } from './roomRequest';
 
 export type Turn = {
   role: 'user' | 'assistant';
@@ -155,7 +156,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   const [pending, setPending] = useState<'one' | CityMode | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
-  const active = useRef<{ controller: AbortController; mode: 'one' | CityMode } | null>(null);
+  const [requests] = useState(() => roomRequestGate<'one' | CityMode>(session.place));
 
   useEffect(() => {
     if (!persistent) return;
@@ -166,7 +167,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
       setSaveFailed(true);
     }
   }, [persistent, session]);
-  useEffect(() => () => active.current?.controller.abort(), []);
+  useEffect(() => () => requests.cancel(), []);
 
   // "Last touched" only moves when the evening grows a line, so a reload or a
   // look at the page does not make an old conversation look fresh.
@@ -186,8 +187,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   }
 
   function reset() {
-    active.current?.controller.abort();
-    active.current = null;
+    requests.cancel();
     setPending(null);
     setLive(null);
     // A cleared thread is a new conversation on the server too: the living layer
@@ -227,12 +227,15 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   // A street seats its own evening: walking in from a person's room or from the
   // table does not bring the company along, it asks the street who is here.
   function begin(place: string, bareSeats = false) {
+    if (!requests.changeRoom(place)) return;
+    setPending(null);
+    setLive(null);
+    setNotice(null);
     setSession((s) => (s.place === place ? s : putAway(s, place, bareSeats)));
   }
 
   function close() {
-    active.current?.controller.abort();
-    active.current = null;
+    requests.cancel();
     setPending(null);
     setLive(null);
     setSession((s) => putAway(s, s.place));
@@ -246,8 +249,8 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   // Room One: one person, streamed. The line appears while it is being written,
   // and the verdict of the check lands on the finished turn.
   async function deliverOne(history: Turn[], lang: Lang, personId: string) {
-    const controller = new AbortController();
-    active.current = { controller, mode: 'one' };
+    const origin = {place: session.place, sid: session.sid};
+    const controller = requests.start('one');
     setPending('one');
     setLive(null);
     setNotice(null);
@@ -259,15 +262,14 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
         // A one-to-one preview must also opt out of the server's journal.
         { workId: session.workId, bookFrom: session.bookAt, lang, sessionId: persistent ? session.sid : undefined },
         controller.signal,
-        (text) => setLive(text),
+        (text) => { if (requests.owns(controller)) setLive(text); },
       );
-      if (controller.signal.aborted) return;
+      if (!requests.owns(controller)) return;
       if (reply.kind === 'placeholder') {
         setNotice('offline');
         return;
       }
-      setSession((s) => {
-
+      setSession((s) => applyToOriginRoom(s, origin, (s) => {
         const answer: Turn = {
           role: 'assistant' as const,
           content: reply.text,
@@ -285,13 +287,12 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
           turns: [...s.turns, answer].slice(-LIMIT),
           seq: s.seq + 1,
         };
-      });
+      }));
     } catch (e) {
-      if (!controller.signal.aborted) setNotice(noticeFor(e));
+      if (requests.owns(controller)) setNotice(noticeFor(e));
     } finally {
-      setLive(null);
-      if (active.current?.controller === controller) {
-        active.current = null;
+      if (requests.finish(controller)) {
+        setLive(null);
         setPending(null);
       }
     }
@@ -305,8 +306,8 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
       ? { role: 'user', content: t.content }
       : { role: 'assistant', content: t.content, personId: t.personId ?? '', replyTo: t.replyTo });
     const place = opts?.cityId ?? session.cityId ?? 'table';
-    const controller = new AbortController();
-    active.current = { controller, mode };
+    const origin = {place: session.place, sid: session.sid};
+    const controller = requests.start(mode);
     setPending(mode);
     setNotice(null);
     try {
@@ -320,7 +321,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
         ...(opts?.cityId ? { mode } : {}),
         addressedTo: mode === 'speak' ? history.at(-1)?.addressedTo : undefined,
       }, controller.signal);
-      if (controller.signal.aborted) return;
+      if (!requests.owns(controller)) return;
       if (reply.kind === 'placeholder' || reply.replies.length === 0) {
         setNotice('offline');
         return;
@@ -349,25 +350,22 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
       for (const [i, answer] of answers.entries()) {
         if (i > 0) {
           await new Promise((resolve) => setTimeout(resolve, SPEAK_GAP));
-          if (controller.signal.aborted) return;
+          if (!requests.owns(controller)) return;
         }
         const spoken = { ...answer, at: Date.now() };
-        setSession((s) => {
+        setSession((s) => applyToOriginRoom(s, origin, (s) => {
           // One round, filled in line by line, so the notebook and the thread
           // never disagree about who was heard.
           const journal = i === 0
             ? [...s.journal, roundOf(question, [spoken])]
             : [...s.journal.slice(0, -1), [...(s.journal.at(-1) ?? []), spoken]];
           return { ...s, journal, turns: [...s.turns, spoken].slice(-LIMIT), seq: s.seq + 1 };
-        });
+        }));
       }
     } catch (e) {
-      if (!controller.signal.aborted) setNotice(noticeFor(e));
+      if (requests.owns(controller)) setNotice(noticeFor(e));
     } finally {
-      if (active.current?.controller === controller) {
-        active.current = null;
-        setPending(null);
-      }
+      if (requests.finish(controller)) setPending(null);
     }
   }
 
@@ -375,9 +373,9 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
     const content = text.trim();
     if (!content || session.guestIds.length === 0) return;
     play('tick');
-    if (active.current) {
-      if (active.current.mode !== 'listen' || !opts?.cityId) return;
-      active.current.controller.abort();
+    if (requests.current) {
+      if (requests.current.mode !== 'listen' || !opts?.cityId) return;
+      requests.cancel();
     }
     const turn: Turn = {
       role: 'user',
@@ -396,7 +394,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   }
 
   async function listen(lang: Lang, opts: SendOptions) {
-    if (active.current || session.guestIds.length < 2 || !opts.cityId) return;
+    if (requests.current || session.guestIds.length < 2 || !opts.cityId) return;
     await deliver(session.turns, lang, 'listen', opts);
   }
 
@@ -404,13 +402,13 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   // table's transcript goes to the server exactly as it stands, the newcomer's
   // first line comes back, and both the seat and the line land together.
   async function knock(personId: string, lang: Lang, opts?: SendOptions): Promise<KnockOutcome> {
-    if (active.current) return 'busy';
+    if (requests.current) return 'busy';
     if (session.guestIds.includes(personId) || session.guestIds.length >= 6) return 'busy';
+    const origin = { place: session.place, sid: session.sid };
     const messages: CityMessage[] = session.turns.map((t) => t.role === 'user'
       ? { role: 'user', content: t.content }
       : { role: 'assistant', content: t.content, personId: t.personId ?? '', replyTo: t.replyTo });
-    const controller = new AbortController();
-    active.current = { controller, mode: 'speak' };
+    const controller = requests.start('speak');
     setPending('speak');
     setNotice(null);
     try {
@@ -424,7 +422,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
         workId: session.workId,
         bookFrom: session.bookAt,
       }, controller.signal);
-      if (controller.signal.aborted) return 'aborted';
+      if (!requests.owns(controller)) return 'aborted';
       if (reply.kind === 'placeholder' || !reply.reply) {
         setNotice('offline');
         return 'offline';
@@ -439,7 +437,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
         kind: 'extension',
         ...(reply.check ? { check: reply.check.status, reason: reply.check.reason } : {}),
       };
-      setSession((s) => {
+      setSession((s) => applyToOriginRoom(s, origin, (s) => {
         if (s.guestIds.includes(personId)) return s;
         return {
           ...s,
@@ -449,21 +447,18 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
           seq: s.seq + 1,
           doorAt: s.seq + 1,
         };
-      });
+      }));
       return 'entered';
     } catch (e) {
-      if (!controller.signal.aborted) setNotice(noticeFor(e));
+      if (requests.owns(controller)) setNotice(noticeFor(e));
       return 'failed';
     } finally {
-      if (active.current?.controller === controller) {
-        active.current = null;
-        setPending(null);
-      }
+      if (requests.finish(controller)) setPending(null);
     }
   }
 
   async function retry(lang: Lang, opts?: SendOptions) {
-    if (active.current || session.guestIds.length === 0) return;
+    if (requests.current || session.guestIds.length === 0) return;
     const last = session.turns[session.turns.length - 1];
     if (!last || last.role !== 'user') return;
     if (opts?.room === 'one') {

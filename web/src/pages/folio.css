@@ -661,3 +661,29 @@
 @media (max-width: 740px) {
   .bio-portrait .avatar { filter: none; }
 }
+
+/* The heading and safe export entry belong to the book, not after the illustration. */
+.volume-guide {
+  display:flex; justify-content:space-between; gap:.65rem 1.25rem; align-items:end;
+  width:min(100%,52rem); margin:0 auto 1.1rem; color:var(--ink);
+}
+.volume-guide h1 { font:clamp(1.8rem,5vw,3rem)/1.1 var(--font-name); margin:.2rem 0 .4rem; }
+.volume-guide p { margin:0; max-width:30rem; line-height:1.54; font-size:.92rem; color:#5e4a3c; }
+.volume-guide p:first-child { font:600 .76rem var(--font-ui); letter-spacing:.08em; color:#715547; }
+.volume-guide-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.38rem .6rem; }
+.volume-guide-actions .share-open {
+  min-height:44px; padding:.5rem .75rem; border:1px solid var(--print,#674337);
+  background:var(--print,#674337); color:#fffaf2; border-radius:.25rem; white-space:nowrap;
+}
+.volume-guide-actions label { color:#5e4a3c; font:600 .82rem var(--font-ui); }
+.volume-guide-actions select {
+  display:block; min-height:32px; width:min(42vw,12rem); color:#573e32; font:400 .86rem var(--font-ui);
+  background:#fbf6eb; border:1px solid #c5aa8f; border-radius:.22rem;
+}
+.volume[data-single=true] .folio { width:50%; margin-inline:auto; grid-template-columns:minmax(0,1fr); aspect-ratio:5/7; }
+.volume[data-single=true] .folio > .folio-sheet { border-radius:3px; }
+@media(max-width:740px){
+  .volume-guide { display:block; margin:.25rem auto .75rem; }
+  .volume-guide-actions { margin-top:.45rem; }
+}
+/* Supported selection remains visible before any page is turned on short screens. */

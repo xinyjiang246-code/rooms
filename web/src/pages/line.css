@@ -71,3 +71,17 @@ body:has(.print-dialog[open]) { overflow:hidden; }
 .seats .share-open,.seats-label .share-open { color:var(--ink-soft); font-size:.8rem; white-space:nowrap; }
 .seats-label .share-open { margin-left:.75rem; }
 .letter-foot-right { flex-wrap:wrap; justify-content:flex-end; }
+
+.print-header { width:min(100%,38rem); margin:.05rem auto .85rem; }
+.print-intro h2 { font:clamp(1.45rem,4vw,2.05rem)/1.15 var(--font-name); margin:.18rem 0 .38rem; }
+.print-intro p { margin:0 0 .35rem; line-height:1.55; font-size:.88rem; color:#5f4b3b; }
+.print-intro .print-kicker { font:650 .75rem var(--font-ui); letter-spacing:.08em; color:#715547; }
+.print-header .print-actions { justify-content:flex-start; gap:.12rem .85rem; margin:.38rem 0; }
+.print-header .print-actions button { min-height:44px; }
+.print-reader .print-pager { margin:.2rem auto .25rem; }
+.print-loading { color:#695140; }
+.print-pick-note { color:#665144; margin:.2rem 0 .55rem; }
+@media(max-width:520px) {
+  .print-header { margin-bottom:.52rem; }
+  .print-header .print-actions { gap:.1rem .53rem; }
+}
