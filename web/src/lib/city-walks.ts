@@ -1,8 +1,8 @@
-import { parisWalk } from './city-walk-paris';
-import { beijingWalk } from './city-walk-beijing';
-import { tokyoWalk, pragueWalk } from './city-walk-tokyo-prague';
-import { shanghaiWalk } from './city-walk-shanghai';
-import { newYorkWalk, buenosAiresWalk } from './city-walk-americas';
+import { parisWalk } from './city-walk-paris.ts';
+import { beijingWalk } from './city-walk-beijing.ts';
+import { tokyoWalk, pragueWalk } from './city-walk-tokyo-prague.ts';
+import { shanghaiWalk } from './city-walk-shanghai.ts';
+import { newYorkWalk, buenosAiresWalk } from './city-walk-americas.ts';
 import type { WalkStop } from './city-walk-types';
 
 export const CITY_WALKS: readonly WalkStop[] = [

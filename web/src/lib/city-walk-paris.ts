@@ -1,5 +1,5 @@
-import { address, envelopeExample, guides, WALK_SOURCES, WALK_LENSES, guideReading, type Lens, type Guide } from './paris-time-walk';
-import { walkFollowups, walkIntroductions, walkStageContext } from './paris-walk-followups';
+import { address, envelopeExample, guides, WALK_SOURCES, WALK_LENSES, guideReading, type Lens, type Guide } from './paris-time-walk.ts';
+import { walkFollowups, walkIntroductions, walkStageContext } from './paris-walk-followups.ts';
 import type { WalkGuide, WalkReading, WalkStop } from './city-walk-types';
 
 function parisGuide(id:Guide):WalkGuide {
