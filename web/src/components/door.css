@@ -96,6 +96,11 @@
   border-color: var(--ink);
 }
 
+.door-open:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
 .door-quote {
   grid-column: 3; grid-row: 1;
   margin: 0; min-width: 0;

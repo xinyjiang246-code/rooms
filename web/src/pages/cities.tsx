@@ -258,7 +258,7 @@ function Street({ cityId, preview, stop }: { cityId: string; preview: boolean; s
                 </div>
               )}
             </section>
-            <Door topic={[scene.title[lang], picked?.prompt].filter(Boolean).join(' ')} />
+            <Door mode="city" topic={[scene.title[lang], picked?.prompt].filter(Boolean).join(' ')} />
             {(notice === 'generate' || notice === 'text' || notice === 'request') && session.turns[session.turns.length - 1]?.role === 'user' && (
               <button type="button" className="city-retry" disabled={!guests.length} onClick={() => submit(true)}>{t.retryRound}</button>
             )}

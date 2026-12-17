@@ -161,7 +161,7 @@ export function TurnView({
         <details className="turn-basis" onToggle={(e) => reveal(e.currentTarget)}>
           <summary>{label}</summary>
           <div className="basis-body">
-            {outOfEra && refs?.length ? <p className="basis-note">{lang === 'zh' ? '由读者现场念给他听。' : 'Read aloud by the reader.'}</p> : outOfEra && (
+            {outOfEra && refs?.length ? <p className="basis-note">{lang === 'zh' ? '他没读过这本书，这段原文是读者带进对话里的。' : 'He never read this book; the reader brought this passage into the conversation.'}</p> : outOfEra && (
               <p className="basis-note">
                 {undated
                   ? t.bookNobodyRead

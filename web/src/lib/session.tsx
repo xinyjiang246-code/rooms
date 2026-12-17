@@ -44,6 +44,13 @@ export type RoomSession = {
   touchedAt: number;
   bookAt: number;      // which paragraph the table has reached
   bookTotal: number;   // how many paragraphs the book has
+  /** Moves forward every time the thread grows. turns.length stops moving once
+   *  the thread is trimmed at LIMIT, so anything that must tell "a new line was
+   *  said" apart from "the same last line" reads this instead. */
+  seq: number;
+  /** The stamp at which the door last knocked, or someone last came in through
+   *  it. The door stays quiet until the table has moved on a few lines. */
+  doorAt: number;
 };
 
 export type SendOptions = {
@@ -52,6 +59,7 @@ export type SendOptions = {
   room?: 'one' | 'table';
 };
 export type Notice = 'offline' | 'text' | 'generate' | 'request' | null;
+export type KnockOutcome = 'entered' | 'offline' | 'failed' | 'busy' | 'aborted';
 
 type Ctx = {
   session: RoomSession;
@@ -70,6 +78,9 @@ type Ctx = {
   send: (text: string, lang: Lang, opts?: SendOptions) => Promise<void>;
   listen: (lang: Lang, opts: SendOptions) => Promise<void>;
   retry: (lang: Lang, opts?: SendOptions) => Promise<void>;
+  /** Open the table's door for someone: they come in with a first line that
+   *  answers what the table was saying, seated in one move. Not a silent seat. */
+  knock: (personId: string, lang: Lang, opts?: SendOptions) => Promise<KnockOutcome>;
 };
 
 const KEY = 'rooms:session';
@@ -78,7 +89,7 @@ const SPEAK_GAP = 1500;
 const newSid = () => (globalThis.crypto?.randomUUID?.() ?? `s-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 const EMPTY = (): RoomSession => ({
   sid: newSid(), place: 'one', touchedAt: 0, guestIds: [], workId: null, cityId: null, hotspotId: null, openingId: null,
-  turns: [], journal: [], threadStart: 0, bookAt: 0, bookTotal: 0,
+  turns: [], journal: [], threadStart: 0, bookAt: 0, bookTotal: 0, seq: 0, doorAt: 0,
 });
 
 function readTurn(raw: unknown): Turn | null {
@@ -128,6 +139,8 @@ function load(): RoomSession {
       threadStart: typeof v.threadStart === 'number' ? Math.min(journal.length, Math.max(0, v.threadStart)) : 0,
       bookAt: typeof v.bookAt === 'number' && v.bookAt >= 0 ? v.bookAt : 0,
       bookTotal: typeof v.bookTotal === 'number' && v.bookTotal >= 0 ? v.bookTotal : 0,
+      seq: typeof v.seq === 'number' && v.seq >= 0 ? v.seq : turns.length,
+      doorAt: typeof v.doorAt === 'number' && v.doorAt >= 0 ? v.doorAt : 0,
     };
   } catch {
     return EMPTY();
@@ -182,6 +195,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
     setSession((s) => ({
       ...s, sid: newSid(), workId: null, hotspotId: null, openingId: null,
       journal: s.journal.slice(0, s.threadStart), turns: [], bookAt: 0, bookTotal: 0,
+      doorAt: 0,
     }));
     setNotice(null);
   }
@@ -202,6 +216,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
       place,
       sid: newSid(),
       turns: [],
+      doorAt: 0,
       journal: [...s.journal, ...kept],
       threadStart: s.journal.length + kept.length,
       hotspotId: null,
@@ -268,6 +283,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
           ...s,
           journal: [...s.journal, roundOf(history.at(-1), [answer])],
           turns: [...s.turns, answer].slice(-LIMIT),
+          seq: s.seq + 1,
         };
       });
     } catch (e) {
@@ -342,7 +358,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
           const journal = i === 0
             ? [...s.journal, roundOf(question, [spoken])]
             : [...s.journal.slice(0, -1), [...(s.journal.at(-1) ?? []), spoken]];
-          return { ...s, journal, turns: [...s.turns, spoken].slice(-LIMIT) };
+          return { ...s, journal, turns: [...s.turns, spoken].slice(-LIMIT), seq: s.seq + 1 };
         });
       }
     } catch (e) {
@@ -371,7 +387,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
     };
     if ((opts?.cityId || opts?.room === 'table') && opts.addressedTo) turn.addressedTo = opts.addressedTo;
     const history = [...session.turns, turn].slice(-LIMIT);
-    setSession((s) => ({ ...s, turns: history }));
+    setSession((s) => ({ ...s, turns: history, seq: s.seq + 1 }));
     if (opts?.room === 'one') {
       await deliverOne(history, lang, session.guestIds[0]);
       return;
@@ -382,6 +398,68 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   async function listen(lang: Lang, opts: SendOptions) {
     if (active.current || session.guestIds.length < 2 || !opts.cityId) return;
     await deliver(session.turns, lang, 'listen', opts);
+  }
+
+  // The door: someone outside comes in with an answer, not with a chair. The
+  // table's transcript goes to the server exactly as it stands, the newcomer's
+  // first line comes back, and both the seat and the line land together.
+  async function knock(personId: string, lang: Lang, opts?: SendOptions): Promise<KnockOutcome> {
+    if (active.current) return 'busy';
+    if (session.guestIds.includes(personId) || session.guestIds.length >= 6) return 'busy';
+    const messages: CityMessage[] = session.turns.map((t) => t.role === 'user'
+      ? { role: 'user', content: t.content }
+      : { role: 'assistant', content: t.content, personId: t.personId ?? '', replyTo: t.replyTo });
+    const controller = new AbortController();
+    active.current = { controller, mode: 'speak' };
+    setPending('speak');
+    setNotice(null);
+    try {
+      const reply = await api.knockDoor(messages, {
+        guestIds: session.guestIds,
+        personId,
+        purpose: opts?.purpose?.slice(0, 500) ?? '',
+        scenePrompt: opts?.scenePrompt?.slice(0, 500) ?? '',
+        lang,
+        sessionId: session.sid,
+        workId: session.workId,
+        bookFrom: session.bookAt,
+      }, controller.signal);
+      if (controller.signal.aborted) return 'aborted';
+      if (reply.kind === 'placeholder' || !reply.reply) {
+        setNotice('offline');
+        return 'offline';
+      }
+      const spoken: Turn = {
+        role: 'assistant',
+        content: reply.reply.text,
+        personId,
+        replyTo: reply.reply.replyTo ?? null,
+        at: Date.now(),
+        where: 'table',
+        kind: 'extension',
+        ...(reply.check ? { check: reply.check.status, reason: reply.check.reason } : {}),
+      };
+      setSession((s) => {
+        if (s.guestIds.includes(personId)) return s;
+        return {
+          ...s,
+          guestIds: [...s.guestIds, personId].slice(0, 6),
+          journal: [...s.journal, roundOf(undefined, [spoken])],
+          turns: [...s.turns, spoken].slice(-LIMIT),
+          seq: s.seq + 1,
+          doorAt: s.seq + 1,
+        };
+      });
+      return 'entered';
+    } catch (e) {
+      if (!controller.signal.aborted) setNotice(noticeFor(e));
+      return 'failed';
+    } finally {
+      if (active.current?.controller === controller) {
+        active.current = null;
+        setPending(null);
+      }
+    }
   }
 
   async function retry(lang: Lang, opts?: SendOptions) {
@@ -398,7 +476,7 @@ export function SessionProvider({ children, persistent = true }: { children: Rea
   return (
     <SessionContext.Provider value={{
       session, saveFailed, sending: pending !== null, listening: pending === 'listen', live, notice,
-      patch, reset, begin, close, send, listen, retry,
+      patch, reset, begin, close, send, listen, retry, knock,
     }}>
       {children}
     </SessionContext.Provider>

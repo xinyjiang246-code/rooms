@@ -144,6 +144,18 @@ export type CityRoundReply = {
   check?: { status: CheckStatus; reason: string } | null;
 };
 
+// Someone outside the table has just come in. One voice, and it answers what
+// the table was saying before the door opened.
+export type DoorRound = {
+  guestIds: string[]; personId: string; purpose: string; scenePrompt: string; lang: Lang;
+  workId: string | null; bookFrom?: number; sessionId?: string;
+};
+export type DoorReply = {
+  kind: TurnKind | 'placeholder';
+  reply: CityReply | null;
+  check?: { status: CheckStatus; reason: string } | null;
+};
+
 // Match the turn route's history and request-size limits, keeping the latest message.
 function turnBody(history: ChatMessage[], context: object): string {
   const messages = history.slice(-40);
@@ -235,6 +247,18 @@ async function sendCityRound(cityId: string, history: CityMessage[], round: City
   return data;
 }
 
+async function knockDoor(history: CityMessage[], round: DoorRound, signal: AbortSignal): Promise<DoorReply> {
+  const response = await fetch('/api/table/door', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: turnBody(history, round),
+    signal,
+  });
+  const data = await response.json().catch(() => null) as (DoorReply & { layer?: Layer; error?: string }) | null;
+  if (!response.ok || !data) throw new ApiError(data?.layer ?? 'generate', data?.error ?? 'The door did not open.');
+  return data;
+}
+
 // Three sketches read off a transcript: what he was like, what you were like,
 // and how the others at the table saw him.
 export type Impression = {
@@ -303,4 +327,5 @@ export const api = {
   cities: () => get<City[]>('/api/cities'),
   sendTurn,
   sendCityRound,
+  knockDoor,
 };
