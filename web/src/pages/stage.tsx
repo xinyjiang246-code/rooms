@@ -12,8 +12,7 @@ import { lineHref } from '../lib/lines';
 import { TurnView } from '../components/TurnView';
 import { SCENES } from '../scenes';
 import type { Seat } from '../scenes/types';
-import { PARIS_WALK_HREF, guides, type Guide } from '../lib/paris-time-walk';
-import { walkStageContext } from '../lib/paris-walk-followups';
+import { findWalk, walkHref } from '../lib/city-walks';
 import { clearWalkStageDraft, readWalkStageDraft } from '../lib/walk-stage-draft';
 
 // The third room as a stage: the drawing is the room, guests stand in it as
@@ -40,7 +39,7 @@ const POSTCARD = {
 export function StageRoom({ chatConfigured }: { chatConfigured: boolean }) {
   const { cityId = '' } = useParams();
   const { state } = useLocation();
-  const ticket = cityId === 'paris' && typeof state?.walkTicket === 'string' ? state.walkTicket : null;
+  const ticket = findWalk(cityId) && typeof state?.walkTicket === 'string' ? state.walkTicket : null;
   return <Stage key={ticket ?? cityId} cityId={cityId} walkTicket={ticket} chatConfigured={chatConfigured} />;
 }
 
@@ -74,11 +73,16 @@ function Stage({ cityId, walkTicket, chatConfigured }: { cityId: string; walkTic
   const { data: works } = useWorks(session.guestIds[0] ?? '');
   const scene = Object.hasOwn(SCENES, cityId) ? SCENES[cityId] : undefined;
 
-  const [walkDraft, setWalkDraft] = useState(() => readWalkStageDraft(walkTicket));
-  const [walkGuide, setWalkGuide] = useState<Guide | null>(() => readWalkStageDraft(walkTicket)?.guide ?? null);
-  const [to, setTo] = useState<string | null>(walkGuide);
-  // React can read the initializer twice; consume only after the stage mounts.
-  useEffect(() => { clearWalkStageDraft(walkTicket); }, [walkTicket]);
+  const walk=findWalk(cityId);
+  const [walkDraft, setWalkDraft] = useState(() => {
+    const offered=readWalkStageDraft(walkTicket,cityId);
+    return walk?.guides.some(g=>g.id===offered?.guide) ? offered : null;
+  });
+  const walkGuide=walk?.guides.find(g=>g.id===walkDraft?.guide);
+  const lastGuidedSend=useRef<{guide:string; text:string}|null>(null);
+  const [to, setTo] = useState<string | null>(null);
+  // React can read the initializer twice; consume only after this city mounts.
+  useEffect(() => { clearWalkStageDraft(walkTicket,cityId); }, [walkTicket,cityId]);
   const [stop, setStop] = useState<string | undefined>(undefined);
   const [glow, setGlow] = useState<string | null>(null);
   const [rail, setRail] = useState(false);
@@ -120,14 +124,14 @@ function Stage({ cityId, walkTicket, chatConfigured }: { cityId: string; walkTic
   useEffect(() => { if (stale) setRail(true); }, [stale]);
 
   useEffect(() => {
-    if (invited.current || !walkDraft || session.place !== 'city:paris' || !people?.some(person => person.id === walkDraft.guide)) return;
+    if (invited.current || !walkDraft || session.place !== `city:${cityId}` || !people?.some(person => person.id === walkDraft.guide)) return;
     invited.current = true;
     const id = walkDraft.guide;
     if (!session.guestIds.includes(id) && session.guestIds.length < MAX_GUESTS) {
       patch(s => s.guestIds.includes(id) || s.guestIds.length >= MAX_GUESTS ? {} : {guestIds: [...s.guestIds,id]});
     }
     // If the table is full, the draft can wait while the owner adjusts seats.
-  }, [people, session.place, session.guestIds, walkDraft, patch]);
+  }, [people, session.place, session.guestIds, walkDraft, patch, cityId]);
 
   const asked = useRef(false);
   useEffect(() => {
@@ -302,28 +306,36 @@ function Stage({ cityId, walkTicket, chatConfigured }: { cityId: string; walkTic
     } catch { /* the draft stays in memory when storage is closed */ }
   }
 
-  function opts() {
+  function opts(guideId?:string) {
     return {
       cityId,
       purpose: workTitle ? t.aroundWork.replace('{work}', workTitle) : '',
-      scenePrompt: [walkGuide ? walkStageContext(walkGuide, lang) : null, scene?.title[lang], postcard?.scene, picked?.prompt].filter(Boolean).join(' '),
+      scenePrompt: [walk?.guides.find(g=>g.id===guideId)?.stageContext[lang], scene?.title[lang], postcard?.scene, picked?.prompt].filter(Boolean).join(' '),
     };
   }
 
   function say(text: string) {
     const line = text.trim();
     if (!line || (sending && !listening)) return;
+    lastGuidedSend.current=null;
     updateDraft('');
     void send(line, lang, { ...opts(), addressedTo: toPerson?.id });
   }
 
   function submit(retryRound = false) {
-    if (retryRound) { void retry(lang, opts()); return; }
+    if (retryRound) {
+      const last=session.turns.at(-1);
+      const previous=lastGuidedSend.current;
+      const guided=previous && last?.role==='user' && last.content===previous.text && last.addressedTo===previous.guide;
+      void retry(lang, opts(guided ? previous.guide : undefined));
+      return;
+    }
     if (walkDraft) {
       const question=walkDraft.question.trim();
       if (!chatConfigured || !guidedGuestSeated || !question || sending) return;
+      lastGuidedSend.current={guide:walkDraft.guide,text:question};
       setWalkDraft(null);
-      void send(question, lang, { ...opts(), addressedTo: walkDraft.guide });
+      void send(question, lang, { ...opts(walkDraft.guide), addressedTo: walkDraft.guide });
       return;
     }
     say(draft);
@@ -351,10 +363,10 @@ function Stage({ cityId, walkTicket, chatConfigured }: { cityId: string; walkTic
             </Link>
           ))}
         </nav>
-        {cityId === 'paris' ? <div className="city-time-walk-links">
-          <Link to={PARIS_WALK_HREF} className="time-walk-entry">{lang === 'zh' ? '巴黎时空散步' : 'Paris time walk'}</Link>
+        <div className="city-time-walk-links">
+          {walk && <Link to={walkHref(cityId)} className="time-walk-entry">{lang === 'zh' ? '时空散步' : 'Time walk'}</Link>}
           <Link to={`/cities/${cityId}`} className="stage-switch">{t.stageSeated}</Link>
-        </div> : <Link to={`/cities/${cityId}`} className="stage-switch">{t.stageSeated}</Link>}
+        </div>
       </div>
       {error && <p role="alert">{t.cityError}</p>}
 
@@ -604,17 +616,17 @@ function Stage({ cityId, walkTicket, chatConfigured }: { cityId: string; walkTic
 
             <div className="at-write">
               {walkDraft && <div className="tw-stage-note">
-                <strong>{lang === 'zh' ? '花神咖啡馆 · 占领时期 · 未发送的散步草稿' : 'Café de Flore · Occupation era · Unsent walk draft'}</strong>
+                <strong>{walk?.place[lang]} · {walk?.past.era[lang]} · {lang === 'zh' ? '未发送的散步草稿' : 'Unsent walk draft'}</strong>
                 <p>{!chatConfigured
                   ? (lang === 'zh' ? '本机未配置对话模型。问题可以先改，不会自动发送。' : 'This local build has no chat model configured. Edit the question if you like. Nothing is sent automatically.')
                   : !guidedGuestSeated
                     ? (lang === 'zh' ? '先给同行者留个座。已有的同席者不会被替换。' : 'Make room for your companion first. Nobody already at the table will be replaced.')
                     : (lang === 'zh' ? '确认发送才把这句话交给同行者。' : 'Your companion receives this only if you choose to send it.')}</p>
                 {!guidedGuestSeated && <button className="tw-text-button" type="button" onClick={() => {setRail(true);setSettings(true);}}>{lang === 'zh' ? '调整座位' : 'Adjust seats'}</button>}
-                <button className="tw-text-button" type="button" onClick={() => {setWalkDraft(null);setWalkGuide(null);setTo(null);}}>{lang === 'zh' ? '放下这张纸条' : 'Set this note aside'}</button>
+                <button className="tw-text-button" type="button" onClick={() => {setWalkDraft(null);}}>{lang === 'zh' ? '放下这张纸条' : 'Set this note aside'}</button>
               </div>}
               <form className="at-composer" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-                <span className="at-to">{walkDraft ? t.stageTo.replace('{name}', guides[walkDraft.guide].name[lang]) : toPerson ? t.stageTo.replace('{name}', name(toPerson)) : t.stageToTable}</span>
+                <span className="at-to">{walkGuide ? t.stageTo.replace('{name}', walkGuide.name[lang]) : toPerson ? t.stageTo.replace('{name}', name(toPerson)) : t.stageToTable}</span>
                 <textarea
                   rows={1}
                   maxLength={4000}

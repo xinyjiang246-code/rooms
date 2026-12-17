@@ -13,7 +13,7 @@ export const walkIntroductions: Record<Guide, Local> = {
   },
 };
 
-export const walkFollowups: Record<Guide, readonly Question[]> = {
+export const walkFollowups: Record<Guide, readonly [Question, Question]> = {
   sartre: [
     {
       id:'stove',

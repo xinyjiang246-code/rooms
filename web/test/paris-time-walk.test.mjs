@@ -50,7 +50,7 @@ test('each guide re-asks the same carried question from materially different evi
 });
 
 test('the separate walk does not write drafts or call chat APIs; the portable sample is not linked to a missing route', () => {
-  const view = readFileSync(new URL('../src/pages/ParisTimeWalk.tsx', import.meta.url),'utf8');
+  const view = readFileSync(new URL('../src/pages/CityTimeWalk.tsx', import.meta.url),'utf8');
   const sample = readFileSync(new URL('../src/pages/ParisDemo.tsx', import.meta.url),'utf8');
   const app = readFileSync(new URL('../src/main.tsx', import.meta.url),'utf8');
   assert.doesNotMatch(view, /localStorage|sessionStorage|geolocation|fetch\s*\(|useSession|\/api\/|URLSearchParams/);
@@ -77,24 +77,24 @@ test('each historically distinct guide has an independent introduction and two s
 
 test('the opted-in handoff ticket does not expose the question and is consumed on pickup', () => {
   const q='What happened to the old café when the rent rose?';
-  const t=offerWalkStageDraft('sartre', q);
+  const t=offerWalkStageDraft('paris','sartre', q);
   assert.equal(typeof t,'string');
   assert.ok(!t.includes('rent'));
-  assert.equal(readWalkStageDraft('unexpected'), null);
-  assert.deepEqual(readWalkStageDraft(t),{guide:'sartre',question:q});
+  assert.equal(readWalkStageDraft('unexpected','paris'), null);
+  assert.deepEqual(readWalkStageDraft(t,'paris'),{cityId:'paris',guide:'sartre',question:q});
   // React StrictMode can read twice before the stage body mounts.
-  assert.deepEqual(readWalkStageDraft(t),{guide:'sartre',question:q});
-  clearWalkStageDraft(t);
-  assert.equal(readWalkStageDraft(t),null);
-  assert.equal(offerWalkStageDraft('kafka',' '),null);
+  assert.deepEqual(readWalkStageDraft(t,'paris'),{cityId:'paris',guide:'sartre',question:q});
+  clearWalkStageDraft(t,'paris');
+  assert.equal(readWalkStageDraft(t,'paris'),null);
+  assert.equal(offerWalkStageDraft('paris','kafka',' '),null);
 });
 
 test('only local mode offers staging and it preserves an existing stage draft until explicit send', () => {
-  const view=readFileSync(new URL('../src/pages/ParisTimeWalk.tsx', import.meta.url),'utf8');
+  const view=readFileSync(new URL('../src/pages/CityTimeWalk.tsx', import.meta.url),'utf8');
   const stage=readFileSync(new URL('../src/pages/stage.tsx', import.meta.url),'utf8');
   assert.match(view,/\{live && <button[^>]*onClick=\{toStage\}/);
   assert.match(view,/state:\{walkTicket:ticket\}/);
-  assert.doesNotMatch(view,/offerWalkStageDraft\(guide,\s*observation\)/);
+  assert.doesNotMatch(view,/offerWalkStageDraft\([^)]*observation/);
   assert.match(stage,/value=\{walkDraft\?\.question \?\? draft\}/);
   assert.match(stage,/else updateDraft\(e\.target\.value\)/);
   assert.match(stage,/\.\.\.s\.guestIds,id/);

@@ -1,3 +1,4 @@
+import { findWalk } from '../lib/city-walks';
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useLang } from '../lib/i18n';
@@ -81,7 +82,12 @@ function PlaceLine() {
   } else if (segs[0] === 'cities') {
     parts = [t.room3.num, t.room3.title];
     if (segs[2] === 'demo') parts.push(lang === 'zh' ? '示例对谈 · 巴黎' : 'Sample conversation · Paris');
-    else if (segs[2] === 'time-walk') parts.push(lang === 'zh' ? '巴黎时空散步' : 'Paris time walk');
+    else if (segs[1] === 'time-walks') parts.push(lang === 'zh' ? '时空散步' : 'City time walks');
+    else if (segs[2] === 'time-walk') {
+      const walk = findWalk(segs[1]);
+      if (walk) parts.push(walk.name[lang]);
+      parts.push(lang === 'zh' ? '时空散步' : 'Time walk');
+    }
     else if (segs[1] === 'draw') parts.push(t.drawCity);
     else if (segs[1]) { const n = cityName(segs[1]); if (n) parts.push(n); }
   } else if (segs[0] === 'line') {

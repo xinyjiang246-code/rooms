@@ -14,7 +14,7 @@ import { SCENES } from '../scenes';
 import { play } from '../lib/audio';
 import { ShareConversation } from './line';
 import { lineHref } from '../lib/lines';
-import { PARIS_WALK_HREF } from '../lib/paris-time-walk';
+import { WALKS_HREF, findWalk, walkHref } from '../lib/city-walks';
 
 export function CityList() {
   const { t, lang } = useLang();
@@ -27,7 +27,10 @@ export function CityList() {
       <Link to="/" className="back">{t.backHall}</Link>
       <h1>{t.room3.title}</h1>
       <p className="lede">{t.r3Lede}</p>
-      <Link to="/cities/draw" className="draw-entry-link">{t.drawCity} <span aria-hidden="true">→</span></Link>
+      <div className="city-time-walk-links">
+        <Link to="/cities/draw" className="draw-entry-link">{t.drawCity} <span aria-hidden="true">→</span></Link>
+        <Link to={WALKS_HREF} className="time-walk-entry">{lang==='zh' ? '去时空散步' : 'Browse city time walks'}</Link>
+      </div>
       {error && <p role="alert">{t.cityError}</p>}
       <div className="cities">
         {cities?.filter(c => SCENES[c.id]).map(c => (
@@ -205,10 +208,10 @@ function Street({ cityId, preview, stop }: { cityId: string; preview: boolean; s
             </Link>
           ))}
         </nav>
-        {cityId === 'paris' ? <div className="city-time-walk-links">
-          <Link to={PARIS_WALK_HREF} className="time-walk-entry">{lang === 'zh' ? '巴黎时空散步' : 'Paris time walk'}</Link>
+        <div className="city-time-walk-links">
+          {findWalk(cityId) && <Link to={walkHref(cityId)} className="time-walk-entry">{lang === 'zh' ? '时空散步' : 'Time walk'}</Link>}
           {!preview && <Link to={`/cities/${cityId}/stage`} className="stage-switch">{t.stageEnter}</Link>}
-        </div> : !preview && <Link to={`/cities/${cityId}/stage`} className="stage-switch">{t.stageEnter}</Link>}
+        </div>
       </div>
       {/* Only say the city is missing when there is no scene to stand in: a
           failed roster fetch must not print an error over a working street. */}
