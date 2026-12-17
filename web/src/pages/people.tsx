@@ -193,6 +193,15 @@ function Volume({ id }: { id: string }) {
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 740px)').matches);
   const finger = useRef<{ x: number; y: number } | null>(null);
   const holder = useRef<HTMLDivElement>(null);
+  const contents = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (e: PointerEvent) => {
+      const panel = contents.current;
+      if (panel?.open && e.target instanceof Node && !panel.contains(e.target)) panel.open = false;
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, []);
   useEffect(() => {
     let live = true;
     api.profile(id).then(p => { if (live) setProfile(p); }).catch(() => { if (live) setError(true); });
@@ -325,7 +334,7 @@ function Volume({ id }: { id: string }) {
   }, [from]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
-      if (document.querySelector('dialog[open]') || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input,textarea,select'))) || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (contents.current?.open || document.querySelector('dialog[open]') || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input,textarea,select'))) || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === 'ArrowRight') turn(page + 1);
       if (e.key === 'ArrowLeft') turn(page - 1);
       if (e.key === 'Escape') turn(first);
@@ -474,6 +483,14 @@ function Volume({ id }: { id: string }) {
     const i=openings.findIndex(opening=>opening.some(x=>x.key===key));
     if (i>=0) turn(i+1);
   };
+  const directions=[{page:first,label:cover},{page:0,label:about},
+    ...openings.map((_,i)=>({page:i+1,label:openingName(i+1)}))];
+  function chooseSection(to:number) {
+    if (from!==null) return;
+    if (contents.current) contents.current.open=false;
+    if (to===page) contents.current?.querySelector('summary')?.focus();
+    else turn(to);
+  }
   const binding = page === first || from === first;
   return <>
   {/* The way out of the volume sits at the top of the page like the name does on
@@ -493,13 +510,23 @@ function Volume({ id }: { id: string }) {
         <h1>{name}</h1>
       </div>
       <div className="volume-guide-actions">
-        <label>{zh?'目录':'Contents'}
-          <select value={page} aria-label={zh?'翻到哪一节':'Go to section'} onChange={e=>turn(Number(e.target.value))}>
-            <option value={first}>{cover}</option>
-            <option value={0}>{about}</option>
-            {openings.map((_,i)=><option key={i} value={i+1}>{openingName(i+1)} · {i+1}</option>)}
-          </select>
-        </label>
+        <details className="volume-contents" ref={contents} onKeyDown={e=>{
+          if (e.key==='Escape' && contents.current?.open) {
+            e.preventDefault();
+            e.stopPropagation();
+            contents.current.open=false;
+            contents.current.querySelector('summary')?.focus();
+          }
+        }}>
+          <summary>{zh?'目录':'Contents'} <span className="volume-contents-mark" aria-hidden="true">⌄</span></summary>
+          <div className="volume-contents-panel">
+            <p>{zh?'翻到哪一节':'Go to a section'}</p>
+            <ul>{directions.map(item=><li key={item.page}>
+              <button type="button" aria-current={item.page===page?'page':undefined}
+                onClick={()=>chooseSection(item.page)}>{item.label}</button>
+            </li>)}</ul>
+          </div>
+        </details>
       </div>
     </header>
     <div className="folio" ref={holder} tabIndex={-1} role="group" aria-label={name}
