@@ -223,6 +223,33 @@ function bookmarkFits(measure: Context, text: string) {
   return false;
 }
 
+// One strip holds a short inscription. A longer line goes on as another strip,
+// broken where sentences (or, failing that, clauses) end; only a line too long
+// for a small run of strips falls back to the printed page.
+const MAX_STRIPS = 4;
+function bookmarkChunks(measure: Context, text: string): string[] | null {
+  if (bookmarkFits(measure, text)) return [text];
+  const sentences = text.match(/[^。！？；!?;…\n]+(?:[。！？；!?;…\n]+[”’」』）)》]*\s*)?/gu) ?? [];
+  const units: string[] = [];
+  for (const sentence of sentences) {
+    if (bookmarkFits(measure, sentence.trim())) { units.push(sentence); continue; }
+    const clauses = sentence.match(/[^，、,：:—]+(?:[，、,：:—]+\s*)?/gu) ?? [];
+    for (const clause of clauses) {
+      if (!bookmarkFits(measure, clause.trim())) return null;
+      units.push(clause);
+    }
+  }
+  const chunks: string[] = [];
+  let strip = '';
+  for (const unit of units) {
+    if (bookmarkFits(measure, (strip+unit).trim())) { strip += unit; continue; }
+    if (strip.trim()) chunks.push(strip.trim());
+    strip = unit;
+  }
+  if (strip.trim()) chunks.push(strip.trim());
+  return chunks.length && chunks.length<=MAX_STRIPS ? chunks : null;
+}
+
 function bookmarkText(c: Context, text: string, ink: string, style: number) {
   const vertical = style !== 1 && verticalHan.test(text);
   if (vertical) {
@@ -309,37 +336,41 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
     ? (zh ? '预写示例 · 模拟对谈' : 'Scripted sample conversation')
     : (zh ? 'AI 模拟对谈' : 'AI conversation');
   const proofs: Proof[] = [];
-  if (excerpt && bookmarkFits(measure, single.text)) {
-    proofs.push({ title:name,alt:[name,note,single.text].join(' · '),draw(c) {
-      for (const side of [0,1]) {
-        c.save(); c.translate(side ? 266 : 32,99);
-        c.save(); c.shadowColor='#3c241543'; c.shadowBlur=43; c.shadowOffsetY=22; c.shadowOffsetX=9;
-        c.fillStyle='#fffbf2'; c.fillRect(0,0,202,544); c.restore();
-        if (!side) nameplate(c,person,img,binding);
-        else {
-          c.fillStyle=ink+'0b'; c.fillRect(0,0,202,544);
-          const rhythm = style===0 && form==='press' ? 1 : style===1 && form==='press' ? 0 : style;
-          const reverse = style===2;
-          const colour = reverse ? '#fff5db' : ink;
-          if (reverse) {
-            c.fillStyle=ink; c.fillRect(0,0,202,544);
-            c.strokeStyle=colour+'70'; c.lineWidth=.55;
-            c.strokeRect(7,7,188,530);
+  const strips = excerpt ? bookmarkChunks(measure, single.text) : null;
+  if (strips) {
+    strips.forEach((strip,i)=>{
+      const folio = strips.length>1 ? ` · ${i+1}/${strips.length}` : '';
+      proofs.push({ title:name,alt:[name,note,strip].join(' · '),draw(c) {
+        for (const side of [0,1]) {
+          c.save(); c.translate(side ? 266 : 32,99);
+          c.save(); c.shadowColor='#3c241543'; c.shadowBlur=43; c.shadowOffsetY=22; c.shadowOffsetX=9;
+          c.fillStyle='#fffbf2'; c.fillRect(0,0,202,544); c.restore();
+          if (!side) nameplate(c,person,img,binding);
+          else {
+            c.fillStyle=ink+'0b'; c.fillRect(0,0,202,544);
+            const rhythm = style===0 && form==='press' ? 1 : style===1 && form==='press' ? 0 : style;
+            const reverse = style===2;
+            const colour = reverse ? '#fff5db' : ink;
+            if (reverse) {
+              c.fillStyle=ink; c.fillRect(0,0,202,544);
+              c.strokeStyle=colour+'70'; c.lineWidth=.55;
+              c.strokeRect(7,7,188,530);
+            }
+            bookmarkText(c,strip,colour,rhythm);
+            if (reverse) {
+              rule(c,81,424,40,colour);
+              write(c,person.nameEn,101,468,roman===script?26:17,roman,colour,'center',165);
+            } else post(c,img,focus,ink,103,422);
+            rule(c,17,493,168,colour+'99');
+            write(c,note+folio,17,522,12,sans,colour);
+            write(c,'Rooms',183,524,23,script,colour,'right');
           }
-          bookmarkText(c,single.text,colour,rhythm);
-          if (reverse) {
-            rule(c,81,424,40,colour);
-            write(c,person.nameEn,101,468,roman===script?26:17,roman,colour,'center',165);
-          } else post(c,img,focus,ink,103,422);
-          rule(c,17,493,168,colour+'99');
-          write(c,note,17,522,12,sans,colour);
-          write(c,'Rooms',183,524,23,script,colour,'right');
+          grain(c,0,0,202,544);
+          thread(c,ink,side?-1:1);
+          c.restore();
         }
-        grain(c,0,0,202,544);
-        thread(c,ink,side?-1:1);
-        c.restore();
-      }
-    } });
+      } });
+    });
     return { bookmark:true, proofs };
   }
 
