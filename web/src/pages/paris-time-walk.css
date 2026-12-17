@@ -53,8 +53,19 @@
 .tw-evidence li + li { margin-top:.65rem; }
 .tw-evidence li p { font-size:.92rem; margin:.28rem 0; line-height:1.5; color:#55473c; }
 .time-walk :is(button,a,textarea,summary):focus-visible { outline:2px solid #92614a; outline-offset:3px; }
-.city-time-walk-links { display:inline-flex; align-items:center; flex:none; flex-wrap:wrap; gap:.1rem .75rem; }
-.city-time-walk-links .time-walk-entry { color:var(--ink); text-decoration:underline; text-underline-offset:.2em; }
+/* Two doors under the street lede: one quiet hand, one size, one baseline. */
+.city-time-walk-links { display:flex; align-items:center; flex-wrap:wrap; gap:0 1.35rem; margin:0 0 1.35rem; }
+.city-time-walk-links .draw-entry-link,
+.city-time-walk-links .time-walk-entry {
+  display:inline-flex; align-items:center; gap:.34rem;
+  min-height:2.75rem; margin:0; padding:0;
+  color:var(--ink); font:600 .86rem/1.4 var(--font-ui); letter-spacing:.06em;
+  text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.36em;
+  border:0;
+}
+.city-time-walk-links .draw-entry-link span { display:inline-block; }
+.city-time-walk-links .draw-entry-link:hover,
+.city-time-walk-links .time-walk-entry:hover { color:var(--accent); }
 @media (max-width: 47rem) {
   .tw-stop { grid-template-columns:minmax(0,1fr); gap:.78rem; }
   .tw-plate { grid-row:auto; }
