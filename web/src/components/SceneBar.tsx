@@ -105,9 +105,6 @@ export function SceneBar({ mode, showPeople = true }: { mode: 'one' | 'table'; s
               </button>
             );
           })}
-          <p className="note">
-            {mode === 'one' ? t.seatOneHint : `${session.guestIds.length}/${MAX_GUESTS} · ${t.pickUpTo}`}
-          </p>
         </div>
       )}
 

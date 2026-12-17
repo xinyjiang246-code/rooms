@@ -65,7 +65,7 @@ export function PickDrawer({ mode, open, onClose, onChosen }: Props) {
         <header className="drawer-bar">
           <b>{t.changePerson}</b>
           <span className="drawer-lede">
-            {armed ? t.tapAgain : mode === 'one' ? t.drawerLede : `${chosen.length}/${MAX_SEATS} · ${t.pickUpTo} · ${t.pickTapName}`}
+            {armed ? t.tapAgain : mode === 'table' ? `${chosen.length}/${MAX_SEATS}` : ''}
           </span>
           <button type="button" className="drawer-close" onClick={() => { play('tick'); onClose(); }} aria-label={t.close}>
             <span aria-hidden="true">×</span>

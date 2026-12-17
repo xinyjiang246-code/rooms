@@ -24,7 +24,6 @@ const WORDS = {
     titleHint: '比如：一本我自己的旧书',
     file: '文本文件',
     filePick: '选一个 .txt 或 .md',
-    fileHint: '段落之间空一行',
     upload: '放上桌',
     uploading: '正在放上去……',
     badTitle: '先写一个书名。',
@@ -47,7 +46,6 @@ const WORDS = {
     titleHint: 'e.g. an old book of mine',
     file: 'Text file',
     filePick: 'Choose a .txt or .md',
-    fileHint: 'one paragraph per blank line',
     upload: 'Put it on the table',
     uploading: 'Putting it down…',
     badTitle: 'Give it a title first.',
@@ -360,7 +358,6 @@ export function TableShelf({ onDone, variant = 'entry', onClear }: Props) {
                 }}
               />
               <b>{picked || words.filePick}</b>
-              <small>{words.fileHint}</small>
             </span>
           </label>
           {trouble && <p className="bring-bad">{trouble}</p>}
@@ -462,7 +459,6 @@ export function TableShelf({ onDone, variant = 'entry', onClear }: Props) {
             {dropping === current.id ? words.dropSure : words.drop}
           </button>}
         </div>
-        <p className="shelf-note">{zh ? '滑动浏览 · 按住书脊拖动换位' : 'Slide to browse · Hold and drag to rearrange'}</p>
         {reading && <Reading key={current.id} id={current.id} title={title(current)} author={authorOf(current.personId)}
           onClose={() => setReading(false)} onDiscuss={bookAt => {
             patch({ workId: current.id, bookAt, bookTotal: 0 }); onDone();

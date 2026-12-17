@@ -72,7 +72,7 @@ export function PickWall({ mode = 'one' }: { mode?: 'one' | 'table' }) {
       <header className="pick-bar">
         <Link to={back} className="back">{t.backHall}</Link>
         <span className="pick-lede">
-          {armed ? t.tapAgain : mode === 'one' ? t.pickLede : `${chosen.length}/${MAX_SEATS} · ${t.pickUpTo} · ${t.pickTapName}`}
+          {armed ? t.tapAgain : mode === 'table' ? `${chosen.length}/${MAX_SEATS}` : ''}
         </span>
       </header>
 

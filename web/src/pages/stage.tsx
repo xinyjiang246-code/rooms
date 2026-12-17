@@ -596,7 +596,6 @@ function Stage({ cityId, walkTicket, chatConfigured }: { cityId: string; walkTic
 
             <div className="at-caption">
               <h1>{scene.title[lang]}</h1>
-              <p>{t.stageHint}</p>
             </div>
             {!guests.length && <p className="at-nobody">{t.cityNobody}</p>}
             {spot && picked && (

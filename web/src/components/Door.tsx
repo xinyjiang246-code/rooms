@@ -176,7 +176,7 @@ export function Door({ topic = '', mode = 'table' }: { topic?: string; mode?: 't
         <button type="button" className="door-close" onClick={close}>{t.doorClose}</button>
       </div>
       <p className="door-lede">{t.doorLede}</p>
-      <p className="door-hint">{stuck ? t.doorFailed : t.doorHint}</p>
+      {stuck && <p className="door-hint">{t.doorFailed}</p>}
 
       <div className="door-people">
         {candidates.map((n, i) => (

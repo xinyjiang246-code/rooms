@@ -169,7 +169,6 @@ export function Conversation({
           const el = e.currentTarget;
           stuck.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}>
-        {session.turns.length >= 40 && <p className="thread-trim">{t.trimNote}</p>}
         {passage && <BookOpening text={passage} source={passageSource} meta={pageNote} lang={lang} />}
         {!passage && session.turns.length > 0 && openingPassage && work && (
           <BookStrip

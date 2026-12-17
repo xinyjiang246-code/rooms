@@ -227,7 +227,7 @@ function Street({ cityId, preview, stop }: { cityId: string; preview: boolean; s
                   <p>{picked.prompt}</p>
                   <button type="button" className="topic-clear" onClick={() => patch({ hotspotId: null })}>{t.clearTopic}</button>
                 </>
-              ) : <p>{t.sceneHint}</p>}
+              ) : null}
             </div>
           </div>
           <section className="talk city-talk">

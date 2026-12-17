@@ -177,7 +177,6 @@ export function Search() {
             />
 
             <div className="find-body">
-              {!q.trim() && <p className="find-hint">{words.hint}</p>}
               {q.trim() && found && routes.length === 0 && <p className="find-hint">{words.empty}</p>}
 
               {found && found.lines.length > 0 && (
