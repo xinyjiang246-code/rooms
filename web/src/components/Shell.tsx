@@ -81,8 +81,7 @@ function PlaceLine() {
     if (segs[1]) { const n = personName(segs[1]); if (n) parts.push(n); }
   } else if (segs[0] === 'cities') {
     parts = [t.room3.num, t.room3.title];
-    if (segs[2] === 'demo') parts.push(lang === 'zh' ? '示例对谈 · 巴黎' : 'Sample conversation · Paris');
-    else if (segs[1] === 'time-walks') parts.push(lang === 'zh' ? '时空散步' : 'City time walks');
+    if (segs[1] === 'time-walks') parts.push(lang === 'zh' ? '时空散步' : 'City time walks');
     else if (segs[2] === 'time-walk') {
       const walk = findWalk(segs[1]);
       if (walk) parts.push(walk.name[lang]);

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { CityArt } from '../components/CityArt';
-import { useLang, type Lang } from '../lib/i18n';
-import { editionHref, type Edition } from '../lib/lines';
-import { PARIS_WALK_HREF } from '../lib/paris-time-walk';
-import './paris-demo.css';
+import { CityArt } from '../src/components/CityArt';
+import { useLang, type Lang } from '../src/lib/i18n';
+import { editionHref, type Edition } from '../src/lib/lines';
+import { PARIS_WALK_HREF } from '../src/lib/paris-time-walk';
+import '../src/pages/paris-demo.css';
 
 export const PARIS_DEMO_HREF = '/cities/paris/demo?skip=1';
 

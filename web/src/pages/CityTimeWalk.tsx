@@ -116,7 +116,6 @@ function Walk({ stop, live, chatConfigured }: Mode & {stop:WalkStop}) {
     <main className="page time-walk">
       <nav className="time-walk-nav" aria-label={zh ? '散步导航' : 'Walk navigation'}>
         <Link to={WALKS_HREF}>{zh ? '回到所有城市' : 'Browse all walks'}</Link>
-        {stop.id==='paris' && <Link to="/cities/paris/demo">{zh ? '回到巴黎示例' : 'Back to the Paris sample'}</Link>}
         {live && <Link to={'/cities/' + stop.id + '/stage'}>{zh ? '去这座城的舞台' : 'Go to this city’s stage'}</Link>}
       </nav>
 

@@ -4,7 +4,6 @@ import { useLang } from '../lib/i18n';
 import { usePeople, useSessionRecord, useSessions } from '../lib/hooks';
 import type { Person } from '../lib/api';
 import { ShareButton } from './line';
-import { PARIS_DEMO_HREF } from './ParisDemo';
 import { READING_DEMO_HREF } from './ReadingDemo';
 import './said.css';
 
@@ -80,11 +79,6 @@ export function SaidIndex({ publicDemo = false }: { publicDemo?: boolean }) {
         <p className="said-note">{zh ? '公开试玩只展示预写示例，不读写个人聊天记录。' : 'The public preview shows scripted samples and never reads or saves private chats.'}</p>
       </header>
       <ol className="said-list">
-        <li><Link to={PARIS_DEMO_HREF} className="said-row">
-          <span className="said-day">{zh ? '示例' : 'Sample'}</span>
-          <span className="said-line">{zh ? '巴黎，打烊以后' : 'Paris, after closing'}</span>
-          <span className="said-who">{zh ? '加缪、萨特' : 'Camus, Sartre'}</span>
-        </Link></li>
         <li><Link to={READING_DEMO_HREF} className="said-row">
           <span className="said-day">{zh ? '同读' : 'Reading'}</span>
           <span className="said-line">{zh ? '最后，写下「行动」' : 'And finally, the deed'}</span>

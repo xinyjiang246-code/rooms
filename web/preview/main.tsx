@@ -3,7 +3,7 @@ import { BrowserRouter, Link, useLocation } from 'react-router-dom';
 import { LangProvider, useLang } from '../src/lib/i18n';
 import type { Person } from '../src/lib/api';
 import { parseEdition } from '../src/lib/lines';
-import { ParisDemo, parisEdition } from '../src/pages/ParisDemo';
+import { ParisDemo, parisEdition } from './ParisDemo';
 import { ReadingDemo } from '../src/pages/ReadingDemo';
 import { Reader, ShareButton } from '../src/pages/line';
 import { jacketStyle } from '../src/pages/Jacket';

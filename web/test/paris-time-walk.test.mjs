@@ -49,16 +49,12 @@ test('each guide re-asks the same carried question from materially different evi
   assert.match(WALK_SOURCES.kafka.detail.en, /not a Paris recollection/);
 });
 
-test('the separate walk does not write drafts or call chat APIs; the portable sample is not linked to a missing route', () => {
+test('the separate walk does not write drafts or call chat APIs', () => {
   const view = readFileSync(new URL('../src/pages/CityTimeWalk.tsx', import.meta.url),'utf8');
-  const sample = readFileSync(new URL('../src/pages/ParisDemo.tsx', import.meta.url),'utf8');
-  const app = readFileSync(new URL('../src/main.tsx', import.meta.url),'utf8');
   assert.doesNotMatch(view, /localStorage|sessionStorage|geolocation|fetch\s*\(|useSession|\/api\/|URLSearchParams/);
   assert.match(view, /carry\.observation/);
   assert.match(view, /carry\.question/);
   assert.match(view, /reading\.question/);
-  assert.match(sample, /timeWalk = false/);
-  assert.match(app, /<ParisDemo live=\{local\} timeWalk/);
 });
 
 test('each historically distinct guide has an independent introduction and two scripted follow-ups', () => {

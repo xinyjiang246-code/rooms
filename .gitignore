@@ -6,4 +6,5 @@ logs
 .playwright-cli
 .shots-*
 .DS_Store
-*.logdist-preview
+*.log
+dist-preview

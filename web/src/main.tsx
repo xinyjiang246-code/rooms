@@ -30,7 +30,6 @@ import { PersonPage } from './pages/people';
 import { PortraitPerspectives } from './pages/PortraitPerspectives';
 import { PeopleShelf } from './pages/shelf';
 import { SaidIndex, SaidSession } from './pages/said';
-import { PARIS_DEMO_HREF, ParisDemo } from './pages/ParisDemo';
 import { ReadingDemo } from './pages/ReadingDemo';
 import { CityTimeWalk, CityWalkIndex } from './pages/CityTimeWalk';
 import { WALK_ROUTE } from './lib/city-walks';
@@ -53,7 +52,7 @@ function App() {
   // Until the server confirms local mode, do not mount a live room or load
   // the previous conversation from browser storage.
   const local = health?.publicDemo === false;
-  const liveRoom = (room: ReactElement, redirect = PARIS_DEMO_HREF) => loading
+  const liveRoom = (room: ReactElement, redirect = '/') => loading
     ? null : local ? room : <Navigate to={redirect} replace />;
   // The hall's doors come in one after another once the entrance is over; the
   // flag lives on the body so the rooms can read it without a prop.
@@ -82,7 +81,6 @@ function App() {
               <Route path="table/pick" element={liveRoom(<PickWall mode="table" />)} />
               <Route path="cities" element={liveRoom(<CityList />)} />
               <Route path="cities/draw" element={liveRoom(<DrawRoom mode="city" />)} />
-              <Route path="cities/paris/demo" element={<ParisDemo live={local} timeWalk />} />
               <Route path="cities/time-walks" element={<CityWalkIndex live={local} />} />
               <Route path={WALK_ROUTE} element={<CityTimeWalk live={local} chatConfigured={health?.localChatConfigured === true} />} />
               <Route path="cities/:cityId" element={liveRoom(<CityRoom />)} />
