@@ -92,3 +92,13 @@
   font: 600 clamp(1.12rem, 3vw, 1.35rem)/1.18 'EB Garamond', 'Noto Serif SC', Georgia, serif;
   margin: .3em 0 .4em;
 }
+
+.portrait-source-companion { margin-inline-start: 1rem; }
+.portrait-letter-index {
+  margin-top: 2rem;
+  padding: .7rem .2rem;
+  border-block: 1px solid var(--line);
+}
+.portrait-letter-index summary { cursor: pointer; padding-block: .28rem; }
+.portrait-letter-index ul { padding-inline-start: 1rem; margin-bottom: 0; }
+.portrait-letter-index li { margin-block: .3rem 0; }

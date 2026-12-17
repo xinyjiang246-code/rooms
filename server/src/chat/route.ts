@@ -9,6 +9,7 @@ import {
 } from './prompt.ts';
 import { hasExcerpts } from '../books.ts';
 import { readForTurn } from './reading.ts';
+import { oralInteractionCue } from '../../../shared/portrait-oral-cues.ts';
 import { directedTableSeat, keepTableHandoff, openTableOrder, tableExchangeGuidance, tableTranscript } from './table-exchange.ts';
 import { isPassageQuestion, portraitTableExcerpt, portraitTableBoundary, portraitSourceLens, portraitTurnDirection, takePortraitTurns } from './portrait-turn.ts';
 import {
@@ -442,6 +443,7 @@ chat.post('/cities/:id/turns', limit, async (c) => {
           tableExchangeGuidance(tableSeats, lang, guest.id),
           portraitTableBoundary(lang),
           portraitSourceLens(guest.id, lang, tableAttention ?? '', cutoffOf(guest, persona)),
+          oralInteractionCue(guest.id, lang, tableAttention ?? '', cutoffOf(guest, persona)),
         ].filter(Boolean).join('\n') : '';
         const system = buildSystem(guest, tableRound ? { ...persona, details: [] } : persona, undefined, lang, {
           place, guests: roster, replyTo: previous ? name(previous) : reader,

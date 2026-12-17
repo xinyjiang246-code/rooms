@@ -3,6 +3,8 @@ import { portraitReading, type Localized } from '../../../shared/portrait-readin
 import { useLang } from '../lib/i18n';
 import { portraitViews, type OutsideView } from '../lib/portrait-views';
 import { portraitConnections } from '../lib/portrait-connections';
+import { splitDossierSources } from '../../../shared/portrait-spoken';
+import { PortraitSpoken } from '../components/PortraitSpoken';
 import './portrait-perspectives.css';
 
 export function hasPortraitPerspectives(id: string): boolean {
@@ -27,7 +29,7 @@ export function PortraitPerspectives() {
     </main>
   );
 
-  const views = portraitViews[personId] ?? [];
+  const { writings, views, spoken, correspondents } = splitDossierSources(personId, reading.self, portraitViews[personId] ?? []);
   const connection = portraitConnections[personId];
   const periods: { key: OutsideView['period']; title: Localized }[] = [
     { key: 'lifetime', title: { zh: '生前留下的评价', en: 'Perspectives recorded in their lifetime' } },
@@ -52,7 +54,8 @@ export function PortraitPerspectives() {
       </header>
       <nav className="portrait-reading-jumps" aria-label={zh ? '跳到资料章节' : 'Jump to section'}>
         {connection && <a href="#portrait-connection">{zh ? '并排读' : 'Read side by side'}</a>}
-        <a href="#portrait-self">{zh ? '本人材料' : 'Own sources'} · {reading.self.length}</a>
+        <a href="#portrait-spoken">{zh ? '访谈与口述' : 'Interviews and spoken material'} · {spoken.length}</a>
+        <a href="#portrait-self">{zh ? '本人作品' : 'Own writing'} · {writings.length}</a>
         <a href="#portrait-others">{zh ? '他人视角' : 'Outside perspectives'} · {views.length}</a>
       </nav>
       {connection && <aside className="portrait-reading-tension" aria-labelledby="portrait-connection">
@@ -60,9 +63,11 @@ export function PortraitPerspectives() {
         <p className="portrait-reading-label">{zh ? '编者串联，不是人物原话' : 'Editorial comparison, not a quotation'}</p>
         <p>{local(connection)}</p>
       </aside>}
+      <PortraitSpoken sources={spoken} lang={lang}/>
       <section className="portrait-reading-section" aria-labelledby="portrait-self">
         <h2 id="portrait-self">{zh ? '本人怎么写' : 'In their own writing'}</h2>
-        {reading.self.map(note => (
+        {writings.length === 0 && <p>{zh ? '已收录的本人材料见上面的访谈、口述或下方书信索引。' : 'See the spoken section or the correspondence index for the sources currently listed.'}</p>}
+        {writings.map(note => (
           <article className="portrait-reading-note" key={note.id}>
             <p className="portrait-reading-label">{note.date}</p>
             <h3>{local(note.title)}</h3>
@@ -94,6 +99,15 @@ export function PortraitPerspectives() {
           </div>;
         })}
       </section>
+      {correspondents.length > 0 && <details className="portrait-letter-index">
+        <summary>{zh ? '书信与私人材料索引' : 'Correspondence and personal source index'} · {correspondents.length}</summary>
+        <p className="portrait-reading-context">{zh ? '这里仅保留日期和书目出处，不展示来信内容或节录，也不把信里的写法算作口语。'
+          : 'This index lists dates and bibliographic references only. It does not display letter text or excerpts or treat letter-writing as speech.'}</p>
+        <ul>{correspondents.map(ref => <li key={ref.id}>
+          <span className="portrait-reading-label">{ref.date}</span>{' '}
+          <SourceLink href={ref.url} label={local(ref.label)} subject={zh ? '书信索引' : 'Correspondence index'}/>
+        </li>)}</ul>
+      </details>}
     </main>
   );
 }

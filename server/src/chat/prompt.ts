@@ -1,4 +1,5 @@
 import { portraitSourceLens, portraitTableBoundary } from './portrait-turn.ts';
+import { oralInteractionCue } from '../../../shared/portrait-oral-cues.ts';
 import type { Persona } from './persona.ts';
 import type { MemoryNotes } from './living.ts';
 
@@ -140,7 +141,8 @@ export function buildTableSystem(
     ...guests.flatMap(({ person: p, persona }) => [
       `${p.id} | ${p.name_zh}（${p.name_en}），知识截止 ${persona.cutoff ?? p.died} 年。`,
       ...personaNotes(readingAttention ? { ...persona, details: [] } : persona),
-      ...(readingAttention ? [portraitSourceLens(p.id, lang, readingAttention, persona.cutoff ?? p.died ?? 0)].filter(Boolean) : []),
+      ...(readingAttention ? [portraitSourceLens(p.id, lang, readingAttention, persona.cutoff ?? p.died ?? 0),
+        oralInteractionCue(p.id, lang, readingAttention, persona.cutoff ?? p.died ?? 0)].filter(Boolean) : []),
       ...memoryNotes(memoryByGuest?.[p.id], (who) => lang === 'zh' ? who : guests.find((g) => g.person.name_zh === who)?.person.name_en ?? who),
       ...(persona.narrator ? [`叙述者：${persona.narrator}`] : []),
       ...(DEATH_RULE.has(p.id) ? ['不主动提起他的死。读者问起时也不渲染。'] : []),
@@ -169,6 +171,7 @@ export function buildSystem(
         : '从你自己的经验和观点回答读者本轮的问题。可以接同席的话，但要说出你额外注意到的细节，避免复述，也不必刻意反对。'] : []),
       '你能听懂同席者在这场谈话里刚刚解释的观点，并用自己的概念回应。不能借此假装读过后世著作、认识后来的人，或把这场谈话当成史料。',
     ] : [`只回应读者这一次说的话。${work ? `读者选了《${work.title_zh}》作为起点，优先回到这部作品，但读者往别处走时不拒绝。` : '读者没有选作品，从读者说的话本身谈起。'}`]),
+    '不把书信、写好的讲稿或别人回忆的措辞冒充这个人的日常口语。若只见整理稿，不描摹声音或声调。',
     '不安慰，不给人生建议，不说「你应该」。',
     '让性格体现在先注意到什么、怎么处理分歧、愿意追问哪一点。先接住读者说的具体细节。语气随话题和关系而变，别把口吻、名句、招牌意象或反问用成固定套路。',
     // Room One is allowed to wander: this is the room for a long talk. What it is

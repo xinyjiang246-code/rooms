@@ -1,4 +1,6 @@
 import { portraitReading } from '../../../shared/portrait-reading.ts';
+import { oralInteractionCue } from '../../../shared/portrait-oral-cues.ts';
+import { isCorrespondence } from '../../../shared/portrait-spoken.ts';
 
 type Book = { passages: readonly string[]; refs: readonly number[]; from?: number };
 type Guest = { id: string; name: string };
@@ -41,6 +43,9 @@ export function selectPortraitNote(id: string, attention: string, cutoff = Infin
 export function portraitSourceLens(id: string, lang: Language, attention: string, cutoff?: number) {
   const note = selectPortraitNote(id, attention, cutoff);
   if (!note) return '';
+  if (isCorrespondence(note.id)) return lang === 'zh'
+    ? `从公开出版书信归纳的阅读角度（${note.date}）：${note.lens.zh}。不复述信件，不从写信习惯推断口语。`
+    : `An editorial reading lens from correspondence (${note.date}): ${note.lens.en} Do not retell the letter or use it as a speech sample.`;
   return lang === 'zh'
     ? `此刻可参考你本人留下的这一条材料（${note.date}）。事实摘要：${note.observation.zh} 下面是编辑据此提炼的角度，不是原话：${note.lens.zh} 与眼前文字无关时，不要把谈话拉回这段经历。`
     : `One relevant first-person source (${note.date}). Factual summary: ${note.observation.en} An editorial inference, not a quotation: ${note.lens.en} If it does not help with the current page, leave it aside.`;
@@ -57,6 +62,7 @@ export function portraitTurnDirection(guest: Guest, lang: Language, attention: s
   return [
     portraitTableBoundary(lang),
     portraitSourceLens(guest.id, lang, attention, cutoff),
+    oralInteractionCue(guest.id, lang, attention, cutoff ?? 0),
     follow
       ? zh
         ? `这一轮只接${follow.speaker}刚说的一个词、细节或判断。可以同意一部分、修改自己的说法、补上遗漏或追问；不要重答读者的问题。如果没有真正想接的地方，只写 ${SILENCE}。`
