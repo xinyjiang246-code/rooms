@@ -20,10 +20,17 @@ test('walk catalogue covers exactly the seeded cities, with independent URLs and
     assert.equal(findWalk(city.id),city);
     assert.equal(walkHref(city.id),`/cities/${city.id}/time-walk?skip=1`);
   }
+});
+
+test('city door opens the list and retired walk URLs redirect there',()=>{
   const app=read('../src/main.tsx');
-  assert.match(app, /path="cities\/time-walks"/);
-  assert.match(app, /path=\{WALK_ROUTE\}/);
-  assert.match(read('../src/pages/pages.tsx'),/to=\{WALKS_HREF\}/);
+  for (const path of ['"cities/time-walks"', '{WALK_ROUTE}']) {
+    assert.ok(app.includes(`path=${path} element={<Navigate to="/cities" replace />}`));
+  }
+  assert.match(read('../src/pages/pages.tsx'), /to="\/cities" className="room"/);
+  for (const page of ['pages','cities','stage']) {
+    assert.doesNotMatch(read('../src/pages/'+page+'.tsx'), /WALKS_HREF|walkHref|time-walk-entry/);
+  }
 });
 
 for (const stop of CITY_WALKS) test(stop.id + ' has distinct, bilingual archival and scripted layers',()=>{

@@ -115,7 +115,7 @@ function Walk({ stop, live, chatConfigured }: Mode & {stop:WalkStop}) {
   return (
     <main className="page time-walk">
       <nav className="time-walk-nav" aria-label={zh ? '散步导航' : 'Walk navigation'}>
-        <Link to={WALKS_HREF}>{zh ? '回到所有城市' : 'Browse all walks'}</Link>
+        <Link to={WALKS_HREF}>{zh ? '所有散步路线' : 'Browse all walks'}</Link>
         {live && <Link to={'/cities/' + stop.id + '/stage'}>{zh ? '去这座城的舞台' : 'Go to this city’s stage'}</Link>}
       </nav>
 
@@ -123,8 +123,8 @@ function Walk({ stop, live, chatConfigured }: Mode & {stop:WalkStop}) {
         <p className="tw-kicker">{(zh ? '城市散步 · ' : 'City walk · ') + stop.name[lang]}</p>
         <h1>{stop.title[lang]}</h1>
         <p>{zh
-          ? '把你今天看见的一小处带到过去。回来的时候，看它还会不会让你问同一个问题。'
-          : 'Take one thing you notice today into the past. On your way back, see if it still makes you ask the same question.'}</p>
+          ? '点年份，看看这里当年发生了什么。再点「今天」，对比同一个地方的变化。'
+          : 'Select the date to see what happened here, then choose Today to see what has changed.'}</p>
       </header>
 
       <div className="tw-timeline" role="group" aria-label={zh ? '选择时间' : 'Choose a moment'}>
@@ -165,20 +165,20 @@ function Walk({ stop, live, chatConfigured }: Mode & {stop:WalkStop}) {
 
         {era === 'now' && !carry && (
           <form className="tw-composer" onSubmit={begin}>
-            <p className="tw-kicker">{zh ? '一张带得走的纸条' : 'A note to take with you'}</p>
+            <p className="tw-kicker">{zh ? '写张纸条（可选）' : 'Write a note (optional)'}</p>
             <label htmlFor="tw-observation">{zh ? '你现在看见了什么？' : 'What do you see right now?'}</label>
             <textarea id="tw-observation" required rows={2} maxLength={220} value={observation}
-              placeholder={stop.example[lang].observation}
+              placeholder={zh ? '写下一个细节' : 'Describe one detail'}
               onChange={e => { setObservation(e.target.value); setSample(false); }} />
             <label htmlFor="tw-question">{zh ? '想把哪个问题带过去？' : 'What question will you take with you?'}</label>
             <textarea id="tw-question" required rows={2} maxLength={180} value={question}
-              placeholder={stop.example[lang].question}
+              placeholder={zh ? '写下你的疑问' : 'Write your question'}
               onChange={e => { setQuestion(e.target.value); setSample(false); }} />
             <div className="tw-actions">
               <button className="tw-primary" type="submit" disabled={!observation.trim() || !question.trim()}>
                 {zh ? '带着问题走到过去' : 'Take this question into the past'}
               </button>
-              <button className="tw-text-button" type="button" onClick={useExample}>{zh ? '借一张示例纸条' : 'Use a sample note'}</button>
+              <button className="tw-text-button" type="button" onClick={useExample}>{zh ? '填入示例' : 'Use a sample note'}</button>
             </div>
             <p className="tw-quiet">{zh ? '不读取位置。纸条只在本页暂留。' : 'No location access. Your note stays on this page.'}</p>
           </form>

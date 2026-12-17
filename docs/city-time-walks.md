@@ -1,6 +1,6 @@
 # City time walks / 城市时空散步
 
-Start at the lobby → **City time walks**, at `/cities/time-walks?skip=1`, or from a city’s stage. Walks work in the public preview without a model. The first release covers the seven cities in the current Rooms catalogue, with one sourced stop each:
+This prototype is offline. Former walk URLs redirect to the city list in local mode and the lobby in public preview. The following notes describe the archived prototype.
 
 | City | Stop | Earlier moment | Companion |
 | --- | --- | --- | --- |

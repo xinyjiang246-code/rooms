@@ -14,14 +14,10 @@ import { SCENES } from '../scenes';
 import { play } from '../lib/audio';
 import { ShareConversation } from './line';
 import { lineHref } from '../lib/lines';
-import { WALKS_HREF, findWalk, walkHref } from '../lib/city-walks';
 
 export function CityList() {
   const { t, lang } = useLang();
   const { data: cities, error } = useCities();
-  const { session } = useSession();
-  // A change of street is a drawer pulled out of the room you are in, not a
-  // level of its own: leaving it puts you back on the same street you came from.
   return (
     <main className="page city-list">
       <Link to="/" className="back">{t.backHall}</Link>
@@ -29,7 +25,6 @@ export function CityList() {
       <p className="lede">{t.r3Lede}</p>
       <div className="city-time-walk-links">
         <Link to="/cities/draw" className="draw-entry-link">{t.drawCity} <span aria-hidden="true">→</span></Link>
-        <Link to={WALKS_HREF} className="time-walk-entry">{lang==='zh' ? '去时空散步' : 'Browse city time walks'}</Link>
       </div>
       {error && <p role="alert">{t.cityError}</p>}
       <div className="cities">
@@ -209,7 +204,6 @@ function Street({ cityId, preview, stop }: { cityId: string; preview: boolean; s
           ))}
         </nav>
         <div className="city-time-walk-links">
-          {findWalk(cityId) && <Link to={walkHref(cityId)} className="time-walk-entry">{lang === 'zh' ? '时空散步' : 'Time walk'}</Link>}
           {!preview && <Link to={`/cities/${cityId}/stage`} className="stage-switch">{t.stageEnter}</Link>}
         </div>
       </div>

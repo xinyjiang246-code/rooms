@@ -12,7 +12,7 @@ import { lineHref } from '../lib/lines';
 import { TurnView } from '../components/TurnView';
 import { SCENES } from '../scenes';
 import type { Seat } from '../scenes/types';
-import { findWalk, walkHref } from '../lib/city-walks';
+import { findWalk } from '../lib/city-walks';
 import { clearWalkStageDraft, readWalkStageDraft } from '../lib/walk-stage-draft';
 
 // The third room as a stage: the drawing is the room, guests stand in it as
@@ -364,7 +364,6 @@ function Stage({ cityId, walkTicket, chatConfigured }: { cityId: string; walkTic
           ))}
         </nav>
         <div className="city-time-walk-links">
-          {walk && <Link to={walkHref(cityId)} className="time-walk-entry">{lang === 'zh' ? '时空散步' : 'Time walk'}</Link>}
           <Link to={`/cities/${cityId}`} className="stage-switch">{t.stageSeated}</Link>
         </div>
       </div>

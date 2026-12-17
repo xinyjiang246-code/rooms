@@ -10,7 +10,6 @@ import { CityArt } from '../components/CityArt';
 import { play } from '../lib/audio';
 import type { Person } from '../lib/api';
 import { READING_DEMO_HREF } from './ReadingDemo';
-import { WALKS_HREF } from '../lib/city-walks';
 
 // Who is waiting behind each door, if nobody has changed it yet.
 const DEFAULT_TABLE = ['camus', 'sartre', 'beauvoir'];
@@ -39,8 +38,7 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
     ? session.guestIds
     : [...session.guestIds, ...DEFAULT_TABLE.filter((id) => !session.guestIds.includes(id))].slice(0, 3);
   const table = cast(tableIds).slice(0, 6);
-  // The third door opens on the street you were last on, with its own writer,
-  // so the head on the card, the picture and the door always agree.
+  // The previous city only supplies the preview. The door always opens the list.
   const city = session.cityId ?? DEFAULT_CITY;
   const street = cast([cities?.find((c) => c.id === city)?.personId ?? 'camus']);
   // Four of everyone, drawn fresh every time the hall is opened: a torn-off
@@ -81,9 +79,6 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
         <Link to={READING_DEMO_HREF} className="hall-said" onClick={() => play('paper')}>
           {lang === 'zh' ? '同读短场 · 《浮士德》' : 'Reading table · Faust'} <span aria-hidden="true">→</span>
         </Link>
-        <Link to={WALKS_HREF} className="hall-said" onClick={() => play('paper')}>
-          {lang === 'zh' ? '城市时空散步 · 七座城' : 'City time walks · Seven cities'} <span aria-hidden="true">→</span>
-        </Link>
         <Link to="/said" className="hall-said" onClick={() => play('paper')}>{t.said} <span aria-hidden="true">→</span></Link>
       </section>
 
@@ -112,7 +107,7 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
           </div>
           <div className="room-art bleed"><img className="city-art" src="/rooms/table-cast.jpg" width="1672" height="941" style={{ height: 'auto' }} alt="" /></div>
         </Link>
-        <Link to={`/cities/${city}/stage`} className="room" onClick={() => play('chair')}>
+        <Link to="/cities" className="room" onClick={() => play('chair')}>
           <div className="room-head">
             <div className="room-num">{t.room3.num}</div>
             <div className="room-title">{t.room3.title}</div>

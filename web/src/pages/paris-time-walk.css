@@ -24,6 +24,7 @@
 .tw-composer,.tw-guide,.tw-return,.tw-slip,.tw-evidence { grid-column:2; }
 .tw-composer > label,.tw-return label { display:block; font-weight:650; color:#573e32; margin:.68rem 0 .32rem; }
 .tw-composer textarea,.tw-return textarea { width:100%; max-width:100%; min-height:3.2rem; resize:vertical; font:inherit; color:#382c25; background:#fffbf2; border:1px solid #ab8b73; border-radius:.28rem; padding:.48rem .55rem; overflow-wrap:anywhere; }
+.tw-composer textarea { field-sizing:content; min-height:3.8rem; }
 .tw-composer textarea::placeholder { color:#746456; opacity:1; }
 .tw-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .7rem; margin-top:.55rem; }
 .tw-primary { background:#673e31; color:#fff7ed; border:1px solid #673e31; min-height:2.75rem; padding:.46rem .75rem; border-radius:.3rem; margin:.1rem 0; text-align:left; }
