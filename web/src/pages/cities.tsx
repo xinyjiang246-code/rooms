@@ -14,6 +14,7 @@ import { SCENES } from '../scenes';
 import { play } from '../lib/audio';
 import { ShareConversation } from './line';
 import { lineHref } from '../lib/lines';
+import { PARIS_WALK_HREF } from '../lib/paris-time-walk';
 
 export function CityList() {
   const { t, lang } = useLang();
@@ -204,7 +205,10 @@ function Street({ cityId, preview, stop }: { cityId: string; preview: boolean; s
             </Link>
           ))}
         </nav>
-        {!preview && <Link to={`/cities/${cityId}/stage`} className="stage-switch">{t.stageEnter}</Link>}
+        {cityId === 'paris' ? <div className="city-time-walk-links">
+          <Link to={PARIS_WALK_HREF} className="time-walk-entry">{lang === 'zh' ? '巴黎时空散步' : 'Paris time walk'}</Link>
+          {!preview && <Link to={`/cities/${cityId}/stage`} className="stage-switch">{t.stageEnter}</Link>}
+        </div> : !preview && <Link to={`/cities/${cityId}/stage`} className="stage-switch">{t.stageEnter}</Link>}
       </div>
       {/* Only say the city is missing when there is no scene to stand in: a
           failed roster fetch must not print an error over a working street. */}

@@ -48,7 +48,12 @@ const cardsFor = () => new Map(
 
 app.get('/api/health', (c) => {
   const n = (db.prepare('SELECT COUNT(*) AS n FROM person').get() as { n: number }).n;
-  return c.json({ ok: true, people: n, publicDemo, time: new Date().toISOString() });
+  let localChatConfigured = false;
+  if (!publicDemo) {
+    // A configuration hint, not a connectivity check or credential exposure.
+    try { localChatConfigured = !getProvider().placeholder; } catch { /* misconfigured */ }
+  }
+  return c.json({ ok: true, people: n, publicDemo, localChatConfigured, time: new Date().toISOString() });
 });
 
 // ?maxBatch=1 returns philosophers plus the first batch of writers.

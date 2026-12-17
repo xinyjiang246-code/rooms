@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { CityArt } from '../components/CityArt';
 import { useLang, type Lang } from '../lib/i18n';
 import { editionHref, type Edition } from '../lib/lines';
+import { PARIS_WALK_HREF } from '../lib/paris-time-walk';
 import './paris-demo.css';
 
 export const PARIS_DEMO_HREF = '/cities/paris/demo?skip=1';
@@ -54,8 +55,8 @@ export function parisEdition(lang: Lang): Edition {
   };
 }
 
-export function ParisDemo({ live, paperPath, hallHref = '/' }: {
-  live: boolean; paperPath?: (href: string) => string; hallHref?: string;
+export function ParisDemo({ live, timeWalk = false, paperPath, hallHref = '/' }: {
+  live: boolean; timeWalk?: boolean; paperPath?: (href: string) => string; hallHref?: string;
 }) {
   const { lang } = useLang();
   const words = LINES[lang];
@@ -78,6 +79,7 @@ export function ParisDemo({ live, paperPath, hallHref = '/' }: {
       </ol>
       <nav className="paris-demo-actions" aria-label={lang === 'zh' ? '示例后的去处' : 'After the sample'}>
         {paper && <Link to={paperPath ? paperPath(paper) : paper}>{words.paper} →</Link>}
+        {timeWalk && <Link to={PARIS_WALK_HREF}>{lang === 'zh' ? '从巴黎走到另一个年代' : 'Walk from Paris into another time'} →</Link>}
         {live && <Link to="/cities/paris/stage">{words.live} →</Link>}
       </nav>
     </main>
