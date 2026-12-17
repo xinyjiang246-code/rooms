@@ -26,10 +26,10 @@ test('unprinted boards are intentional but blank text/index sheets cannot enter 
   assert.deepEqual(printableSheets([empty]),[]);
 });
 
-test('book header owns sharing, and the print header owns download before the page artwork',()=>{
+test('the album header stays a title and contents, and the print header owns download before the page artwork',()=>{
   const book=readFileSync(new URL('../src/pages/people.tsx',import.meta.url),'utf8');
   const share=readFileSync(new URL('../src/pages/line.tsx',import.meta.url),'utf8');
-  assert.ok(book.indexOf('Share & export') < book.indexOf('<div className="folio"'));
+  assert.doesNotMatch(book,/Share & export|shareSheets/);
   assert.ok(share.indexOf('Save booklet (PDF)') < share.indexOf('<canvas'));
   assert.match(share,/source.map\(p=>p.rows.map\(\(\)=>!book&&!!p.current\)\)/);
   assert.doesNotMatch(book,/memSpreads|noteSpreads|colophon-blank/);

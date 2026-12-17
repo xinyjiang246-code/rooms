@@ -12,7 +12,6 @@ import { dropMemo, useMemos, type Memo } from '../lib/memo';
 import { journalPages, roundsFor } from '../lib/record';
 import { play } from '../lib/audio';
 import { Jacket, jacketStyle } from './Jacket';
-import { ShareButton, type Choice } from './line';
 import { coverOf } from '../lib/covers';
 import { folioOpenings } from '../lib/folio-layout';
 import { hasPortraitPerspectives } from './PortraitPerspectives';
@@ -475,51 +474,6 @@ function Volume({ id }: { id: string }) {
     const i=openings.findIndex(opening=>opening.some(x=>x.key===key));
     if (i>=0) turn(i+1);
   };
-  const steps=zh
-    ? (page===first?'翻开先读作者，也可以直接选一节。勾选想带走的书页，再保存文件。':page===last?'读到这里，可以回看一节，或把选中的书页带走。':'按顺序读下去，或用目录跳到想读的一节。')
-    : (page===first?'Open at the author’s introduction, or jump to a section. Choose what to keep before saving a file.':page===last?'Revisit a section, or save just the pages you choose.':'Read in order, or use the contents to jump to a section.');
-  // Freeze only what can be printed. No session identifiers, model context,
-  // or links back into the owner's private journal enter this edition.
-  function shareSheets(): Choice[] {
-    const p = profile!;
-    const guide = GUIDES[id];
-
-    const out: Choice[] = [
-      {kind:'cover',title:cover,rows:[],current:page===first&&face==='front'},
-      {kind:'bio',title:about,current:page===0,rows:[
-        {label:p.born+' – '+p.died+'   ·   '+(COUNTRY[COUNTRY_OF[id]??p.country]?.[lang]??p.country),
-          text:(zh?guide?.whoZh:guide?.whoEn)?.replaceAll('*','')||name},
-        ...p.works.map(w=>({label:String(w.year),text:zh?'《'+w.titleZh+'》':w.titleEn})),
-      ]},
-    ];
-    for(const item of leaves) {
-      const current=activeKeys.has(item.key);
-      if(item.kind==='impression') {
-        const right=item.right;
-        const rows=[];
-        const text=right?sketch?.you:sketch?.him;
-        if (text?.trim()) rows.push({label:right?sketch?.youTitle:sketch?.himTitle,text});
-        const line=turns.findLast(l=>l.speaker===(right?(zh?'你':'you'):name)&&l.text.trim());
-        if (line) rows.push({speaker:right?'me':id,text:sketch?.quotes?.[right?1:0]||
-          line.text.slice(0,125)+(line.text.length>125?'…':'')});
-        if (!right && sketch?.others?.trim()) rows.push({label:sketch.othersTitle||t.othersLabel,text:sketch.others});
-        const label=right?t.impressionOfYou:t.impressionOfHim;
-        if(rows.length) out.push({kind:'entry',title:her?label.replace('他','她').replace(' he ',' she '):label,current,rows});
-      }
-      if(item.kind==='journal') out.push({kind:'talk',title:item.part.day,current,
-        rows:item.part.lines.filter(l=>l.content.trim()).map(l=>({speaker:l.role==='user'?'me':l.personId,text:l.content}))});
-      if(item.kind==='memory') out.push({kind:'entry',title:item.memory.title,current,
-        rows:item.memory.items.map(it=>({label:it.head,text:it.text}))});
-      if(item.kind==='note') out.push({kind:'talk',title:memoTitle,current,rows:[{speaker:id,text:item.memo.text}]});
-    }
-    out.push({kind:'entry',title:zh?'本册至此':'End of the volume',current:activeKeys.has('end'),
-      rows:[{text:zh?'选目 '+p.works.length+' 种，'+rounds.length+' 次谈话。':
-        p.works.length+' works, '+rounds.length+' conversations.'}]});
-    out.push({kind:'back',title:zh?'封底':'Back cover',rows:[],current:page===first&&face==='back'});
-    const titles=[...new Set(out.slice(1,-1).map(sheet=>sheet.title))];
-    out.splice(1,0,{kind:'index',title:zh?'目录':'Contents',rows:titles.map(text=>({text}))});
-    return out;
-  }
   const binding = page === first || from === first;
   return <>
   {/* The way out of the volume sits at the top of the page like the name does on
@@ -537,10 +491,8 @@ function Volume({ id }: { id: string }) {
       <div>
         <p>{(zh?'人物册 · ':'Album · ')+openingName(page)}</p>
         <h1>{name}</h1>
-        <p>{steps}</p>
       </div>
       <div className="volume-guide-actions">
-        <ShareButton book id={id} people={people} sheets={shareSheets} label={zh?'分享与导出':'Share & export'}/>
         <label>{zh?'目录':'Contents'}
           <select value={page} aria-label={zh?'翻到哪一节':'Go to section'} onChange={e=>turn(Number(e.target.value))}>
             <option value={first}>{cover}</option>
