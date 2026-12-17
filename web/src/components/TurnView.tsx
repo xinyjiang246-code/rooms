@@ -12,7 +12,7 @@ import { Avatar } from './Avatar';
 // paragraph numbers, or an honest line saying there was no text at all. The
 // verdict of the separate check sits next to the chip: 已入档 or 未保留.
 export function TurnView({
-  turn, name, nameOf, showAvatar = false, avatarSize = 26, keepHref,
+  turn, name, nameOf, showAvatar = false, avatarSize = 26, keepHref, passLine,
 }: {
   turn: Turn;
   name?: string;
@@ -22,6 +22,7 @@ export function TurnView({
   // Where this line would live on its own page. Only replies carry one: the
   // question is not what gets shared, so the user half has no door out.
   keepHref?: string;
+  passLine?: () => void;
 }) {
   const { t, lang } = useLang();
   const { session } = useSession();
@@ -122,6 +123,9 @@ export function TurnView({
           notebook takes the place of a like: this is a room, not a feed. */}
       {!you && (
         <div className="turn-act">
+          {passLine && <button type="button" className="table-pass-line" onClick={passLine}>
+            {lang === 'zh' ? '请别人接这句' : 'Pass this line to another guest'}
+          </button>}
           <button type="button" onClick={copy} title={copied ? t.actCopied : t.actCopy} aria-label={copied ? t.actCopied : t.actCopy}>
             <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8.2" height="8.2" rx="1.4" /><path d="M10.8 5.2V3.6a1.4 1.4 0 0 0-1.4-1.4H3.6A1.4 1.4 0 0 0 2.2 3.6v5.8a1.4 1.4 0 0 0 1.4 1.4h1.6" /></svg>
           </button>

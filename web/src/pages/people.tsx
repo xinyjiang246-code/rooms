@@ -14,6 +14,7 @@ import { play } from '../lib/audio';
 import { Jacket, jacketStyle } from './Jacket';
 import { ShareButton, type Choice } from './line';
 import { coverOf } from '../lib/covers';
+import { hasPortraitPerspectives } from './PortraitPerspectives';
 import './folio.css';
 import './back-cover.css';
 import './finished-cover.css';
@@ -609,7 +610,12 @@ function Volume({ id }: { id: string }) {
   return <>
   {/* The way out of the volume sits at the top of the page like the name does on
       every other one; in the footer it read as another page turn. */}
-  <Link to="/" className="volume-back">{t.backHall}</Link>
+  <nav className="volume-reading-nav" aria-label={zh ? "人物册导航" : "Album navigation"}>
+    <Link to="/" className="volume-back">{t.backHall}</Link>
+    {hasPortraitPerspectives(id) && <Link className="volume-reading-link" to={`/people/${id}/perspectives`}>
+      {zh ? "读原始资料 ↗" : "Read the sources ↗"}
+    </Link>}
+  </nav>
   <main className="volume" data-id={id} data-closed={page === first} data-binding={binding} data-face={face}
     style={{ ...jacketStyle(id), '--depth': depth+'px' } as React.CSSProperties}>
     <div className="folio" ref={holder} tabIndex={-1} role="group" aria-label={name}

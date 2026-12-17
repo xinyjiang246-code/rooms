@@ -6,6 +6,7 @@ import { useSession } from '../lib/session';
 import { PortraitButton } from './Avatar';
 import { TableBook } from './TableBook';
 import { TableTop } from './TableTop';
+import { TableRelationships } from './TableRelationships';
 import './salon.css';
 
 type Guest = { id: string; nameZh: string; nameEn: string };
@@ -95,6 +96,7 @@ export function TableStage({ guests, onSwap, recipient, onAddress }: Props) {
           </div>;
         })}
       </div>
+      <TableRelationships guests={guests}/>
     </section>
   );
 }

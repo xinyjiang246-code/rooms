@@ -1,0 +1,11 @@
+# A separate shelf for interviews and speech
+
+Rooms displays sourced notes, not copied audio or transcripts. The portrait page distinguishes surviving sound and footage, catalogue-only holdings, published interviews, edited-from-tape accounts, notes of telephone conversations, written recollections, lecture texts, and radio scripts. A published interview is not a recording unless one is actually documented. An archive record is not a promise of public playback.
+
+The new group brings together 36 records across 20 dossiers: 18 new sourced records and 18 records reorganized from the existing dossiers. The Beauvoir–Sartre interview is listed under both participants but counted only once. Missing dossiers show an honest empty state. No primary recording of a telephone conversation was verified for this collection. The Dobkin catalogue lists two calls between Beauvoir and Deirdre Bair, but it lists notes, not recordings. In the Kawabata press footage he tells reporters about speaking to Mishima on the telephone; the clip does not present the call itself.
+
+The collapsed correspondence index lists only names/titles, dates and public source links. It exposes neither summaries nor excerpts of the correspondence there. It is distinct from oral evidence even when both document two people communicating. A letter selected for the table supplies an editorial interpretation, not its prose or a speech example.
+
+Only a small set of documented question-and-answer observations can contribute an optional conversational move in Room Two, when relevant and within the speaker's lifetime. No playback or voice recreation is implemented. The app does not treat an edited historical conversation, a lecture text, a later commentator, or an unverified recording as a voice sample. The evidence for archive labels is separate from whether a real model can sustain a convincing conversation.
+
+The Radcliffe lecture has a [finding aid](https://hollisarchives.lib.harvard.edu/catalog/sch01475_sch01475c00589), [a published manuscript in PMLA](https://www.cambridge.org/core/journals/pmla/article/abs/chinese-translation-a-vehicle-of-cultural-influence/95AF6EC0791D5F35ADF5EFA0359A27E8), and [a documented identification of the recording](https://chaijing.substack.com/p/767). The manuscript is not the audience Q&A.

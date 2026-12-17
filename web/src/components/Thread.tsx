@@ -40,6 +40,7 @@ export function Conversation({
   // or waved away.
   const quote = useQuote();
   const end = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
 
   // Walking into a room must not scroll the room: the table is what you came
   // to see, and the thread may still be loading from the last visit. The thread
@@ -145,6 +146,22 @@ export function Conversation({
       })
       : undefined;
 
+  const passLine = (m: { role: string; content: string; personId?: string; kind?: string }) => {
+    if (mode !== 'table' || !onAddress || !m.personId || m.role !== 'assistant' || m.kind === 'placeholder' ||
+        !m.content.trim() || draft.trim() || quote || sending || !session.guestIds.includes(m.personId)) return;
+    const others = session.guestIds.filter(id => id !== m.personId);
+    if (!others.length) return;
+    return () => {
+      const clipped = Array.from(m.content.trim().replace(/\s+/g, ' '));
+      const line = clipped.slice(0, 160).join('') + (clipped.length > 160 ? '…' : '');
+      const who = speaker(m.personId);
+      onAddress(others.length === 1 ? others[0] : undefined);
+      setDraft(zh ? '请另一位接' + who + '刚才这句：「' + line + '」' :
+        'Could another guest respond to ' + who + '’s line: “' + line + '”');
+      composer.current?.focus();
+    };
+  };
+
   return (
     <>
       <section className="thread" aria-live="polite" ref={box}
@@ -166,7 +183,7 @@ export function Conversation({
         {!session.turns.length && !session.workId && !passage && opening && <OpeningCard card={opening} lang={lang} />}
         {!session.turns.length && !passage && empty && <p className="topic-line">{empty}</p>}
         {session.turns.map((m, i) => (
-          <TurnView key={String(m.at) + m.personId + i} turn={m} showAvatar={mode === 'table'} name={speaker(m.personId)} nameOf={speaker} keepHref={keepHref(m)} />
+          <TurnView key={String(m.at) + m.personId + i} turn={m} showAvatar={mode === 'table'} name={speaker(m.personId)} nameOf={speaker} keepHref={keepHref(m)} passLine={passLine(m)}/>
         ))}
         {sending && live !== null && live !== '' && (
           <TurnView
@@ -198,6 +215,7 @@ export function Conversation({
         {recipient && <button type="button" className="address-chip" onClick={() => onAddress?.()}
           aria-label={zh ? '取消点名，问大家' : 'Ask everyone'}>{speaker(recipient)} ×</button>}
         <textarea
+          ref={composer}
           value={draft}
           rows={mode === 'table' ? 1 : 2}
           maxLength={4000}
