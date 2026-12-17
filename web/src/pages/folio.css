@@ -1,6 +1,8 @@
 /* Both cover and spreads use the same trim size. */
 .volume {
-  width: min(94vw, 66rem, max(34rem, 132dvh - 15.8rem));
+  /* Sized so the guide, the spread and the bottom row all fit the viewport;
+     the spread is 0.7 of its width tall, the rest of the column is ~30rem. */
+  width: min(94vw, 66rem, max(34rem, 142.86dvh - 30rem));
   margin: auto;
   padding: 1.25rem 0 1.4rem;
   --stock: color-mix(in srgb, #fffaf0 91%, var(--board));
