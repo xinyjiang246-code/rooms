@@ -196,12 +196,38 @@ function wrap(c: Context, text: string, width: number, bookmark=false): string[]
   return lines;
 }
 
+const verticalHan = /^[\p{Script=Han}，。、？！：；「」『』“”《》…—]+$/u;
+const verticalColumns = (text: string) => Math.ceil([...text].length / 13);
+// The wider the set, the tighter the gutters: a long line keeps going down the
+// strip in more columns rather than all at once turning into a whole page.
+function verticalSize(text: string) {
+  const cols = verticalColumns(text);
+  const gap = Math.min(54, 150/cols);
+  // Keep a visible gutter between columns; past nine columns it belongs on a page.
+  const size = Math.min(cols === 1 ? 35 : cols === 2 ? 29 : 24, 296/Math.ceil([...text].length/cols), gap*0.85);
+  // Short inscriptions hang in a slack diagonal; a fuller set stands straighter.
+  return { cols, gap, size, sway: cols <= 5 ? 24 : cols === 6 ? 16 : 8 };
+}
+// A single spoken line travels on the bookmark as long as it can still be set
+// legibly there: vertical columns for pure Chinese, shrunken lines otherwise.
+function bookmarkFits(measure: Context, text: string) {
+  if (text.includes('\n')) return false;
+  if (verticalHan.test(text)) {
+    const { cols, size } = verticalSize(text);
+    return cols <= 9 && size >= 14;
+  }
+  for (let size=30; size>=14; size--) {
+    measure.font = font(size,serif);
+    if (wrap(measure,text,144,true).length*size*1.46<=315) return true;
+  }
+  return false;
+}
+
 function bookmarkText(c: Context, text: string, ink: string, style: number) {
-  const vertical = style !== 1 && /^[\p{Script=Han}，。、？！：；「」『』“”《》…—]+$/u.test(text);
+  const vertical = style !== 1 && verticalHan.test(text);
   if (vertical) {
     const chars = [...text];
-    const cols = Math.ceil(chars.length / 13);
-    const size = Math.min(cols === 1 ? 35 : cols === 2 ? 29 : 24, 296/Math.ceil(chars.length/cols));
+    const { cols, gap, size, sway } = verticalSize(text);
     const punct: Record<string,string> = {'，':'︐','。':'︒','、':'︑','！':'︕','？':'︖','：':'︓','；':'︔','“':'﹁','”':'﹂','《':'︽','》':'︾','…':'︙','—':'︱'};
     for (let i=0;i<cols;i++) {
       const count = Math.ceil(chars.length/(cols-i));
@@ -211,9 +237,9 @@ function bookmarkText(c: Context, text: string, ink: string, style: number) {
         if (closing.test(chars[cut])) cut++;
       }
       const col = chars.splice(0,cut);
-      const x = 101 + ((cols-1)/2-i)*Math.min(54,150/cols);
+      const x = 101 + ((cols-1)/2-i)*gap;
       const step = Math.min(size*1.16,316/col.length);
-      const top = 220-col.length*step/2 + (style===2 ? 0 : (i-(cols-1)/2)*24);
+      const top = 220-col.length*step/2 + (style===2 ? 0 : (i-(cols-1)/2)*sway);
       col.forEach((ch,j)=>write(c,punct[ch]??ch,x,top+j*step+size,size,serif,ink,'center'));
     }
     return;
@@ -283,8 +309,7 @@ export async function typeset(edition: Edition, person: Person, people: Person[]
     ? (zh ? '预写示例 · 模拟对谈' : 'Scripted sample conversation')
     : (zh ? 'AI 模拟对谈' : 'AI conversation');
   const proofs: Proof[] = [];
-  if (excerpt && [...single.text].length<=72 && !single.text.includes('\n') &&
-      measure.measureText(single.text).width <= 17*48 && wrap(measure,single.text,144).length<=11) {
+  if (excerpt && bookmarkFits(measure, single.text)) {
     proofs.push({ title:name,alt:[name,note,single.text].join(' · '),draw(c) {
       for (const side of [0,1]) {
         c.save(); c.translate(side ? 266 : 32,99);
