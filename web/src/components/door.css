@@ -63,7 +63,7 @@
 
 .door-person {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 0.5rem;
   padding: 0.42rem 0;
@@ -76,13 +76,13 @@
 
 .door-name {
   grid-column: 2; grid-row: 1;
-  max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-family: var(--font-name);
   font-size: 0.92rem;
 }
 
 .door-open {
-  grid-column: 4; grid-row: 1;
+  grid-column: 3; grid-row: 1;
   font-family: var(--font-ui);
   font-size: 0.68rem;
   letter-spacing: 0.06em;
@@ -99,16 +99,6 @@
 .door-open:disabled {
   opacity: 0.45;
   pointer-events: none;
-}
-
-.door-quote {
-  grid-column: 3; grid-row: 1;
-  margin: 0; min-width: 0;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  font-family: var(--font-text);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
 }
 
 .door-answer-body {
@@ -133,10 +123,6 @@
   color: var(--ink-soft);
 }
 
-/* On a phone the quote is the first thing to go: the two ways in are the name
-   and the door, and both stay whole. */
-@media (max-width: 40rem) {
-  .door-person { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .door-quote { display: none; }
-  .door-name { max-width: none; }
-}
+/* A knock is a name, not an answer: the room is told who is at the door and
+   nothing about what they would say. No quote is shown here — the newcomer's
+   words only exist once they are inside and speak. */

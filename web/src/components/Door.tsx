@@ -66,10 +66,6 @@ export function Door({ topic = '', mode = 'table' }: { topic?: string; mode?: 't
     const p = people?.find((x) => x.id === id);
     return p ? (lang === 'zh' ? p.nameZh : p.nameEn) : id;
   };
-  const card = (id: string) => {
-    const p = people?.find((x) => x.id === id);
-    return p?.card ? (lang === 'zh' ? p.card.zh : p.card.en) : '';
-  };
 
   const last = session.turns[session.turns.length - 1];
   const hasUser = session.turns.some((turn) => turn.role === 'user');
@@ -198,7 +194,6 @@ export function Door({ topic = '', mode = 'table' }: { topic?: string; mode?: 't
                 {openingId === n.personId ? t.doorOpening : t.doorOpen}
               </button>
             </div>
-            {card(n.personId) && <p className="door-quote">“{card(n.personId)}”</p>}
           </article>
         ))}
       </div>
