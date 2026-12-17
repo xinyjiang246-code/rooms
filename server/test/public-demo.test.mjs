@@ -30,7 +30,9 @@ test('the public preview shows the catalog but does not run or collect chats', {
     });
   });
   const health = await fetch(origin + '/api/health');
-  assert.equal((await health.json()).publicDemo, true);
+  const status = await health.json();
+  assert.equal(status.publicDemo, true);
+  assert.equal(status.localChatConfigured, false);
   assert.equal(health.headers.get('cache-control'), 'no-store');
   const people = await (await fetch(origin + '/api/people')).json();
   assert.ok(people.some(person => person.id === 'camus'));

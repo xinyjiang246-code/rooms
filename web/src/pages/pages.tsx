@@ -11,6 +11,7 @@ import { play } from '../lib/audio';
 import type { Person } from '../lib/api';
 import { PARIS_DEMO_HREF } from './ParisDemo';
 import { READING_DEMO_HREF } from './ReadingDemo';
+import { WALKS_HREF } from '../lib/city-walks';
 
 // Who is waiting behind each door, if nobody has changed it yet.
 const DEFAULT_TABLE = ['camus', 'sartre', 'beauvoir'];
@@ -83,6 +84,9 @@ export function Home({ publicDemo = false }: { publicDemo?: boolean }) {
         </Link>
         <Link to={READING_DEMO_HREF} className="hall-said" onClick={() => play('paper')}>
           {lang === 'zh' ? '同读短场 · 《浮士德》' : 'Reading table · Faust'} <span aria-hidden="true">→</span>
+        </Link>
+        <Link to={WALKS_HREF} className="hall-said" onClick={() => play('paper')}>
+          {lang === 'zh' ? '城市时空散步 · 七座城' : 'City time walks · Seven cities'} <span aria-hidden="true">→</span>
         </Link>
         <Link to="/said" className="hall-said" onClick={() => play('paper')}>{t.said} <span aria-hidden="true">→</span></Link>
       </section>

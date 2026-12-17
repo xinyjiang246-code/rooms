@@ -32,6 +32,8 @@ import { PeopleShelf } from './pages/shelf';
 import { SaidIndex, SaidSession } from './pages/said';
 import { PARIS_DEMO_HREF, ParisDemo } from './pages/ParisDemo';
 import { ReadingDemo } from './pages/ReadingDemo';
+import { CityTimeWalk, CityWalkIndex } from './pages/CityTimeWalk';
+import { WALK_ROUTE } from './lib/city-walks';
 import { useHealth } from './lib/hooks';
 import type { ReactElement } from 'react';
 
@@ -80,9 +82,11 @@ function App() {
               <Route path="table/pick" element={liveRoom(<PickWall mode="table" />)} />
               <Route path="cities" element={liveRoom(<CityList />)} />
               <Route path="cities/draw" element={liveRoom(<DrawRoom mode="city" />)} />
-              <Route path="cities/paris/demo" element={<ParisDemo live={local} />} />
+              <Route path="cities/paris/demo" element={<ParisDemo live={local} timeWalk />} />
+              <Route path="cities/time-walks" element={<CityWalkIndex live={local} />} />
+              <Route path={WALK_ROUTE} element={<CityTimeWalk live={local} chatConfigured={health?.localChatConfigured === true} />} />
               <Route path="cities/:cityId" element={liveRoom(<CityRoom />)} />
-              <Route path="cities/:cityId/stage" element={liveRoom(<StageRoom />)} />
+              <Route path="cities/:cityId/stage" element={liveRoom(<StageRoom chatConfigured={health?.localChatConfigured === true} />)} />
               <Route path="line" element={<LinePage />} />
               <Route path="said" element={loading ? null : <SaidIndex publicDemo={!local} />} />
               <Route path="said/:sessionId" element={liveRoom(<SaidSession />, '/said')} />
