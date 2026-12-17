@@ -221,7 +221,7 @@ function Picker({ source,id,people,book,close,sample,downloadsOnly }: {
     setChosen(source.map(p=>p.rows.map(()=>on(p))));
     setBoards(source.map(on));
   }
-  return <dialog className="print-dialog" ref={ref} aria-label={zh?'选择分享内容':'Choose what to share'}
+  return <dialog className={'print-dialog'+(book?' print-dialog--book':'')} ref={ref} aria-label={zh?'选择分享内容':'Choose what to share'}
     style={jacketStyle(editionId)} onCancel={close} onClick={e=>{if(e.target===ref.current)close();}}>
     <div>
       <header>

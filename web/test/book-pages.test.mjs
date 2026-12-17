@@ -34,3 +34,15 @@ test('book header owns sharing, and the print header owns download before the pa
   assert.match(share,/source.map\(p=>p.rows.map\(\(\)=>!book&&!!p.current\)\)/);
   assert.doesNotMatch(book,/memSpreads|noteSpreads|colophon-blank/);
 });
+
+test('the cover has one quiet reading toolbar with a native contents disclosure',()=>{
+  const view=readFileSync(new URL('../src/pages/people.tsx',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../src/pages/folio.css',import.meta.url),'utf8');
+  const toolbar=view.slice(view.indexOf('<header className="volume-guide">'),view.indexOf('<div className="folio"'));
+  assert.match(toolbar,/<h1 className="volume-sr">\{name\}/);
+  assert.match(toolbar,/<button[^>]*className="volume-open"[^>]*onClick=\{lift\}/);
+  assert.match(toolbar,/<details className="volume-contents"/);
+  assert.match(toolbar,/aria-current=\{item\.page===page\?'page'/);
+  assert.doesNotMatch(toolbar,/<select|<p>\{steps\}/);
+  assert.match(css,/\.volume-guide :is\(button,summary\):focus-visible/);
+});

@@ -194,6 +194,15 @@ function Volume({ id }: { id: string }) {
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 740px)').matches);
   const finger = useRef<{ x: number; y: number } | null>(null);
   const holder = useRef<HTMLDivElement>(null);
+  const contents = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (e:PointerEvent) => {
+      const panel=contents.current;
+      if (panel?.open && e.target instanceof Node && !panel.contains(e.target)) panel.open=false;
+    };
+    document.addEventListener('pointerdown',outside);
+    return ()=>document.removeEventListener('pointerdown',outside);
+  },[]);
   useEffect(() => {
     let live = true;
     api.profile(id).then(p => { if (live) setProfile(p); }).catch(() => { if (live) setError(true); });
@@ -326,7 +335,7 @@ function Volume({ id }: { id: string }) {
   }, [from]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
-      if (document.querySelector('dialog[open]') || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input,textarea,select'))) || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (contents.current?.open || document.querySelector('dialog[open]') || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input,textarea,select'))) || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === 'ArrowRight') turn(page + 1);
       if (e.key === 'ArrowLeft') turn(page - 1);
       if (e.key === 'Escape') turn(first);
@@ -475,9 +484,15 @@ function Volume({ id }: { id: string }) {
     const i=openings.findIndex(opening=>opening.some(x=>x.key===key));
     if (i>=0) turn(i+1);
   };
-  const steps=zh
-    ? (page===first?'翻开先读作者，也可以直接选一节。勾选想带走的书页，再保存文件。':page===last?'读到这里，可以回看一节，或把选中的书页带走。':'按顺序读下去，或用目录跳到想读的一节。')
-    : (page===first?'Open at the author’s introduction, or jump to a section. Choose what to keep before saving a file.':page===last?'Revisit a section, or save just the pages you choose.':'Read in order, or use the contents to jump to a section.');
+  const section=openingName(page);
+  const directions=[{page:first,label:cover},{page:0,label:about},
+    ...openings.map((_,i)=>({page:i+1,label:openingName(i+1)}))];
+  function chooseSection(to:number) {
+    if (from!==null) return;
+    if(contents.current) contents.current.open=false;
+    if (to===page) contents.current?.querySelector('summary')?.focus();
+    else turn(to);
+  }
   // Freeze only what can be printed. No session identifiers, model context,
   // or links back into the owner's private journal enter this edition.
   function shareSheets(): Choice[] {
@@ -534,20 +549,34 @@ function Volume({ id }: { id: string }) {
     data-single={!narrow && page>0 && activeLeaves.length===1}
     style={{ ...jacketStyle(id), '--depth': depth+'px' } as React.CSSProperties}>
     <header className="volume-guide">
-      <div>
-        <p>{(zh?'人物册 · ':'Album · ')+openingName(page)}</p>
-        <h1>{name}</h1>
-        <p>{steps}</p>
-      </div>
+      {page===first
+        ? <>
+          <h1 className="volume-sr">{name}</h1>
+          <button type="button" className="volume-open" onClick={lift} aria-disabled={from!==null}>
+            {zh?'翻开书':'Open the book'} <span aria-hidden="true">→</span>
+          </button>
+        </>
+        : <h1 className="volume-section"><span className="volume-sr">{name} · </span>{section}</h1>}
       <div className="volume-guide-actions">
+        <details className="volume-contents" ref={contents} onKeyDown={e=>{
+          if (e.key==='Escape' && contents.current?.open) {
+            e.preventDefault();
+            e.stopPropagation();
+            contents.current.open=false;
+            contents.current.querySelector('summary')?.focus();
+          }
+        }}>
+          <summary>{zh?'目录':'Contents'} <span className="volume-contents-mark" aria-hidden="true">⌄</span>
+            <span className="volume-sr"> · {zh?'当前':'Currently'} {section}</span></summary>
+          <div className="volume-contents-panel">
+            <p>{zh?'翻到哪一节':'Go to a section'}</p>
+            <ul>{directions.map(item=><li key={item.page}>
+              <button type="button" aria-current={item.page===page?'page':undefined}
+                onClick={()=>chooseSection(item.page)}>{item.label}</button>
+            </li>)}</ul>
+          </div>
+        </details>
         <ShareButton book id={id} people={people} sheets={shareSheets} label={zh?'分享与导出':'Share & export'}/>
-        <label>{zh?'目录':'Contents'}
-          <select value={page} aria-label={zh?'翻到哪一节':'Go to section'} onChange={e=>turn(Number(e.target.value))}>
-            <option value={first}>{cover}</option>
-            <option value={0}>{about}</option>
-            {openings.map((_,i)=><option key={i} value={i+1}>{openingName(i+1)} · {i+1}</option>)}
-          </select>
-        </label>
       </div>
     </header>
     <div className="folio" ref={holder} tabIndex={-1} role="group" aria-label={name}
@@ -583,9 +612,9 @@ function Volume({ id }: { id: string }) {
         {page === 0 && <Link to="/table">{t.upToTable}</Link>}
         {memPages.length > 0 && <button type="button" onClick={()=>openAt('memory-0')}>{memoryTitle} · {memPages.length}</button>}
         {notes.length > 0 && <button type="button" onClick={()=>openAt('note-0')}>{memoTitle} · {notes.length}</button>}
-        {page < last
-          ? <button onClick={() => (page === first ? lift() : turn(page+1))}>{next} →</button>
-          : <button onClick={() => turn(first)}>{zh ? '合上' : 'Close'}</button>}
+        {page >= 0 && (page < last
+          ? <button onClick={() => turn(page+1)}>{next} →</button>
+          : <button onClick={() => turn(first)}>{zh ? '合上' : 'Close'}</button>)}
     </nav>
     {saveFailed && <p role="alert">{zh ? '浏览器未能保存最新的谈话，刷新后可能会丢失。' : 'The browser could not save your latest conversation. Reloading may lose it.'}</p>}
   </main>

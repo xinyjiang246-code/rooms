@@ -662,28 +662,59 @@
   .bio-portrait .avatar { filter: none; }
 }
 
-/* The heading and safe export entry belong to the book, not after the illustration. */
+/* A small printed running head: the cover carries the name when closed. */
 .volume-guide {
-  display:flex; justify-content:space-between; gap:.65rem 1.25rem; align-items:end;
-  width:min(100%,52rem); margin:0 auto 1.1rem; color:var(--ink);
+  --guide-ink:#625245;
+  position:relative; z-index:5;
+  display:flex; justify-content:space-between; align-items:center; gap:.3rem .8rem;
+  margin:0 auto .55rem; padding:0 .02rem;
+  border-bottom:1px solid #b7a48a74;
+  color:var(--guide-ink); font:400 .84rem/1.4 var(--font-ui);
 }
-.volume-guide h1 { font:clamp(1.8rem,5vw,3rem)/1.1 var(--font-name); margin:.2rem 0 .4rem; }
-.volume-guide p { margin:0; max-width:30rem; line-height:1.54; font-size:.92rem; color:#5e4a3c; }
-.volume-guide p:first-child { font:600 .76rem var(--font-ui); letter-spacing:.08em; color:#715547; }
-.volume-guide-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.38rem .6rem; }
-.volume-guide-actions .share-open {
-  min-height:44px; padding:.5rem .75rem; border:1px solid var(--print,#674337);
-  background:var(--print,#674337); color:#fffaf2; border-radius:.25rem; white-space:nowrap;
+.volume[data-closed=true] .volume-guide, .volume[data-single=true] .volume-guide { width:50%; }
+.volume-sr { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.volume-guide .volume-open, .volume-guide .share-open, .volume-guide summary {
+  min-height:44px; display:inline-flex; align-items:center; gap:.3em;
+  padding:.18rem .05rem; border:0; color:inherit; background:transparent;
+  text-align:start; text-decoration:none; cursor:pointer; white-space:nowrap;
 }
-.volume-guide-actions label { color:#5e4a3c; font:600 .82rem var(--font-ui); }
-.volume-guide-actions select {
-  display:block; min-height:32px; width:min(42vw,12rem); color:#573e32; font:400 .86rem var(--font-ui);
-  background:#fbf6eb; border:1px solid #c5aa8f; border-radius:.22rem;
+.volume-guide .volume-open { color:#45352a; font-family:var(--font-text); font-weight:650; font-size:.97rem; }
+.volume-guide .volume-open span { color:#816851; }
+.volume-guide .volume-section {
+  min-width:0; margin:0; color:#514033;
+  font:600 clamp(.87rem,2.1vw,1.03rem)/1.43 var(--font-text);
+  overflow-wrap:anywhere;
 }
+.volume-guide-actions { display:flex; align-items:center; gap:0 .8rem; flex:none; }
+.volume-contents { position:relative; }
+.volume-contents summary { list-style:none; }
+.volume-contents summary::-webkit-details-marker { display:none; }
+.volume-contents-mark { color:#826c55; }
+.volume-contents[open] .volume-contents-mark { transform:rotate(180deg); }
+.volume-guide .share-open:hover, .volume-guide summary:hover, .volume-guide .volume-open:hover {
+  text-decoration:underline; text-underline-offset:.28em;
+}
+.volume-guide :is(button,summary):focus-visible {
+  outline:2px solid #826749; outline-offset:3px; border-radius:2px;
+}
+.volume-contents-panel {
+  position:absolute; inset-block-start:calc(100% + .08rem); inset-inline-end:-1.85rem;
+  width:max-content; min-width:10rem; max-width:min(70vw,20rem); max-height:min(55dvh,20rem);
+  overflow:auto; padding:.45rem .65rem .55rem; color:#594639; background:#faf4e8;
+  border:1px solid #b49c817f; box-shadow:0 6px 20px -9px #45332369;
+}
+.volume-contents-panel p { margin:.16rem .13rem .34rem; color:#746051; font-size:.76rem; }
+.volume-contents-panel ul { padding:0; margin:0; list-style:none; border-top:1px solid #bdad9579; }
+.volume-contents-panel button {
+  display:block; width:100%; min-height:40px; padding:.37rem .23rem;
+  text-align:start; color:inherit; overflow-wrap:anywhere;
+}
+.volume-contents-panel button:hover,.volume-contents-panel button[aria-current] { background:#eee2ce; }
+.volume-contents-panel button[aria-current]::before { content:'·'; padding-right:.35rem; }
 .volume[data-single=true] .folio { width:50%; margin-inline:auto; grid-template-columns:minmax(0,1fr); aspect-ratio:5/7; }
 .volume[data-single=true] .folio > .folio-sheet { border-radius:3px; }
-@media(max-width:740px){
-  .volume-guide { display:block; margin:.25rem auto .75rem; }
-  .volume-guide-actions { margin-top:.45rem; }
+@media(max-width:740px) {
+  .volume[data-closed=true] .volume-guide, .volume[data-single=true] .volume-guide { width:100%; }
+  .volume-guide { margin-bottom:.42rem; }
+  .volume-guide-actions { gap:0 .67rem; }
 }
-/* Supported selection remains visible before any page is turned on short screens. */

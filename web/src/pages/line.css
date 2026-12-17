@@ -85,3 +85,14 @@ body:has(.print-dialog[open]) { overflow:hidden; }
   .print-header { margin-bottom:.52rem; }
   .print-header .print-actions { gap:.1rem .53rem; }
 }
+
+/* An album's export sheet keeps the same warm, lightly ruled paper controls. */
+.print-dialog--book { background:#faf4e8; --print:#634b3b; border:1px solid #b9a28b79; }
+.print-dialog--book h2 { color:#493529; }
+.print-dialog--book .print-primary, .print-dialog--book footer button {
+  color:#4b392d; background:#eee2cf; border:1px solid #a88e72; border-radius:2px;
+}
+.print-dialog--book .print-primary:hover, .print-dialog--book footer button:hover {
+  color:#3c2b21; background:#e8dac3;
+}
+.print-dialog--book :is(button,select,input):focus-visible { outline:2px solid #806547; outline-offset:2px; }
